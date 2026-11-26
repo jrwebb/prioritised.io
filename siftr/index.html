@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siftr: Product Trade-Off &amp; Prioritisation Matrix</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {50:'#f4f6f1',100:'#eaede6',200:'#dde3da',300:'#c7d0c6',400:'#8fa09a',500:'#5f6f69',600:'#4b5c56',700:'#31443f',800:'#17312f',900:'#112220',950:'#0c1615'},
+            emerald: {50:'#f3ffd6',100:'#e8ffad',200:'#d3f27a',300:'#bbe04c',400:'#9cc22f',500:'#7a9c1c',600:'#5c7a12',700:'#48600e',800:'#2f400a',900:'#1f2b06',950:'#131b03'},
+            indigo: {50:'#eef5ee',100:'#ddeadf',200:'#bfd6c4',300:'#93b8a2',400:'#4f8a76',500:'#2f6f5c',600:'#23594a',700:'#1c483c',800:'#17392f',900:'#112b24',950:'#0c1d18'}
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    @font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #f4f6f1;
+      color: #112220;
+    }
+
+    /* Clean 1px Card & Control Primitives */
+    .wire-box {
+      border: 1px solid #c7d0c6 !important;
+      border-radius: 0.65rem !important;
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05) !important;
+      background-color: #ffffff;
+    }
+
+    .wire-box-flat {
+      border: 1px solid #c7d0c6 !important;
+      border-radius: 0.65rem !important;
+      background-color: #eaede6;
+    }
+
+    .wire-dashed {
+      border: 1px solid #dde3da !important;
+      border-radius: 0.5rem !important;
+      background-color: #f4f6f1;
+    }
+
+    .wire-btn {
+      border: 1px solid #c7d0c6 !important;
+      border-radius: 0.5rem !important;
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04) !important;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    input, select, textarea {
+      border: 1px solid #c7d0c6 !important;
+      border-radius: 0.45rem !important;
+      background-color: #ffffff !important;
+      color: #112220 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #23594a !important;
+      box-shadow: 0 0 0 2px rgba(35, 89, 74, 0.2) !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eaede6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c7d0c6;
+      border-radius: 4px;
+    }
+
+    /* Global Fixed-Position Tooltip Portal */
+    #global-tooltip {
+      position: fixed;
+      z-index: 99999;
+      pointer-events: none;
+      max-width: 310px;
+      background-color: #112220;
+      color: #f4f6f1;
+      border: 1px solid #31443f;
+      border-radius: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    #global-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #global-tooltip strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Prioritised brand: dark header, light workspace */
+    .app-header { background: #112220; border-bottom: 1px solid #0c1615; }
+    .app-header h1 { color: #cbff54; font-weight: 600; }
+    .app-header h1 a:focus-visible, .app-header button:focus-visible { outline: 2px solid #cbff54; outline-offset: 3px; }
+    .app-header p { color: rgba(238, 241, 234, 0.75); }
+    .app-header .brand-mark { background: #cbff54; border-color: #cbff54; color: #112220; }
+    .app-header .brand-tag { background: transparent; border-color: rgba(238, 241, 234, 0.25); color: #eef1ea; }
+    .app-header button.wire-btn {
+      background: transparent; color: #eef1ea; border-color: rgba(238, 241, 234, 0.25) !important;
+      border-radius: 4px !important; text-transform: uppercase; letter-spacing: 0.04em;
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.75rem;
+    }
+    .app-header button.wire-btn:hover { background: rgba(238, 241, 234, 0.1); }
+    .app-header button.wire-btn i, .app-header button.wire-btn svg { color: inherit; }
+    .app-header button.btn-primary { background: #cbff54; color: #112220; border-color: #cbff54 !important; }
+    .app-header button.btn-primary:hover { background: #dcff8a; }
+    .btn-lime { background: #cbff54; color: #112220; border-color: #112220 !important; }
+    .btn-lime:hover { background: #bdf23f; }
+    @media (max-width: 1023px) { header.app-header { position: static; } }
+    #tabMatrix, #tabVisualMap, #tabDecisionBrief { margin-top: 0 !important; }
+    #tabMatrix > .wire-box, #tabDecisionBrief > .wire-box {
+      border-top: 3px solid #17312f !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important;
+    }
+    #tabVisualMap { border-top: 3px solid #17312f; }
+    #tabVisualMap .wire-box { border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+    .tab-btn .tab-icon { box-sizing: content-box; padding: 3px; border-radius: 4px; background: #112220; color: #cbff54 !important; }
+    /* Below desktop width, each matrix row becomes a stacked card */
+    @media (max-width: 1279px) {
+      #tabMatrix table, #matrixTableBody { display: block; width: 100%; }
+      #tabMatrix thead { display: none; }
+      #matrixTableBody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1rem; row-gap: 0.9rem; padding: 1rem; }
+      #matrixTableBody td { display: block; padding: 0; min-width: 0; text-align: left; }
+      #matrixTableBody td[colspan] { grid-column: 1 / -1; text-align: center; }
+      #matrixTableBody td:nth-child(1) { grid-column: 1; grid-row: 1; }
+      #matrixTableBody td:nth-child(1) > div { flex-direction: row; align-items: center; }
+      #matrixTableBody td:nth-child(7) { grid-column: 2; grid-row: 1; text-align: right; }
+      #matrixTableBody td:nth-child(2) { grid-column: 1 / -1; }
+      #matrixTableBody .truncate:not(select) { white-space: normal; }
+      #matrixTableBody td:nth-child(n+3):nth-child(-n+6)::before { display: block; margin-bottom: 0.35rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5f6f69; }
+      #matrixTableBody td:nth-child(3)::before { content: 'Commercial upside'; }
+      #matrixTableBody td:nth-child(4)::before { content: 'Engagement / retention & strategy'; }
+      #matrixTableBody td:nth-child(5)::before { content: 'Effort & evidence'; }
+      #matrixTableBody td:nth-child(6)::before { content: 'Door, risk & verdict'; }
+    }
+    @media (max-width: 639px) {
+      #matrixTableBody td:nth-child(n+3):nth-child(-n+6) { grid-column: 1 / -1; }
+    }
+    /* Our own dropdown arrow, so it can sit in from the border */
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23112220' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 9px center !important;
+      padding-right: 26px !important;
+    }
+    /* Stacked dropdowns in the matrix share one weight and size */
+    #matrixTableBody td:nth-child(n+3) select { font-size: 0.75rem; font-weight: 500 !important; }
+    .wire-box, .wire-box-flat, .wire-dashed, .wire-btn { border-radius: 6px !important; }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Top Masthead -->
+  <header class="app-header sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="brand-mark w-10 h-10 shrink-0 rounded-lg bg-slate-800 border border-slate-700 text-white flex items-center justify-center shadow-sm" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
+            <line x1="7.5" y1="12" x2="16.5" y2="12"></line>
+            <line x1="10.5" y1="17.5" x2="13.5" y2="17.5"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 leading-none"><a href="../" title="Prioritised home">Siftr</a></h1>
+            <span class="brand-tag text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600">
+              Product Trade-Off Matrix
+            </span>
+          </div>
+          <p class="text-sm text-slate-600 leading-snug mt-1">
+            Make smarter trade-offs. Decide what to build now, what to test first, and what to leave behind.
+          </p>
+        </div>
+      </div>
+
+      <!-- Masthead Controls -->
+      <div class="flex items-center flex-wrap shrink-0 gap-2">
+        <button id="guideToggleBtn" onclick="toggleGuideBanner()" aria-expanded="true" class="wire-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">
+          <i data-lucide="eye-off" class="w-4 h-4 text-slate-600"></i>
+          <span id="guideToggleText">Hide Guide</span>
+        </button>
+
+        <button onclick="openPreferencesModal()" class="wire-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white hover:bg-slate-50 text-slate-700">
+          <i data-lucide="settings-2" class="w-4 h-4 text-slate-600"></i>
+          <span>Preferences &amp; Rubrics</span>
+        </button>
+
+        <button onclick="openCsvImportModal()" class="wire-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white hover:bg-slate-50 text-slate-700">
+          <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+          <span>Import CSV</span>
+        </button>
+
+        <button onclick="clearAllInitiatives()" class="wire-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700" title="Clear table to start from scratch">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Clear Table</span>
+        </button>
+
+        <button onclick="openInitiativeModal()" class="wire-btn btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 border-amber-600">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Initiative</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Unified Collapsible Wrapper: Both "Why Siftr" & "How Siftr Works & Rubric Guide" -->
+    <div id="unifiedGuideWrapper" class="space-y-4">
+      
+      <!-- Why Siftr Banner -->
+      <section class="rounded-xl border border-slate-300 bg-slate-800 text-slate-100 p-5 sm:p-6 relative shadow-sm">
+        <button onclick="toggleGuideBanner()" aria-label="Hide Why Siftr and Rubric Guide" class="absolute top-4 right-4 text-slate-300 hover:text-white p-1.5 border border-slate-600 rounded-lg bg-slate-700/70 hover:bg-slate-700" title="Collapse intro & guide">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <div class="space-y-2 max-w-4xl pr-8">
+          <div class="inline-flex items-center gap-2.5 flex-wrap">
+            <span class="px-2.5 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 rounded-md text-xs font-semibold uppercase tracking-wider">Why Siftr</span>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Commercial rigour that protects customer trust</h2>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed">
+            Most prioritisation frameworks fail because the often biased scoring efforts reward whoever lobbies loudest. Siftr anchors every bet in real economics, pairing concrete subscriber volume and CLTV cohorts with evidence confidence, reversibility, and counter-metric guardrails, so teams agree not just on what to build next, but what to test first and what to deliberately leave behind.
+          </p>
+        </div>
+      </section>
+
+      <!-- How Siftr Works & Rubric Guide Panel -->
+      <section id="rubricGuideBanner" class="wire-box p-5 sm:p-6">
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">How Siftr scores and de-risks product bets</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Instead of arbitrary 1–10 sliders, Siftr anchors every initiative in concrete customer volume, subscriber lifetime value (CLTV), and evidence confidence, then checks whether the bet can be reversed or needs a small validation step first.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <!-- Card 1 -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-4">
+              <div class="flex items-center gap-2 font-semibold text-slate-900 mb-1.5">
+                <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+                <span>1. Siftr Composite Score</span>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                Combines <strong>Acquisition Volume</strong>, <strong>Engagement &amp; Retention</strong>, <strong>Strategic Fit</strong>, and <strong>Annualised CLTV (£)</strong>, multiplied by <strong>Evidence Confidence</strong> (0.5× to 1.0×), divided by <strong>Delivery Effort</strong> (XS–XL), and adjusted for <strong>Reversibility</strong> and <strong>Risk</strong>.
+              </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-4">
+              <div class="flex items-center gap-2 font-semibold text-slate-900 mb-1.5">
+                <i data-lucide="door-open" class="w-4 h-4 text-indigo-600"></i>
+                <span>2. Reversibility (Doors)</span>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                <strong>Type 2 (Two-Way Door):</strong> Easy to roll back via a feature flag or A/B test. <strong>Type 1 (One-Way Door):</strong> Pricing changes, billing migrations, or public commitments that are costly to undo and require higher evidence first.
+              </p>
+            </div>
+
+            <!-- Card 3: Counter-Metric Guardrail -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-4">
+              <div class="flex items-center gap-2 font-semibold text-slate-900 mb-1.5">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                <span>3. Counter-Metric Guardrail</span>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                The vital customer or commercial metric that <strong>must not degrade</strong> while chasing your primary goal. <em>Examples:</em> lifting trial starts without hurting 30-day renewal, adding alerts without raising opt-outs, or speeding up pages without cutting ad yield.
+              </p>
+            </div>
+
+            <!-- Card 4: Validation / Thin-Slice Step -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50/80 p-4">
+              <div class="flex items-center gap-2 font-semibold text-slate-900 mb-1.5">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-600"></i>
+                <span>4. Validation / Thin-Slice Step</span>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                The <strong>smallest, cheapest experiment</strong> to test your riskiest assumption before committing full engineering capacity. <em>Examples:</em> a fake-door button test, interactive Figma prototype, manual concierge trial, or 10% traffic holdout.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Executive KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- KPI 1: Top Priority -->
+      <div class="wire-box p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top Recommended Bet</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Highest Siftr Score:</strong> Balances Acquisition, Engagement/Retention, Strategic Fit, and Evidence Confidence against Delivery Effort and Guardrail Risk.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div>
+          <div id="kpiTopName" class="text-base font-semibold text-slate-900 line-clamp-1">None yet</div>
+          <div class="flex items-center gap-2 mt-2">
+            <span id="kpiTopScore" class="text-xs font-mono font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md">Score: 0</span>
+            <span id="kpiTopArea" class="text-xs font-medium text-slate-600 truncate">Acquisition</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Modelled Annual CLTV Value -->
+      <div class="wire-box p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Annualised Value</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Subscriber Mix × Volume:</strong> Calculated from monthly subscriber starts/saves multiplied by the selected CLTV tier (£) × 12 months, scaled by Evidence Confidence.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiTotalAnnualValue" class="text-2xl font-bold text-slate-900 font-mono">£0.00m</span>
+          <span class="text-xs text-slate-500">confidence-adjusted</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Ready to Build -->
+      <div class="wire-box p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ready to Build Now</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Build Now Verdict:</strong> High-scoring bets backed by solid evidence (≥0.7× confidence) that can move straight into product delivery.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiBuildNowCount" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">Validated Bets</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Prototype / Test First -->
+      <div class="wire-box p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Prototype / Test First</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Discovery Gate:</strong> High-potential ideas with low evidence confidence (0.5× Gut Feel) or hard-to-reverse Type 1 doors. Run a thin-slice test before full build.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiPrototypeCount" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">De-Risk First</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Navigation Tabs & Product Area / Verdict Filters -->
+    <div class="space-y-3">
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-end gap-2 text-sm">
+        <div class="relative w-full sm:w-56">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Search initiatives..." class="w-full pl-9 pr-3 py-1.5 text-sm focus:outline-none">
+        </div>
+
+        <div class="inline-flex items-center gap-1.5">
+          <select id="filterArea" onchange="handleFilterAreaChange(this)" aria-label="Filter by Product Area" class="px-3 py-1.5 text-sm font-medium focus:outline-none">
+            <!-- Populated dynamically from Preferences -->
+          </select>
+          <button type="button" onclick="openPreferencesModal('areas')" title="Customise Product Areas" class="wire-btn p-2 bg-white hover:bg-slate-50 text-slate-700">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <select id="filterVerdict" onchange="renderAll()" aria-label="Filter by Verdict" class="px-3 py-1.5 text-sm font-medium focus:outline-none">
+          <option value="ALL">All Verdicts</option>
+          <option value="Build Now">Build Now</option>
+          <option value="Prototype / Test First">Prototype / Test First</option>
+          <option value="Defer">Defer</option>
+          <option value="Do Not Do">Do Not Do</option>
+        </select>
+      </div>
+
+      <!-- 3 Streamlined Folder Tabs -->
+      <div class="tab-bar">
+        <nav class="flex items-center flex-wrap gap-1.5" aria-label="Siftr Views">
+          <button onclick="switchTab('tabMatrix')" id="btnTabMatrix" aria-selected="true" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-800 bg-slate-800 text-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="table-2" class="w-4 h-4 text-amber-300 tab-icon"></i>
+            <span>1. Prioritisation Matrix</span>
+          </button>
+
+          <button onclick="switchTab('tabVisualMap')" id="btnTabVisualMap" aria-selected="false" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="scatter-chart" class="w-4 h-4 text-slate-600 tab-icon"></i>
+            <span>2. Visual Trade-Off Map &amp; Head-to-Head</span>
+          </button>
+
+          <button onclick="switchTab('tabDecisionBrief')" id="btnTabDecisionBrief" aria-selected="false" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="file-text" class="w-4 h-4 text-slate-600 tab-icon"></i>
+            <span>3. Decision Brief &amp; Trade-Off Log</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PRIORITISATION MATRIX (Zero Horizontal Scroll Layout)        -->
+    <!-- =================================================================== -->
+    <section id="tabMatrix" class="space-y-4">
+      <div class="wire-box overflow-hidden">
+        
+        <!-- Table Subheader & Sort Controls -->
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Ranked Product Initiatives</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Adjust pick-lists inline or click any initiative title or guardrail tag to edit details.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="sortSelector" class="text-sm font-medium text-slate-700">Sort by:</label>
+            <select id="sortSelector" onchange="renderMatrixTable()" class="text-sm font-medium px-3 py-1.5 focus:outline-none">
+              <option value="score_desc">Siftr Priority Score (Highest First)</option>
+              <option value="cltv_desc">Annualised Subscriber Value £ (Highest First)</option>
+              <option value="effort_asc">Smallest Effort First (XS → XL)</option>
+              <option value="confidence_desc">Highest Evidence Confidence</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Compact 7-Column Full-Width Table -->
+        <div class="w-full overflow-x-auto xl:overflow-x-visible">
+          <table class="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-700 text-xs font-semibold tracking-wider uppercase border-b border-slate-300">
+                <th class="py-3 pl-4 pr-2 w-[74px] text-center">
+                  <div class="inline-flex items-center justify-center gap-1">
+                    <span>Score</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Siftr Priority Score (0–100):</strong> Weighted impact and CLTV upside scaled by Evidence Confidence, divided by Delivery Effort and adjusted for Reversibility and Guardrail Risk.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-3 w-auto">
+                  Initiative, Area &amp; Hypothesis
+                </th>
+
+                <th class="py-3 px-2.5 w-[195px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Commercial Upside</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Acquisition &amp; Subscriber CLTV:</strong> Monthly starts/saves × selected CLTV tier (£) × 12 months × Evidence Confidence.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[180px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Eng / Ret &amp; Strategy</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Habit &amp; Strategic Fit (0–5):</strong><br>• <strong>Top:</strong> Engagement &amp; Retention lift.<br>• <strong>Bottom:</strong> Alignment to company goals.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[170px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Effort &amp; Evidence</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Delivery Size &amp; Proof:</strong><br>• <strong>Effort:</strong> T-shirt size (XS to XL).<br>• <strong>Evidence:</strong> 0.5× Gut Feel up to 1.0× Validated A/B Test.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[185px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Door, Risk &amp; Verdict</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Reversibility &amp; Action Gate:</strong><br>• <strong>Type 2:</strong> Easy two-way door.<br>• <strong>Type 1:</strong> Hard-to-reverse decision.<br>• <strong>Verdict:</strong> Build Now, Prototype First, Defer, or Do Not Do.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 pl-1 pr-3 w-[76px] text-right">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-slate-200 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: VISUAL TRADE-OFF MAP & HEAD-TO-HEAD COMPARISON               -->
+    <!-- =================================================================== -->
+    <section id="tabVisualMap" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: 2x2 Quadrant Bubble Chart -->
+        <div class="lg:col-span-7 wire-box p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-base font-semibold text-slate-900">2×2 Strategic &amp; Commercial Value vs. Effort &amp; Risk</h3>
+                <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                  data-tooltip="<strong>How to read this map:</strong> Top-Left = High-Impact Quick Wins. Top-Right = Major Strategic Bets. Bubble size represents confidence-adjusted annualised subscriber value (£).">
+                  <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-0.5">Bubble size = Annualised Subscriber CLTV Value (£)</p>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[360px] mt-4">
+            <canvas id="tradeOffChart"></canvas>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-200 flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-slate-700">
+            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#cbff54] border border-slate-900 inline-block"></span> Build Now</span>
+            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#f2c14e] border border-slate-900 inline-block"></span> Prototype / Test First</span>
+            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#8fa09a] border border-slate-900 inline-block"></span> Defer</span>
+            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#c4574a] border border-slate-900 inline-block"></span> Do Not Do</span>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Head-to-Head Trade-Off Comparison -->
+        <div class="lg:col-span-5 wire-box p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <i data-lucide="scale" class="w-4 h-4 text-indigo-600"></i>
+                <h3 class="text-base font-semibold text-slate-900">Head-to-Head Trade-Off</h3>
+              </div>
+              <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                data-tooltip="<strong>Direct Comparison:</strong> Compare any two competing bets side by side to inspect differences in CLTV upside, delivery effort, evidence quality, and guardrail risk.">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5 mt-4">
+              <div>
+                <label for="compareA" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Contender A</label>
+                <select id="compareA" onchange="renderHeadToHead()" class="w-full px-3 py-2 text-sm font-medium focus:outline-none"></select>
+              </div>
+              <div>
+                <label for="compareB" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Contender B</label>
+                <select id="compareB" onchange="renderHeadToHead()" class="w-full px-3 py-2 text-sm font-medium focus:outline-none"></select>
+              </div>
+            </div>
+
+            <div id="headToHeadOutput" class="mt-4 space-y-3.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DECISION BRIEF & TRADE-OFF LOG                               -->
+    <!-- =================================================================== -->
+    <section id="tabDecisionBrief" class="hidden space-y-6">
+      <div class="wire-box p-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-check-2" class="w-5 h-5 text-indigo-600"></i>
+              <span>Product Prioritisation &amp; Trade-Off Decision Brief</span>
+            </h3>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Executive summary with "Even-Over" trade-off statements, counter-metric guardrails, and thin-slice validation plans.
+            </p>
+          </div>
+
+          <button onclick="copyMarkdownBrief()" class="wire-btn inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold btn-lime">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Markdown Brief</span>
+          </button>
+        </div>
+
+        <div id="decisionBriefBody" class="mt-5 space-y-6 text-sm text-slate-800 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT INITIATIVE MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="initiativeModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-800 text-white flex items-center justify-center">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="modalHeading" class="text-base font-semibold text-slate-900">Add Product Initiative</h3>
+            <p class="text-sm text-slate-600">Score using your configured rubrics, subscriber CLTV mix, and guardrails</p>
+          </div>
+        </div>
+        <button onclick="closeInitiativeModal()" class="text-slate-500 hover:text-slate-800 p-1.5 border border-slate-300 rounded-lg bg-white hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="initiativeForm" onsubmit="saveInitiativeForm(event)" class="px-6 py-5 overflow-y-auto space-y-4 text-sm bg-white">
+        <input type="hidden" id="editItemId" value="">
+
+        <!-- Row 1: Title & Product Area -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+          <div class="sm:col-span-7">
+            <label for="fieldName" class="block font-medium text-slate-800 mb-1">Initiative Name *</label>
+            <input type="text" id="fieldName" required placeholder="e.g. Dynamic Soft Registration & Propensity Metering" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+
+          <div class="sm:col-span-5">
+            <div class="flex items-center justify-between mb-1">
+              <label for="fieldArea" class="block font-medium text-slate-800">Product Area</label>
+              <button type="button" onclick="closeInitiativeModal(); openPreferencesModal('areas');" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                + Manage Areas
+              </button>
+            </div>
+            <select id="fieldArea" class="w-full px-3 py-2 focus:outline-none">
+              <!-- Populated from Preferences -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Mandatory Impact Hypothesis -->
+        <div>
+          <label for="fieldHypothesis" class="block font-medium text-slate-800 mb-1">
+            Impact Hypothesis / Rationale * <span class="font-normal text-slate-500">(Required: explain why this changes customer behaviour)</span>
+          </label>
+          <input type="text" id="fieldHypothesis" required placeholder="e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher." class="w-full px-3 py-2 focus:outline-none">
+        </div>
+
+        <!-- Anchored Rubric Section -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">Anchored Scoring Rubrics (Pick-Lists)</h4>
+            <button type="button" onclick="closeInitiativeModal(); openPreferencesModal();" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+              Customise pick-list values →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- Acquisition Impact -->
+            <div>
+              <label for="fieldAcq" class="block font-medium text-slate-800 mb-1">Acquisition Volume</label>
+              <select id="fieldAcq" onchange="syncStartsFromAcqBucket()" class="w-full px-2.5 py-2 focus:outline-none">
+                <!-- Populated from Preferences -->
+              </select>
+            </div>
+
+            <!-- Engagement & Retention Impact -->
+            <div>
+              <label for="fieldEngRet" class="block font-medium text-slate-800 mb-1">Engagement &amp; Retention</label>
+              <select id="fieldEngRet" class="w-full px-2.5 py-2 focus:outline-none">
+                <!-- Populated from Preferences -->
+              </select>
+            </div>
+
+            <!-- Strategic Alignment -->
+            <div>
+              <label for="fieldStrategy" class="block font-medium text-slate-800 mb-1">Strategic Fit</label>
+              <select id="fieldStrategy" class="w-full px-2.5 py-2 focus:outline-none">
+                <option value="0">0: Off-strategy / Distraction</option>
+                <option value="1">1: Tangential</option>
+                <option value="2">2: Supports secondary OKR</option>
+                <option value="3">3: Clear team goal</option>
+                <option value="4" selected>4: Key annual priority</option>
+                <option value="5">5: Top company strategic pillar</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Subscriber Mix / CLTV Tier + Monthly Volume -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
+            <div class="sm:col-span-5">
+              <label for="fieldCltvTier" class="block font-medium text-slate-800 mb-1">Subscriber Tier (CLTV £)</label>
+              <select id="fieldCltvTier" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+                <!-- Populated from Preferences -->
+              </select>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="fieldMonthlyStarts" class="block font-medium text-slate-800 mb-1">Est. Monthly Starts / Saves</label>
+              <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="350" oninput="recalculateModalPreview()" class="w-full px-3 py-2 font-mono focus:outline-none">
+            </div>
+
+            <div class="sm:col-span-3 flex flex-col justify-end">
+              <div class="bg-slate-900 border border-slate-900 rounded-md px-3 py-1.5 text-right">
+                <span class="text-[11px] uppercase font-semibold text-slate-200 block">Gross Annual CLTV</span>
+                <span id="modalGrossCltvPreview" class="text-base font-bold font-mono text-[#cbff54]">£1.05m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Effort, Confidence, Reversibility & Guardrail Risk -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label for="fieldEffort" class="block font-medium text-slate-800 mb-1">Delivery Effort</label>
+            <select id="fieldEffort" class="w-full px-2.5 py-2 focus:outline-none">
+              <!-- Populated from Preferences -->
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldConfidence" class="block font-medium text-slate-800 mb-1">Evidence Confidence</label>
+            <select id="fieldConfidence" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="0.5">0.5× Gut Feel / Hypothesis</option>
+              <option value="0.7">0.7× Qualitative Research</option>
+              <option value="0.85" selected>0.85× Analogous Test / Data</option>
+              <option value="1">1.0× Validated A/B Test</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldDoor" class="block font-medium text-slate-800 mb-1">Reversibility (Door)</label>
+            <select id="fieldDoor" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="Type 2" selected>Type 2: Easy Two-Way Door</option>
+              <option value="Type 1">Type 1: Hard-to-Reverse Door</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldRisk" class="block font-medium text-slate-800 mb-1">Guardrail Risk</label>
+            <select id="fieldRisk" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="Low" selected>Low Risk</option>
+              <option value="Moderate">Moderate Risk</option>
+              <option value="High">High Risk (Churn/UX/Trust)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Counter-Metric Guardrail & Validation / Thin-Slice Step -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldGuardrail" class="block font-medium text-slate-800 mb-0.5">Counter-Metric Guardrail</label>
+            <p class="text-xs text-slate-500 mb-1.5">Metric that must NOT degrade while chasing upside.</p>
+            <input type="text" id="fieldGuardrail" placeholder="e.g. 30-day renewal rate must not drop by >1.5%" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="fieldValidation" class="block font-medium text-slate-800 mb-0.5">Validation / Thin-Slice Step</label>
+            <p class="text-xs text-slate-500 mb-1.5">Cheapest experiment to test assumptions before full build.</p>
+            <input type="text" id="fieldValidation" placeholder="e.g. Run a 2-week fake-door test or 10% holdout" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeInitiativeModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="wire-btn px-5 py-2 font-semibold btn-lime">Save to Matrix</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CSV IMPORT & SMART COLUMN MAPPING MODAL                               -->
+  <!-- ===================================================================== -->
+  <div id="csvImportModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between bg-slate-800 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-700 border border-slate-600 text-amber-300 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Import Initiatives from CSV</h3>
+            <p class="text-xs text-slate-300">Upload a file or paste spreadsheet rows. Siftr auto-detects headers and normalises rubrics</p>
+          </div>
+        </div>
+        <button onclick="closeCsvImportModal()" class="text-slate-300 hover:text-white p-1.5 border border-slate-600 rounded-lg hover:bg-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 overflow-y-auto space-y-5 text-sm bg-white">
+        
+        <!-- Step 1: Template Download & Upload / Paste -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-semibold text-slate-900 block">1. Upload CSV File or Paste Raw CSV</span>
+              <span class="text-xs text-slate-600">Works with exports from Google Sheets, Excel, Notion, Linear, or Jira.</span>
+            </div>
+            <button type="button" onclick="downloadCsvTemplate()" class="wire-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Download CSV Template</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+            <div class="sm:col-span-4">
+              <label class="flex flex-col items-center justify-center h-28 border border-dashed border-slate-400 rounded-lg bg-white cursor-pointer p-3 text-center hover:bg-indigo-50/40 hover:border-indigo-400 transition">
+                <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-600 mb-1"></i>
+                <span class="font-semibold text-xs text-slate-800">Choose .CSV file</span>
+                <span id="csvFileNameLabel" class="text-xs text-slate-500 mt-0.5 truncate max-w-full">or paste text on the right</span>
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="handleCsvFileUpload(event)" class="hidden">
+              </label>
+            </div>
+
+            <div class="sm:col-span-8">
+              <textarea id="csvRawTextarea" rows="4" oninput="parseCsvInput(this.value)" placeholder="Paste CSV headers and rows here, e.g.&#10;Title,Product Area,Hypothesis,Acquisition,CLTV Tier,Engagement,Strategic Fit,Effort,Confidence,Door,Risk,Guardrail,Validation&#10;Newsletter Referral Rewards,Acquisition,Giving subscribers a free month per 3 referrals lifts organic starts,3,Core Monthly Digital,2,4,S,0.85,Type 2,Low,Referral fraud under 2%,Run 2-week manual cohort test" class="w-full h-28 p-2.5 font-mono text-xs focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Interactive Column Mapping -->
+        <div id="csvMappingSection" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Smart Column Mapping (Adjust if needed)</h4>
+            <span id="csvDetectedBadge" class="text-xs font-mono font-medium text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md">0 columns detected</span>
+          </div>
+          <div id="csvMappingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 3: Live Preview & Validation -->
+        <div id="csvPreviewSection" class="hidden space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Preview &amp; Validation Check</h4>
+            <div id="csvValidationSummary" class="text-xs font-medium"></div>
+          </div>
+
+          <div class="border border-slate-300 rounded-lg overflow-x-auto max-h-56">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase border-b border-slate-300 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3">Initiative</th>
+                  <th class="py-2 px-3">Area</th>
+                  <th class="py-2 px-3">Acq / Eng / Strat</th>
+                  <th class="py-2 px-3">CLTV Tier</th>
+                  <th class="py-2 px-3">Effort &amp; Conf.</th>
+                  <th class="py-2 px-3">Guardrail</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody" class="divide-y divide-slate-200 bg-white">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <label class="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
+          <input type="checkbox" id="csvReplaceExisting">
+          <span>Replace existing initiatives in table (leave unchecked to append)</span>
+        </label>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeCsvImportModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-white hover:bg-slate-100">Cancel</button>
+          <button type="button" id="csvConfirmImportBtn" onclick="confirmCsvImport()" disabled class="wire-btn px-5 py-2 font-semibold btn-lime disabled:opacity-40 disabled:cursor-not-allowed">
+            Import Valid Rows
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PREFERENCES & RUBRICS CUSTOMISER MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="preferencesModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between bg-slate-800 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-700 border border-slate-600 text-amber-300 flex items-center justify-center">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Preferences &amp; Pick-List Rubrics</h3>
+            <p class="text-xs text-slate-300">Tailor subscriber CLTV tiers, volume buckets, product areas, and effort sizing to your business</p>
+          </div>
+        </div>
+        <button onclick="closePreferencesModal()" class="text-slate-300 hover:text-white p-1.5 border border-slate-600 rounded-lg hover:bg-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 overflow-y-auto space-y-6 text-sm bg-white">
+        
+        <!-- Industry Quick-Switch Presets -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-semibold text-slate-900 block">Quick-Load Subscription Industry Template</span>
+            <span class="text-xs text-slate-600">Switch pick-list values to match your business model, or edit any row below directly.</span>
+          </div>
+          <div class="flex items-center flex-wrap gap-2">
+            <button type="button" onclick="applyIndustryPreset('publishing', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Digital Publishing &amp; News
+            </button>
+            <button type="button" onclick="applyIndustryPreset('fitness', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Consumer Fitness / App
+            </button>
+            <button type="button" onclick="applyIndustryPreset('saas', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              B2B / Prosumer SaaS
+            </button>
+            <button type="button" onclick="applyIndustryPreset('marketplace', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Two-Sided Marketplace App
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- 1. Subscriber Tiers & CLTV (£) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">1. Subscriber Tiers &amp; Average CLTV (£)</h4>
+              <button type="button" onclick="addPrefCltvRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Tier</button>
+            </div>
+            <div id="prefCltvList" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 2. Acquisition Volume Buckets (Levels 0-5) -->
+          <div class="space-y-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Acquisition Volume Pick-List (Levels 0–5)</h4>
+            <div id="prefAcqList" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Product Areas / Squads -->
+          <div id="prefAreasSection" class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Product Areas / Squads</h4>
+              <button type="button" onclick="addPrefAreaRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Area</button>
+            </div>
+            <p class="text-xs text-slate-500">Add, rename, style, or remove Product Areas used across the matrix and filters.</p>
+            <div id="prefAreasList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 4. Effort T-Shirt Sizing Labels -->
+          <div class="space-y-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">4. Delivery Effort T-Shirt Sizing</h4>
+            <div id="prefEffortList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 5. Engagement & Retention Pick-List Labels (Levels 0-5) -->
+        <div class="space-y-2.5 pt-4 border-t border-slate-200">
+          <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">5. Engagement &amp; Retention Pick-List Descriptions (Levels 0–5)</h4>
+          <div id="prefEngRetList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <button type="button" onclick="applyIndustryPreset('publishing', true)" class="wire-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Rubrics &amp; Sample Data to Defaults</span>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closePreferencesModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-white hover:bg-slate-100">Cancel</button>
+          <button type="button" onclick="savePreferences()" class="wire-btn px-5 py-2 font-semibold btn-lime">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-lg border border-slate-700 shadow-lg flex items-center gap-2.5 text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Updated</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong class="text-slate-700">Siftr</strong>: Product Trade-Off &amp; Prioritisation Matrix</p>
+      <span class="font-mono">Prioritised.io</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. GLOBAL FIXED-POSITION TOOLTIP PORTAL (Never clipped by overflow or sticky headers)
+    (function setupGlobalTooltipPortal() {
+      const portal = document.createElement('div');
+      portal.id = 'global-tooltip';
+      portal.setAttribute('role', 'tooltip');
+      document.body.appendChild(portal);
+
+      let activeTrigger = null;
+
+      function positionTooltip(triggerEl) {
+        const text = triggerEl.getAttribute('data-tooltip');
+        if (!text) return;
+
+        portal.innerHTML = text;
+        portal.classList.add('visible');
+
+        const rect = triggerEl.getBoundingClientRect();
+        const tipRect = portal.getBoundingClientRect();
+        const padding = 10;
+
+        let top = rect.top - tipRect.height - 8;
+        let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+
+        if (top < padding) {
+          top = rect.bottom + 8;
+        }
+        if (top + tipRect.height > window.innerHeight - padding) {
+          top = Math.max(padding, window.innerHeight - tipRect.height - padding);
+        }
+        if (left < padding) {
+          left = padding;
+        } else if (left + tipRect.width > window.innerWidth - padding) {
+          left = window.innerWidth - tipRect.width - padding;
+        }
+
+        portal.style.top = `${Math.round(top)}px`;
+        portal.style.left = `${Math.round(left)}px`;
+      }
+
+      function hideTooltip() {
+        activeTrigger = null;
+        portal.classList.remove('visible');
+      }
+
+      document.addEventListener('mouseover', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          activeTrigger = trigger;
+          positionTooltip(trigger);
+        }
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger && (!e.relatedTarget || !trigger.contains(e.relatedTarget))) {
+          hideTooltip();
+        }
+      });
+
+      document.addEventListener('focusin', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          activeTrigger = trigger;
+          positionTooltip(trigger);
+        }
+      });
+
+      document.addEventListener('focusout', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          hideTooltip();
+        }
+      });
+
+      window.addEventListener('scroll', () => {
+        if (activeTrigger) positionTooltip(activeTrigger);
+      }, true);
+
+      window.addEventListener('resize', () => {
+        if (activeTrigger) positionTooltip(activeTrigger);
+      });
+    })();
+
+    // 2. SOFT, SCANNABLE AREA BADGE STYLES & INDUSTRY RUBRIC TEMPLATES
+    const AREA_COLOR_THEMES = {
+      indigo:  { label: 'Indigo Tint',  badge: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      sage:    { label: 'Emerald Tint', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      sand:    { label: 'Amber Tint',   badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      coral:   { label: 'Rose Tint',    badge: 'bg-rose-50 text-rose-800 border-rose-200' },
+      plum:    { label: 'Violet Tint',  badge: 'bg-purple-50 text-purple-800 border-purple-200' }
+    };
+
+    const INDUSTRY_TEMPLATES = {
+      publishing: {
+        label: 'Digital Publishing & News',
+        areas: [
+          { name: 'Acquisition', color: 'indigo' },
+          { name: 'Engagement', color: 'plum' },
+          { name: 'Retention', color: 'sage' },
+          { name: 'Core Experience', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'tier_core_m', name: 'Core Monthly (£14.99/mo · ~17mo Tenure)', cltv: 251 },
+          { id: 'tier_annual', name: 'Annual Digital (£119/yr · ~2yr Tenure)', cltv: 238 },
+          { id: 'tier_bundle', name: 'All-Access Bundle (£220/yr · ~1.8yr Tenure)', cltv: 400 },
+          { id: 'tier_trial',  name: 'Free Trial Cohort (~33% Paid Conversion)', cltv: 82 },
+          { id: 'tier_intro',  name: '12-Week Intro (£3 Offer · ~16% Step-Up)', cltv: 41 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 starts/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (100–300/mo)', defaultStarts: 200 },
+          { level: 2, label: '2: Low (300–500/mo)', defaultStarts: 400 },
+          { level: 3, label: '3: Medium (500–700/mo)', defaultStarts: 600 },
+          { level: 4, label: '4: High (700–900/mo)', defaultStarts: 800 },
+          { level: 5, label: '5: Very High (900+/mo)', defaultStarts: 1000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None (No habit/churn shift)' },
+          { level: 1, label: '1: Very Low (Minor UX polish)' },
+          { level: 2, label: '2: Low (Modest repeat visit lift)' },
+          { level: 3, label: '3: Medium (+5–10% active days)' },
+          { level: 4, label: '4: High (Material churn reduction)' },
+          { level: 5, label: '5: Very High (Core daily habit)' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Sprint)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Sprints)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (5–8 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (9+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      fitness: {
+        label: 'Consumer Fitness & Membership App',
+        areas: [
+          { name: 'Trial Acquisition', color: 'indigo' },
+          { name: 'Habit & Streaks', color: 'plum' },
+          { name: 'Annual Renewal', color: 'sage' },
+          { name: 'Social & Clubs', color: 'coral' }
+        ],
+        cltvTiers: [
+          { id: 'fit_annual', name: 'Annual Plan (£65/yr · ~2.5yr Tenure)', cltv: 165 },
+          { id: 'fit_family', name: 'Family / Duo (£99/yr · ~2.6yr Tenure)', cltv: 260 },
+          { id: 'fit_monthly', name: 'Monthly Plan (£8.99/mo · ~13mo Tenure)', cltv: 118 },
+          { id: 'fit_trial',  name: '30-Day Trial Cohort (~33% Conversion)', cltv: 54 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 trials/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (500–1.5k/mo)', defaultStarts: 1000 },
+          { level: 2, label: '2: Low (1.5k–3k/mo)', defaultStarts: 2200 },
+          { level: 3, label: '3: Medium (3k–6k/mo)', defaultStarts: 4500 },
+          { level: 4, label: '4: High (6k–10k/mo)', defaultStarts: 8000 },
+          { level: 5, label: '5: Very High (10k+/mo)', defaultStarts: 12000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None' },
+          { level: 1, label: '1: Cosmetic polish' },
+          { level: 2, label: '2: +1 workout logged/mo' },
+          { level: 3, label: '3: +10% 60-day streak retention' },
+          { level: 4, label: '4: Cuts voluntary churn by >12%' },
+          { level: 5, label: '5: Core weekly habit loop' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Week)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Weeks)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Weeks)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (6–8 Weeks)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (1 Quarter+)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      saas: {
+        label: 'B2B / Prosumer Subscription SaaS',
+        areas: [
+          { name: 'Self-Serve Growth', color: 'indigo' },
+          { name: 'Team Expansion', color: 'plum' },
+          { name: 'Retention & Billing', color: 'sage' },
+          { name: 'Core Workflow', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'saas_pro',  name: 'Pro Solo (£24/mo · ~28mo Tenure)', cltv: 680 },
+          { id: 'saas_team', name: 'Team Plan (5 Seats · ~2.5yr Tenure)', cltv: 2400 },
+          { id: 'saas_biz',  name: 'Business Annual (£1,800/yr · ~2.9yr Tenure)', cltv: 5200 },
+          { id: 'saas_free', name: 'Freemium Cohort (~13% Paid Upgrade)', cltv: 310 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 workspaces/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (10–30/mo)', defaultStarts: 20 },
+          { level: 2, label: '2: Low (30–75/mo)', defaultStarts: 50 },
+          { level: 3, label: '3: Medium (75–150/mo)', defaultStarts: 110 },
+          { level: 4, label: '4: High (150–300/mo)', defaultStarts: 220 },
+          { level: 5, label: '5: Very High (300+/mo)', defaultStarts: 380 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None' },
+          { level: 1, label: '1: Minor UI improvement' },
+          { level: 2, label: '2: Reduces setup friction' },
+          { level: 3, label: '3: +10% weekly active seats' },
+          { level: 4, label: '4: Cuts logo churn by >15%' },
+          { level: 5, label: '5: Mission-critical workflow' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (2–3 Days)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1 Sprint)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (2–3 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (4–6 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (7+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      marketplace: {
+        label: 'Two-Sided Marketplace App (Member & Partner Network)',
+        areas: [
+          { name: 'Member Acquisition & ID', color: 'indigo' },
+          { name: 'Member Redemption & App', color: 'plum' },
+          { name: 'Member Renewal', color: 'sage' },
+          { name: 'National Brand Partners', color: 'coral' },
+          { name: 'Independent High Street', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'mkt_member_2yr', name: 'Standard Member (£4.99 Fee + Affiliate + Renewal)', cltv: 38 },
+          { id: 'mkt_member_vip', name: 'High-Frequency Member (Retail + Travel Yield)', cltv: 85 },
+          { id: 'mkt_indie_sell', name: 'Independent Store Partner (£175/yr Listing)', cltv: 420 },
+          { id: 'mkt_brand_sell', name: 'National Brand Account (£1.6k/yr + CPA)', cltv: 4800 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 starts/partners/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (250–1k members or 10 partners)', defaultStarts: 600 },
+          { level: 2, label: '2: Low (1k–3k members or 30 partners)', defaultStarts: 2000 },
+          { level: 3, label: '3: Medium (3k–8k members or 75 partners)', defaultStarts: 5500 },
+          { level: 4, label: '4: High (8k–20k members or 150 partners)', defaultStarts: 14000 },
+          { level: 5, label: '5: Very High (20k+ members or 300+ partners)', defaultStarts: 25000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None (No redemption/partner shift)' },
+          { level: 1, label: '1: Very Low (Minor app/portal polish)' },
+          { level: 2, label: '2: Low (+5% offer browse-to-code click)' },
+          { level: 3, label: '3: Medium (+12% monthly code redemptions)' },
+          { level: 4, label: '4: High (Material 2-yr renewal / brand retention)' },
+          { level: 5, label: '5: Very High (Core daily wallet & high-street habit)' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Sprint)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Sprints)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (5–8 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (9+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      }
+    };
+
+    // Default concrete publishing examples
+    const DEFAULT_INITIATIVES = [
+      {
+        id: 'init_101',
+        name: 'Dynamic Soft Registration & Propensity Metering',
+        area: 'Acquisition',
+        hypothesis: 'Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher.',
+        acq: 4,
+        engRet: 3,
+        strategy: 5,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 820,
+        effort: 'M',
+        confidence: 0.85,
+        door: 'Type 2',
+        risk: 'Moderate',
+        guardrail: 'Anonymous bounce rate must not rise by more than 2.5%',
+        validation: 'Run a 2-week 10% traffic A/B test on UK desktop and mobile web'
+      },
+      {
+        id: 'init_102',
+        name: '1-Click Subscription Pause & Frequency Downgrade',
+        area: 'Retention',
+        hypothesis: 'Offering a 1-to-3 month pause option inside the cancellation flow saves 18% of voluntary churners.',
+        acq: 2,
+        engRet: 5,
+        strategy: 4,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 450,
+        effort: 'S',
+        confidence: 1.0,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'At least 65% of paused subscribers must reactivate automatically',
+        validation: 'Validated via peer benchmark; ship directly to cancellation flow with cohort tracking'
+      },
+      {
+        id: 'init_103',
+        name: 'Morning Audio Briefing & Offline Commuter Mode',
+        area: 'Engagement',
+        hypothesis: 'A 10-minute narrated morning digest downloaded at 6am increases weekly active days among rail commuters.',
+        acq: 1,
+        engRet: 4,
+        strategy: 4,
+        cltvTierId: 'tier_annual',
+        monthlyStarts: 220,
+        effort: 'L',
+        confidence: 0.5,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'Daily audio production must take <40 mins per morning shift',
+        validation: 'Embed an audio player inside the flagship morning newsletter for 2 weeks'
+      },
+      {
+        id: 'init_104',
+        name: 'Apple Pay & Google Pay 1-Tap Checkout',
+        area: 'Acquisition',
+        hypothesis: 'Eliminating 7-field card forms on mobile checkout lifts payment completion from 41% to 58%.',
+        acq: 5,
+        engRet: 1,
+        strategy: 5,
+        cltvTierId: 'tier_annual',
+        monthlyStarts: 950,
+        effort: 'S',
+        confidence: 1.0,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'Zero increase in failed renewal webhooks across intro and full-price billing',
+        validation: 'Proven checkout pattern; release behind a 20% progressive rollout'
+      },
+      {
+        id: 'init_105',
+        name: 'Topic-Specific Alerts & Live Event Updates',
+        area: 'Engagement',
+        hypothesis: 'Allowing subscribers to follow specific beats (Westminster, Premier League) drives repeat same-day sessions without alert fatigue.',
+        acq: 2,
+        engRet: 4,
+        strategy: 4,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 320,
+        effort: 'M',
+        confidence: 0.7,
+        door: 'Type 2',
+        risk: 'Moderate',
+        guardrail: 'Weekly push notification opt-out rate must remain under 1.0%',
+        validation: 'Test manual topic segments in existing messaging CRM for 3 weeks'
+      },
+      {
+        id: 'init_106',
+        name: 'Bespoke Multi-Year Corporate & University Licensing Portal',
+        area: 'Core Experience',
+        hypothesis: 'Self-serve domain licensing unlocks institutional B2B subscriptions across UK universities and law firms.',
+        acq: 3,
+        engRet: 2,
+        strategy: 3,
+        cltvTierId: 'tier_bundle',
+        monthlyStarts: 500,
+        effort: 'XL',
+        confidence: 0.5,
+        door: 'Type 1',
+        risk: 'High',
+        guardrail: 'Do not build custom invoicing engine until 10 institutional LOIs are signed',
+        validation: 'Launch a B2B enquiry landing page with manual concierge onboarding first'
+      }
+    ];
+
+    const RISK_PENALTIES = {
+      'Low': 1.0,
+      'Moderate': 0.88,
+      'High': 0.72
+    };
+
+    let prefs = null;
+    let initiatives = [];
+    let bubbleChart = null;
+    let draftPrefs = null;
+
+    // 3. INITIALISATION & LOCAL STORAGE PERSISTENCE
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      syncAllDropdownOptions();
+      initTradeOffChart();
+      renderAll();
+      lucide.createIcons();
+    });
+
+    function loadStateFromStorage() {
+      try {
+        const savedPrefs = localStorage.getItem('siftr_prefs_v1');
+        const savedItems = localStorage.getItem('siftr_items_v1');
+        prefs = savedPrefs ? JSON.parse(savedPrefs) : JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
+        // Tidy labels saved before the switch from dashes to colons
+        [prefs.acqBuckets, prefs.engRetBuckets].forEach(list => (list || []).forEach(b => {
+          b.label = String(b.label).replace(/^(\d+)\s*\u2014\s*/, '$1: ');
+        }));
+        const validThemes = Object.keys(AREA_COLOR_THEMES);
+        if (prefs.areas) {
+          prefs.areas = prefs.areas.map((item, i) => {
+            if (typeof item === 'string') {
+              return { name: item, color: validThemes[i % validThemes.length] };
+            }
+            if (!validThemes.includes(item.color)) {
+              return { ...item, color: validThemes[i % validThemes.length] };
+            }
+            return item;
+          });
+        }
+        initiatives = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+      } catch (e) {
+        prefs = JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
+        initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('siftr_prefs_v1', JSON.stringify(prefs));
+        localStorage.setItem('siftr_items_v1', JSON.stringify(initiatives));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getAreaNames() {
+      return prefs.areas.map(a => typeof a === 'string' ? a : a.name);
+    }
+
+    function resolveAreaBadgeClass(areaName) {
+      const found = prefs.areas.find(a => (typeof a === 'string' ? a : a.name) === areaName);
+      const colorKey = found && found.color ? found.color : 'indigo';
+      return (AREA_COLOR_THEMES[colorKey] || AREA_COLOR_THEMES.indigo).badge;
+    }
+
+    function syncAllDropdownOptions() {
+      const areaNames = getAreaNames();
+
+      const filterArea = document.getElementById('filterArea');
+      const prevFilter = filterArea.value;
+      filterArea.innerHTML = `<option value="ALL">All Product Areas</option>` +
+        areaNames.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('') +
+        `<option value="__MANAGE__">+ Manage Product Areas...</option>`;
+      if (areaNames.includes(prevFilter)) {
+        filterArea.value = prevFilter;
+      } else {
+        filterArea.value = 'ALL';
+      }
+
+      document.getElementById('fieldArea').innerHTML = areaNames
+        .map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+
+      document.getElementById('fieldAcq').innerHTML = prefs.acqBuckets
+        .map(b => `<option value="${b.level}">${escapeHtml(b.label)}</option>`).join('');
+
+      document.getElementById('fieldEngRet').innerHTML = prefs.engRetBuckets
+        .map(b => `<option value="${b.level}">${escapeHtml(b.label)}</option>`).join('');
+
+      document.getElementById('fieldCltvTier').innerHTML = prefs.cltvTiers
+        .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (£${t.cltv.toLocaleString('en-GB')} CLTV)</option>`).join('');
+
+      document.getElementById('fieldEffort').innerHTML = prefs.effortSizes
+        .map(e => `<option value="${escapeHtml(e.code)}">${escapeHtml(e.label)}</option>`).join('');
+    }
+
+    function handleFilterAreaChange(selectEl) {
+      if (selectEl.value === '__MANAGE__') {
+        selectEl.value = 'ALL';
+        renderAll();
+        openPreferencesModal('areas');
+        return;
+      }
+      renderAll();
+    }
+
+    // 4. CORE SCORING & CLTV MODEL ENGINE
+    function resolveCltvTier(tierId) {
+      return prefs.cltvTiers.find(t => t.id === tierId) || prefs.cltvTiers[0] || { id: 'default', name: 'Standard', cltv: 200 };
+    }
+
+    function resolveEffortObj(code) {
+      return prefs.effortSizes.find(e => e.code === code) || prefs.effortSizes[2] || { code: 'M', label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 };
+    }
+
+    function scoreInitiative(item) {
+      const tierObj = resolveCltvTier(item.cltvTierId);
+      const effortObj = resolveEffortObj(item.effort);
+
+      const grossAnnualCltv = (tierObj.cltv || 0) * (item.monthlyStarts || 0) * 12;
+      const adjustedAnnualCltv = grossAnnualCltv * (item.confidence || 0.7);
+
+      const acqPoints = (item.acq || 0) * 6.5;
+      const engRetPoints = (item.engRet || 0) * 6.5;
+      const stratPoints = (item.strategy || 0) * 4.5;
+      const cltvBonus = Math.min(24, Math.log10(Math.max(10000, adjustedAnnualCltv)) * 3.6 - 12);
+
+      const rawValue = (acqPoints + engRetPoints + stratPoints + Math.max(0, cltvBonus)) * (item.confidence || 0.7);
+      const riskMultiplier = RISK_PENALTIES[item.risk] || 1.0;
+      const doorFactor = item.door === 'Type 1' ? 0.92 : 1.0;
+
+      const rawScore = (rawValue / Math.pow(effortObj.weight, 0.65)) * riskMultiplier * doorFactor;
+      const finalScore = Math.max(4, Math.min(99, Math.round(rawScore)));
+
+      // Scannable Verdict Badges with Soft Semantic Shading
+      let verdict = 'Build Now';
+      let badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+      let badgeIcon = 'rocket';
+      let dotColor = '#cbff54';
+
+      if ((item.confidence <= 0.5 || (item.door === 'Type 1' && item.confidence < 0.85)) && finalScore >= 35) {
+        verdict = 'Prototype / Test First';
+        badgeClass = 'bg-amber-50 text-amber-800 border-amber-300';
+        badgeIcon = 'flask-conical';
+        dotColor = '#f2c14e';
+      } else if (finalScore >= 52) {
+        verdict = 'Build Now';
+        badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+        badgeIcon = 'rocket';
+        dotColor = '#cbff54';
+      } else if (finalScore >= 34) {
+        verdict = 'Defer';
+        badgeClass = 'bg-slate-100 text-slate-700 border-slate-300';
+        badgeIcon = 'clock';
+        dotColor = '#8fa09a';
+      } else {
+        verdict = 'Do Not Do';
+        badgeClass = 'bg-rose-50 text-rose-800 border-rose-200';
+        badgeIcon = 'x-circle';
+        dotColor = '#c4574a';
+      }
+
+      return {
+        ...item,
+        tierObj,
+        effortObj,
+        grossAnnualCltv,
+        adjustedAnnualCltv,
+        score: finalScore,
+        verdict,
+        badgeClass,
+        badgeIcon,
+        dotColor
+      };
+    }
+
+    function formatGBP(amount) {
+      if (amount >= 1000000) {
+        return '£' + (amount / 1000000).toFixed(2) + 'm';
+      } else if (amount >= 1000) {
+        return '£' + Math.round(amount / 1000) + 'k';
+      }
+      return '£' + Math.round(amount);
+    }
+
+    // 5. RENDERING PIPELINE
+    function getFilteredScored() {
+      const searchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const areaFilter = document.getElementById('filterArea').value;
+      const verdictFilter = document.getElementById('filterVerdict').value;
+
+      return initiatives
+        .map(scoreInitiative)
+        .filter(item => {
+          const matchSearch = !searchQ ||
+            item.name.toLowerCase().includes(searchQ) ||
+            item.hypothesis.toLowerCase().includes(searchQ) ||
+            (item.guardrail && item.guardrail.toLowerCase().includes(searchQ));
+          const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
+          const matchVerdict = verdictFilter === 'ALL' || item.verdict === verdictFilter;
+          return matchSearch && matchArea && matchVerdict;
+        });
+    }
+
+    function renderAll() {
+      persistState();
+      updateKPIs();
+      renderMatrixTable();
+      updateTradeOffChart();
+      populateCompareSelectors();
+      renderHeadToHead();
+      renderDecisionBrief();
+      lucide.createIcons();
+    }
+
+    function updateKPIs() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+
+      if (items.length === 0) {
+        document.getElementById('kpiTopName').innerText = 'No initiatives in view';
+        document.getElementById('kpiTopScore').innerText = 'Score: n/a';
+        document.getElementById('kpiTopArea').innerText = 'Add or reset filter';
+        document.getElementById('kpiTotalAnnualValue').innerText = '£0.00m';
+        document.getElementById('kpiBuildNowCount').innerText = '0';
+        document.getElementById('kpiPrototypeCount').innerText = '0';
+        return;
+      }
+
+      const top = items[0];
+      document.getElementById('kpiTopName').innerText = top.name;
+      document.getElementById('kpiTopScore').innerText = `Score: ${top.score}`;
+      document.getElementById('kpiTopArea').innerText = top.area;
+
+      const totalCltv = items.reduce((sum, i) => sum + i.adjustedAnnualCltv, 0);
+      const buildNow = items.filter(i => i.verdict === 'Build Now').length;
+      const prototype = items.filter(i => i.verdict === 'Prototype / Test First').length;
+
+      document.getElementById('kpiTotalAnnualValue').innerText = formatGBP(totalCltv);
+      document.getElementById('kpiBuildNowCount').innerText = buildNow;
+      document.getElementById('kpiPrototypeCount').innerText = prototype;
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrixTableBody');
+      const sortMode = document.getElementById('sortSelector').value;
+      let items = getFilteredScored();
+
+      if (sortMode === 'score_desc') items.sort((a, b) => b.score - a.score);
+      else if (sortMode === 'cltv_desc') items.sort((a, b) => b.adjustedAnnualCltv - a.adjustedAnnualCltv);
+      else if (sortMode === 'effort_asc') items.sort((a, b) => a.effortObj.numeric - b.effortObj.numeric);
+      else if (sortMode === 'confidence_desc') items.sort((a, b) => b.confidence - a.confidence);
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-500 text-sm">
+              No initiatives match your filter, or the table has been cleared. Click <strong>+ Add Initiative</strong> or <strong>Import CSV</strong> to add product bets.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const areaNames = getAreaNames();
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const rankLabel = idx === 0 ? `#1 TOP` : `#${idx + 1}`;
+        const rankClass = idx === 0
+          ? 'text-[11px] font-mono font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded'
+          : 'text-xs font-mono font-semibold text-slate-500';
+
+        const areaBadgeClass = resolveAreaBadgeClass(item.area);
+
+        const riskBadgeColor = item.risk === 'High'
+          ? 'text-rose-800 bg-rose-50 border-rose-200'
+          : (item.risk === 'Moderate' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200');
+
+        const areaOptions = areaNames.map(a =>
+          `<option value="${escapeHtml(a)}" ${item.area === a ? 'selected' : ''}>${escapeHtml(a)}</option>`
+        ).join('') + `<option value="__MANAGE__">+ Manage Areas...</option>`;
+
+        const acqOptions = prefs.acqBuckets.map(b =>
+          `<option value="${b.level}" ${item.acq === b.level ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+        ).join('');
+
+        const cltvOptions = prefs.cltvTiers.map(t =>
+          `<option value="${escapeHtml(t.id)}" ${item.cltvTierId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (£${t.cltv})</option>`
+        ).join('');
+
+        const engRetOptions = prefs.engRetBuckets.map(b =>
+          `<option value="${b.level}" ${item.engRet === b.level ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+        ).join('');
+
+        const effortOptions = prefs.effortSizes.map(e =>
+          `<option value="${escapeHtml(e.code)}" ${item.effort === e.code ? 'selected' : ''}>${escapeHtml(e.label)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition group">
+            <!-- Col 1: Rank + Siftr Score -->
+            <td class="py-4 pl-4 pr-2 align-top text-center">
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="${rankClass}">${rankLabel}</span>
+                <span class="inline-flex items-center justify-center w-11 h-8 rounded-md text-sm font-bold font-mono bg-slate-800 text-white border border-slate-700 shadow-xs">
+                  ${item.score}
+                </span>
+              </div>
+            </td>
+
+            <!-- Col 2: Title, Editable Product Area Pill, Hypothesis, Guardrail & Validation Tags -->
+            <td class="py-4 px-3 align-top">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" class="text-left text-base font-semibold text-slate-900 hover:text-indigo-700 leading-snug">
+                    ${escapeHtml(item.name)}
+                  </button>
+                  <select aria-label="Product Area" onchange="inlineUpdateArea('${item.id}', this)" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border cursor-pointer focus:outline-none ${areaBadgeClass}">
+                    ${areaOptions}
+                  </select>
+                </div>
+
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis)}
+                </p>
+
+                <!-- Scannable Guardrail & Thin-Slice Validation Metadata -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" title="Click to edit Counter-Metric Guardrail" class="inline-flex items-center gap-1.5 text-left text-xs bg-amber-50/70 hover:bg-amber-100/70 text-slate-700 border border-amber-200 rounded-md px-2.5 py-1 max-w-full">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                    <span class="truncate"><strong class="text-slate-900">Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}</span>
+                  </button>
+
+                  ${item.validation ? `
+                    <button type="button" onclick="openInitiativeModal('${item.id}')" title="Click to edit Validation / Thin-Slice Step" class="inline-flex items-center gap-1.5 text-left text-xs bg-indigo-50/60 hover:bg-indigo-100/60 text-slate-700 border border-indigo-200 rounded-md px-2.5 py-1 max-w-full">
+                      <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                      <span class="truncate"><strong class="text-slate-900">Test:</strong> ${escapeHtml(item.validation)}</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </td>
+
+            <!-- Col 3: Commercial Upside (Acquisition + CLTV Tier + Computed £/yr) -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <select aria-label="Acquisition Volume" onchange="inlineUpdateAcq('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${acqOptions}
+                </select>
+                <select aria-label="Subscriber CLTV Tier" onchange="inlineUpdateField('${item.id}', 'cltvTierId', this.value)" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  ${cltvOptions}
+                </select>
+                <div class="flex items-center justify-between px-0.5 pt-0.5">
+                  <span class="font-bold font-mono text-indigo-900 text-sm">${formatGBP(item.adjustedAnnualCltv)}<span class="font-normal text-slate-500 text-xs">/yr</span></span>
+                  <span class="text-xs font-mono text-slate-500">${item.monthlyStarts.toLocaleString('en-GB')}/mo</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Col 4: Engagement & Retention + Strategic Fit -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <select aria-label="Engagement and Retention" onchange="inlineUpdateField('${item.id}', 'engRet', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${engRetOptions}
+                </select>
+                <select aria-label="Strategic Fit" onchange="inlineUpdateField('${item.id}', 'strategy', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  <option value="0" ${item.strategy === 0 ? 'selected' : ''}>Strat 0: Off-strategy</option>
+                  <option value="1" ${item.strategy === 1 ? 'selected' : ''}>Strat 1: Tangential</option>
+                  <option value="2" ${item.strategy === 2 ? 'selected' : ''}>Strat 2: Secondary OKR</option>
+                  <option value="3" ${item.strategy === 3 ? 'selected' : ''}>Strat 3: Team goal</option>
+                  <option value="4" ${item.strategy === 4 ? 'selected' : ''}>Strat 4: Annual priority</option>
+                  <option value="5" ${item.strategy === 5 ? 'selected' : ''}>Strat 5: Top pillar</option>
+                </select>
+              </div>
+            </td>
+
+            <!-- Col 5: Effort & Evidence Confidence -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <select aria-label="Delivery Effort" onchange="inlineUpdateField('${item.id}', 'effort', this.value)" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${effortOptions}
+                </select>
+                <select aria-label="Evidence Confidence" onchange="inlineUpdateField('${item.id}', 'confidence', parseFloat(this.value))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  <option value="0.5" ${item.confidence === 0.5 ? 'selected' : ''}>0.5× Gut feel</option>
+                  <option value="0.7" ${item.confidence === 0.7 ? 'selected' : ''}>0.7× Qual research</option>
+                  <option value="0.85" ${item.confidence === 0.85 ? 'selected' : ''}>0.85× Analogous data</option>
+                  <option value="1" ${item.confidence === 1.0 ? 'selected' : ''}>1.0× Validated A/B</option>
+                </select>
+              </div>
+            </td>
+
+            <!-- Col 6: Door Type, Risk & Verdict Badge -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5">
+                <select aria-label="Reversibility Door" onchange="inlineUpdateField('${item.id}', 'door', this.value)" class="w-full px-2.5 py-1 text-xs font-medium focus:outline-none">
+                  <option value="Type 2" ${item.door === 'Type 2' ? 'selected' : ''}>Type 2: Two-Way Door</option>
+                  <option value="Type 1" ${item.door === 'Type 1' ? 'selected' : ''}>Type 1: One-Way Door</option>
+                </select>
+                <select aria-label="Guardrail Risk" onchange="inlineUpdateField('${item.id}', 'risk', this.value)" class="w-full px-2.5 py-1 text-xs font-semibold focus:outline-none ${riskBadgeColor}">
+                  <option value="Low" ${item.risk === 'Low' ? 'selected' : ''}>Low Risk</option>
+                  <option value="Moderate" ${item.risk === 'Moderate' ? 'selected' : ''}>Moderate Risk</option>
+                  <option value="High" ${item.risk === 'High' ? 'selected' : ''}>High Risk</option>
+                </select>
+
+                <span class="w-full justify-center inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border ${item.badgeClass}">
+                  <i data-lucide="${item.badgeIcon}" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="truncate">${item.verdict}</span>
+                </span>
+              </div>
+            </td>
+
+            <!-- Col 7: Edit / Delete -->
+            <td class="py-4 pl-1 pr-3 align-top text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openInitiativeModal('${item.id}')" title="Edit full details" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="removeInitiative('${item.id}')" title="Delete initiative" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 hover:border-rose-200">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inlineUpdateArea(id, selectEl) {
+      if (selectEl.value === '__MANAGE__') {
+        renderAll();
+        openPreferencesModal('areas');
+        return;
+      }
+      inlineUpdateField(id, 'area', selectEl.value);
+    }
+
+    function inlineUpdateField(id, field, value) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target[field] = value;
+      renderAll();
+    }
+
+    function inlineUpdateAcq(id, level) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target.acq = level;
+      const bucket = prefs.acqBuckets.find(b => b.level === level);
+      if (bucket && typeof bucket.defaultStarts === 'number') {
+        target.monthlyStarts = bucket.defaultStarts;
+      }
+      renderAll();
+    }
+
+    // 6. 2x2 VISUAL TRADE-OFF MAP (CHART.JS)
+    function initTradeOffChart() {
+      const ctx = document.getElementById('tradeOffChart').getContext('2d');
+      Chart.defaults.font.family = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+      // Redraw once the web font has loaded, as canvas text does not update by itself
+      document.fonts.load('12px Inter').then(() => bubbleChart && bubbleChart.update());
+      bubbleChart = new Chart(ctx, {
+        type: 'bubble',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#112220',
+              titleColor: '#ffffff',
+              bodyColor: '#eaede6',
+              borderColor: '#31443f',
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                title: (items) => items[0].raw.ref.name,
+                label: (ctx) => {
+                  const r = ctx.raw.ref;
+                  return [
+                    `Verdict: ${r.verdict} (Score: ${r.score}/100)`,
+                    `Annualised Value: ${formatGBP(r.adjustedAnnualCltv)}/yr (${r.confidence}× conf.)`,
+                    `Rubric: Acq ${r.acq}/5 · Eng/Ret ${r.engRet}/5 · Strat ${r.strategy}/5`,
+                    `Delivery: ${r.effortObj.label} · ${r.door} Door · ${r.risk} Risk`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 11,
+              grid: { color: '#dde3da' },
+              ticks: { color: '#4b5c56', font: { size: 12, family: 'Inter' } },
+              title: {
+                display: true,
+                text: 'Delivery Effort & Guardrail Risk (Left = Smaller & Safer)',
+                color: '#112220',
+                font: { size: 12, weight: '600', family: 'Inter' }
+              }
+            },
+            y: {
+              min: 0,
+              max: 11,
+              grid: { color: '#dde3da' },
+              ticks: { color: '#4b5c56', font: { size: 12, family: 'Inter' } },
+              title: {
+                display: true,
+                text: 'Strategic & Commercial Value',
+                color: '#112220',
+                font: { size: 12, weight: '600', family: 'Inter' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTradeOffChart() {
+      if (!bubbleChart) return;
+      const items = getFilteredScored();
+      const maxCltv = Math.max(500000, ...items.map(i => i.adjustedAnnualCltv));
+
+      const points = items.map(item => {
+        const riskBoost = item.risk === 'High' ? 2.2 : (item.risk === 'Moderate' ? 1.0 : 0);
+        const xVal = Math.min(10.5, parseFloat((item.effortObj.numeric * 0.8 + riskBoost).toFixed(1)));
+        const yVal = Math.min(10.5, parseFloat((((item.acq + item.engRet + item.strategy) / 15) * 10 * item.confidence + 1.2).toFixed(1)));
+        const radius = 8 + Math.min(18, (item.adjustedAnnualCltv / maxCltv) * 18);
+
+        return {
+          x: xVal,
+          y: yVal,
+          r: radius,
+          ref: item,
+          backgroundColor: item.dotColor + 'cc',
+          borderColor: '#112220',
+          borderWidth: 0.75
+        };
+      });
+
+      // Larger bubbles are drawn first; a bubble hidden inside another is darkened so both read clearly
+      points.sort((a, b) => b.r - a.r);
+      const darker = { '#cbff54': '#6f9412', '#f2c14e': '#a8761a', '#8fa09a': '#4b5c56', '#c4574a': '#7f2f26' };
+      points.forEach((p, i) => {
+        const nested = points.slice(0, i).some(q => Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) < 0.5);
+        if (nested) p.backgroundColor = darker[p.ref.dotColor] || p.backgroundColor;
+      });
+      bubbleChart.data.datasets = [{ data: points, backgroundColor: points.map(p => p.backgroundColor), borderColor: points.map(p => p.borderColor), borderWidth: 0.75 }];
+      bubbleChart.update();
+    }
+
+    // 7. HEAD-TO-HEAD COMPARISON
+    function populateCompareSelectors() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+      const selA = document.getElementById('compareA');
+      const selB = document.getElementById('compareB');
+
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      const html = items.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (Score: ${i.score})</option>`).join('');
+      selA.innerHTML = html;
+      selB.innerHTML = html;
+
+      if (items.some(i => i.id === prevA)) selA.value = prevA;
+      else if (items.length > 0) selA.value = items[0].id;
+
+      if (items.some(i => i.id === prevB)) selB.value = prevB;
+      else if (items.length > 1) selB.value = items[1].id;
+    }
+
+    function renderHeadToHead() {
+      const box = document.getElementById('headToHeadOutput');
+      const items = getFilteredScored();
+      const a = items.find(i => i.id === document.getElementById('compareA').value);
+      const b = items.find(i => i.id === document.getElementById('compareB').value);
+
+      if (!a || !b) {
+        box.innerHTML = `<p class="text-sm text-slate-600">Add at least two initiatives to compare them side by side.</p>`;
+        return;
+      }
+
+      const winner = a.score >= b.score ? a : b;
+      const loser = a.score >= b.score ? b : a;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="p-3.5 rounded-lg ${a.score >= b.score ? 'bg-emerald-50/70 border border-emerald-300' : 'bg-slate-50 border border-slate-200'}">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Contender A ${a.score >= b.score ? '· Winner' : ''}</span>
+            <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(a.name)}</div>
+            <div class="mt-2.5 space-y-1 text-xs text-slate-600">
+              <div>Siftr Score: <strong class="font-mono text-slate-900">${a.score}/100</strong></div>
+              <div>Annual Value: <strong class="text-indigo-900 font-mono">${formatGBP(a.adjustedAnnualCltv)}/yr</strong></div>
+              <div>Effort: <strong>${escapeHtml(a.effortObj.label)}</strong></div>
+              <div>Evidence: <strong>${a.confidence}×</strong></div>
+              <div>Door / Risk: <strong>${a.door} · ${a.risk}</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-lg ${b.score > a.score ? 'bg-emerald-50/70 border border-emerald-300' : 'bg-slate-50 border border-slate-200'}">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Contender B ${b.score > a.score ? '· Winner' : ''}</span>
+            <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(b.name)}</div>
+            <div class="mt-2.5 space-y-1 text-xs text-slate-600">
+              <div>Siftr Score: <strong class="font-mono text-slate-900">${b.score}/100</strong></div>
+              <div>Annual Value: <strong class="text-indigo-900 font-mono">${formatGBP(b.adjustedAnnualCltv)}/yr</strong></div>
+              <div>Effort: <strong>${escapeHtml(b.effortObj.label)}</strong></div>
+              <div>Evidence: <strong>${b.confidence}×</strong></div>
+              <div>Door / Risk: <strong>${b.door} · ${b.risk}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900 block mb-1">Trade-Off Synthesis:</strong>
+          Prioritising <strong>${escapeHtml(winner.name)}</strong> over <strong>${escapeHtml(loser.name)}</strong> captures 
+          <span class="font-mono font-semibold text-indigo-900">${formatGBP(winner.adjustedAnnualCltv)}/yr</span> in confidence-adjusted subscriber value and leads by 
+          <span class="font-semibold text-slate-900">${winner.score - loser.score} points</span>. 
+          To de-risk <em>${escapeHtml(loser.name)}</em> without committing full build capacity, run: <span class="font-medium text-slate-900">${escapeHtml(loser.validation || 'a lightweight customer prototype or holdout test')}</span>.
+        </div>
+      `;
+    }
+
+    // 8. DECISION BRIEF & TRADE-OFF LOG
+    function renderDecisionBrief() {
+      const container = document.getElementById('decisionBriefBody');
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+
+      if (items.length < 2) {
+        container.innerHTML = `<p class="text-sm text-slate-600">Add at least two initiatives to generate a trade-off decision brief.</p>`;
+        return;
+      }
+
+      const top = items[0];
+      const runnerUp = items[1];
+      const prototypeItems = items.filter(i => i.verdict === 'Prototype / Test First');
+
+      container.innerHTML = `
+        <!-- Even-Over Statement -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800 block mb-1.5">Executive "Even-Over" Priority Declaration</span>
+          <p class="text-base text-slate-900 leading-relaxed">
+            "We prioritise <strong class="text-indigo-950">${escapeHtml(top.name)}</strong> (${escapeHtml(top.area)})
+            <span class="inline-block px-2.5 py-0.5 mx-1 rounded-md bg-slate-800 text-amber-300 text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
+            <strong>${escapeHtml(runnerUp.name)}</strong> (${escapeHtml(runnerUp.area)}), because it delivers an estimated 
+            <strong class="font-mono text-indigo-900">${formatGBP(top.adjustedAnnualCltv)}/yr</strong> at <strong>${top.confidence}×</strong> evidence confidence with <strong>${escapeHtml(top.effortObj.label)}</strong> effort."
+          </p>
+          <div class="mt-3 pt-3 border-t border-indigo-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
+            <div><strong class="text-slate-900">Counter-Metric Guardrail:</strong> ${escapeHtml(top.guardrail || 'Monitor core subscriber retention and experience metrics')}</div>
+            <div><strong class="text-slate-900">Hypothesis:</strong> ${escapeHtml(top.hypothesis)}</div>
+          </div>
+        </div>
+
+        <!-- Guardrails & Validation Log -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Sequencing, Counter-Metric Guardrails &amp; Thin-Slice Validation Plan</h4>
+          <div class="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden bg-white">
+            ${items.map((it, i) => `
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono font-semibold text-slate-500">#${i + 1}</span>
+                    <span class="font-semibold text-slate-900">${escapeHtml(it.name)}</span>
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${it.badgeClass}">${it.verdict}</span>
+                  </div>
+                  <p class="text-slate-600 pl-6"><strong class="text-slate-800">Counter-Metric Guardrail:</strong> ${escapeHtml(it.guardrail || 'No degradation to core subscriber experience')}</p>
+                </div>
+                <div class="pl-6 sm:pl-0 sm:text-right shrink-0">
+                  <span class="text-xs font-semibold text-slate-800 block">Validation step: ${escapeHtml(it.validation || 'Run lightweight A/B holdout')}</span>
+                  <span class="text-xs font-mono text-slate-500">${formatGBP(it.adjustedAnnualCltv)}/yr · ${escapeHtml(it.effortObj.label)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${prototypeItems.length > 0 ? `
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <strong>Discovery Gate Notice:</strong> ${prototypeItems.length} initiative(s) (${prototypeItems.map(p => escapeHtml(p.name)).join(', ')}) are flagged as <strong>Prototype / Test First</strong> due to low evidence confidence (0.5×) or Type 1 irreversibility. Run a thin-slice experiment before committing full engineering capacity.
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // 9. CSV IMPORT & SMART COLUMN MAPPING ENGINE
+    const SIFTR_SCHEMA_FIELDS = [
+      { key: 'name', label: 'Initiative Title *', aliases: ['title', 'name', 'initiative', 'feature', 'project', 'idea', 'bet'] },
+      { key: 'area', label: 'Product Area', aliases: ['product area', 'area', 'squad', 'team', 'stream', 'pillar', 'domain'] },
+      { key: 'hypothesis', label: 'Impact Hypothesis', aliases: ['hypothesis', 'description', 'rationale', 'summary', 'impact description', 'notes', 'why'] },
+      { key: 'acq', label: 'Acquisition (0–5)', aliases: ['acquisition', 'acq', 'starts', 'acquisition volume', 'acquisition impact', 'conversion'] },
+      { key: 'cltvTier', label: 'CLTV Tier / Cohort', aliases: ['cltv tier', 'subscriber tier', 'tier', 'cohort', 'mix', 'plan', 'cltv'] },
+      { key: 'monthlyStarts', label: 'Monthly Starts / Saves', aliases: ['monthly starts', 'monthly', 'volume', 'starts/mo', 'saves', 'subscribers'] },
+      { key: 'engRet', label: 'Engagement / Retention (0–5)', aliases: ['engagement', 'retention', 'eng/ret', 'engagement & retention', 'habit', 'churn'] },
+      { key: 'strategy', label: 'Strategic Fit (0–5)', aliases: ['strategic fit', 'strategic alignment', 'strategy', 'alignment', 'okr'] },
+      { key: 'effort', label: 'Effort (XS–XL)', aliases: ['effort', 't-shirt', 'size', 'sizing', 'delivery effort', 'cost', 'complexity'] },
+      { key: 'confidence', label: 'Confidence (0.5–1.0)', aliases: ['confidence', 'evidence', 'evidence confidence', 'proof', 'certainty'] },
+      { key: 'door', label: 'Reversibility Door', aliases: ['door', 'reversibility', 'type', 'door type'] },
+      { key: 'risk', label: 'Guardrail Risk', aliases: ['risk', 'guardrail risk', 'downside'] },
+      { key: 'guardrail', label: 'Counter-Metric Guardrail', aliases: ['guardrail', 'counter-metric', 'counter metric', 'counter-metric guardrail', 'protect'] },
+      { key: 'validation', label: 'Validation / Thin-Slice', aliases: ['validation', 'thin-slice', 'thin slice', 'test', 'experiment', 'spike'] }
+    ];
+
+    let parsedCsvHeaders = [];
+    let parsedCsvRows = [];
+    let csvColumnMapping = {};
+    let mappedPreviewRecords = [];
+
+    function openCsvImportModal() {
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvFileNameLabel').innerText = 'or paste text on the right';
+      document.getElementById('csvRawTextarea').value = '';
+      document.getElementById('csvMappingSection').classList.add('hidden');
+      document.getElementById('csvPreviewSection').classList.add('hidden');
+      document.getElementById('csvConfirmImportBtn').disabled = true;
+      parsedCsvHeaders = [];
+      parsedCsvRows = [];
+      csvColumnMapping = {};
+      mappedPreviewRecords = [];
+      document.getElementById('csvImportModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCsvImportModal() {
+      document.getElementById('csvImportModal').classList.add('hidden');
+    }
+
+    function downloadCsvTemplate() {
+      const headers = [
+        'Title', 'Product Area', 'Hypothesis', 'Acquisition', 'CLTV Tier',
+        'Monthly Starts', 'Engagement', 'Strategic Fit', 'Effort',
+        'Confidence', 'Door', 'Risk', 'Guardrail', 'Validation'
+      ];
+      const sampleRows = [
+        [
+          'Newsletter Referral Rewards',
+          'Acquisition',
+          'Offering subscribers 1 free month per 3 referred friends drives high-intent organic starts',
+          '3',
+          prefs.cltvTiers[0] ? prefs.cltvTiers[0].name : 'Core Monthly Digital',
+          '550',
+          '2',
+          '4',
+          'S',
+          '0.85',
+          'Type 2',
+          'Low',
+          'Referral fraud and duplicate accounts must remain under 2%',
+          'Run a 2-week manual cohort test on our flagship morning newsletter'
+        ],
+        [
+          'Annual Plan Auto-Renewal Reminder & Gift Pass',
+          'Retention',
+          'Sending a value recap plus a shareable 14-day guest pass 21 days before renewal lifts retention by 4%',
+          '1',
+          prefs.cltvTiers[1] ? prefs.cltvTiers[1].name : 'Annual Digital Sub',
+          '240',
+          '4',
+          '4',
+          'XS',
+          '0.7',
+          'Type 2',
+          'Low',
+          'Must not increase early pre-renewal cancellations',
+          'A/B test value-recap email template on next 2,000 renewing subscribers'
+        ]
+      ];
+
+      const csvLines = [
+        headers.join(','),
+        ...sampleRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'siftr-import-template.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded siftr-import-template.csv');
+    }
+
+    function handleCsvFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('csvFileNameLabel').innerText = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result || '';
+        document.getElementById('csvRawTextarea').value = content;
+        parseCsvInput(content);
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCsvText(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const nextCh = text[i + 1];
+
+        if (insideQuotes) {
+          if (ch === '"' && nextCh === '"') {
+            currentCell += '"';
+            i++;
+          } else if (ch === '"') {
+            insideQuotes = false;
+          } else {
+            currentCell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            insideQuotes = true;
+          } else if (ch === ',') {
+            currentRow.push(currentCell.trim());
+            currentCell = '';
+          } else if (ch === '\r' && nextCh === '\n') {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = '';
+          } else {
+            currentCell += ch;
+          }
+        }
+      }
+
+      if (currentCell.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        rows.push(currentRow);
+      }
+
+      return rows.filter(r => r.some(cell => cell.length > 0));
+    }
+
+    function parseCsvInput(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) {
+        document.getElementById('csvMappingSection').classList.add('hidden');
+        document.getElementById('csvPreviewSection').classList.add('hidden');
+        document.getElementById('csvConfirmImportBtn').disabled = true;
+        return;
+      }
+
+      const matrix = parseCsvText(trimmed);
+      if (matrix.length < 2) {
+        document.getElementById('csvMappingSection').classList.add('hidden');
+        document.getElementById('csvPreviewSection').classList.remove('hidden');
+        document.getElementById('csvValidationSummary').innerHTML = `<span class="text-[#222222] font-bold">Please include a header row and at least one data row.</span>`;
+        document.getElementById('csvPreviewBody').innerHTML = '';
+        document.getElementById('csvConfirmImportBtn').disabled = true;
+        return;
+      }
+
+      parsedCsvHeaders = matrix[0];
+      parsedCsvRows = matrix.slice(1);
+
+      csvColumnMapping = {};
+      SIFTR_SCHEMA_FIELDS.forEach(field => {
+        const matchIdx = parsedCsvHeaders.findIndex(h => {
+          const norm = h.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim();
+          return field.aliases.some(alias => norm === alias || norm.includes(alias));
+        });
+        csvColumnMapping[field.key] = matchIdx;
+      });
+
+      renderCsvMappingControls();
+      rebuildCsvPreview();
+    }
+
+    function renderCsvMappingControls() {
+      const section = document.getElementById('csvMappingSection');
+      const grid = document.getElementById('csvMappingGrid');
+      const badge = document.getElementById('csvDetectedBadge');
+
+      section.classList.remove('hidden');
+      badge.innerText = `${parsedCsvHeaders.length} CSV columns · ${parsedCsvRows.length} row(s)`;
+
+      const headerOptions = (selectedIdx) => {
+        let html = `<option value="-1" ${selectedIdx === -1 ? 'selected' : ''}>Not mapped (use default)</option>`;
+        parsedCsvHeaders.forEach((h, idx) => {
+          html += `<option value="${idx}" ${selectedIdx === idx ? 'selected' : ''}>Col ${idx + 1}: ${escapeHtml(h)}</option>`;
+        });
+        return html;
+      };
+
+      grid.innerHTML = SIFTR_SCHEMA_FIELDS.map(f => `
+        <div class="bg-white border border-slate-200 rounded-md p-2.5 flex flex-col gap-1">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-700">${escapeHtml(f.label)}</label>
+          <select onchange="updateCsvColumnMap('${f.key}', parseInt(this.value, 10))" class="w-full px-2.5 py-1.5 text-xs font-medium focus:outline-none">
+            ${headerOptions(csvColumnMapping[f.key])}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function updateCsvColumnMap(schemaKey, colIdx) {
+      csvColumnMapping[schemaKey] = colIdx;
+      rebuildCsvPreview();
+    }
+
+    function normaliseScoreBucket(rawVal, fallback = 3) {
+      if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return { val: fallback, defaulted: true };
+      const str = String(rawVal).trim().toLowerCase();
+      const numMatch = str.match(/^(\d)/);
+      if (numMatch) {
+        const n = Math.max(0, Math.min(5, parseInt(numMatch[1], 10)));
+        return { val: n, defaulted: false };
+      }
+      if (str.includes('very high')) return { val: 5, defaulted: false };
+      if (str.includes('high')) return { val: 4, defaulted: false };
+      if (str.includes('med')) return { val: 3, defaulted: false };
+      if (str.includes('very low')) return { val: 1, defaulted: false };
+      if (str.includes('low')) return { val: 2, defaulted: false };
+      if (str.includes('none')) return { val: 0, defaulted: false };
+      return { val: fallback, defaulted: true };
+    }
+
+    function normaliseEffortCode(rawVal) {
+      const validCodes = prefs.effortSizes.map(e => e.code.toUpperCase());
+      if (!rawVal) return { code: 'M', defaulted: true };
+      const clean = String(rawVal).trim().toUpperCase();
+      if (validCodes.includes(clean)) return { code: clean, defaulted: false };
+      const prefix = clean.split(/[\s(:-]/)[0];
+      if (validCodes.includes(prefix)) return { code: prefix, defaulted: false };
+      if (clean.includes('EXTRA SMALL')) return { code: 'XS', defaulted: false };
+      if (clean.includes('SMALL')) return { code: 'S', defaulted: false };
+      if (clean.includes('EXTRA LARGE')) return { code: 'XL', defaulted: false };
+      if (clean.includes('LARGE')) return { code: 'L', defaulted: false };
+      return { code: 'M', defaulted: true };
+    }
+
+    function normaliseConfidence(rawVal) {
+      if (!rawVal) return { val: 0.7, defaulted: true };
+      const str = String(rawVal).trim().toLowerCase();
+      const num = parseFloat(str.replace('×', '').replace('x', '').replace('%', ''));
+      if (!isNaN(num)) {
+        const ratio = num > 1 ? num / 100 : num;
+        const allowed = [0.5, 0.7, 0.85, 1.0];
+        const closest = allowed.reduce((prev, curr) => Math.abs(curr - ratio) < Math.abs(prev - ratio) ? curr : prev);
+        return { val: closest, defaulted: false };
+      }
+      if (str.includes('a/b') || str.includes('valid')) return { val: 1.0, defaulted: false };
+      if (str.includes('analog') || str.includes('data')) return { val: 0.85, defaulted: false };
+      if (str.includes('qual') || str.includes('research')) return { val: 0.7, defaulted: false };
+      if (str.includes('gut') || str.includes('low')) return { val: 0.5, defaulted: false };
+      return { val: 0.7, defaulted: true };
+    }
+
+    function normaliseCltvTier(rawVal) {
+      const defaultTier = prefs.cltvTiers[0];
+      if (!rawVal) return { tier: defaultTier, defaulted: true };
+      const str = String(rawVal).trim().toLowerCase();
+      const found = prefs.cltvTiers.find(t =>
+        t.id.toLowerCase() === str ||
+        t.name.toLowerCase().includes(str) ||
+        str.includes(t.name.toLowerCase())
+      );
+      if (found) return { tier: found, defaulted: false };
+      return { tier: defaultTier, defaulted: true };
+    }
+
+    function normaliseProductArea(rawVal) {
+      const validAreas = getAreaNames();
+      if (!rawVal) return { area: validAreas[0], defaulted: true };
+      const str = String(rawVal).trim();
+      const found = validAreas.find(a => a.toLowerCase() === str.toLowerCase());
+      if (found) return { area: found, defaulted: false };
+      return { area: validAreas[0], defaulted: true };
+    }
+
+    function rebuildCsvPreview() {
+      const section = document.getElementById('csvPreviewSection');
+      const tbody = document.getElementById('csvPreviewBody');
+      const summary = document.getElementById('csvValidationSummary');
+      const importBtn = document.getElementById('csvConfirmImportBtn');
+
+      section.classList.remove('hidden');
+      mappedPreviewRecords = [];
+      let validCount = 0;
+      let warningCount = 0;
+      let errorCount = 0;
+
+      const getCell = (row, key) => {
+        const idx = csvColumnMapping[key];
+        return (typeof idx === 'number' && idx >= 0 && idx < row.length) ? row[idx] : '';
+      };
+
+      const previewHtml = parsedCsvRows.map((row, rIdx) => {
+        const warnings = [];
+        const rawTitle = getCell(row, 'name');
+        const isMissingTitle = !rawTitle || rawTitle.trim().length === 0;
+
+        const areaRes = normaliseProductArea(getCell(row, 'area'));
+        if (areaRes.defaulted && getCell(row, 'area')) warnings.push(`Unknown area → ${areaRes.area}`);
+
+        const acqRes = normaliseScoreBucket(getCell(row, 'acq'), 3);
+        const engRes = normaliseScoreBucket(getCell(row, 'engRet'), 3);
+        const stratRes = normaliseScoreBucket(getCell(row, 'strategy'), 3);
+
+        const cltvRes = normaliseCltvTier(getCell(row, 'cltvTier'));
+        if (cltvRes.defaulted && getCell(row, 'cltvTier')) warnings.push(`Unrecognised CLTV tier → ${cltvRes.tier.name}`);
+
+        const effortRes = normaliseEffortCode(getCell(row, 'effort'));
+        if (effortRes.defaulted && getCell(row, 'effort')) warnings.push(`Unrecognised effort → ${effortRes.code}`);
+
+        const confRes = normaliseConfidence(getCell(row, 'confidence'));
+
+        const rawStarts = parseInt(String(getCell(row, 'monthlyStarts')).replace(/[^0-9]/g, ''), 10);
+        const acqBucket = prefs.acqBuckets.find(b => b.level === acqRes.val);
+        const monthlyStarts = !isNaN(rawStarts) ? rawStarts : (acqBucket ? acqBucket.defaultStarts : 400);
+
+        const rawDoor = getCell(row, 'door').toLowerCase();
+        const door = rawDoor.includes('1') || rawDoor.includes('one') ? 'Type 1' : 'Type 2';
+
+        const rawRisk = getCell(row, 'risk').toLowerCase();
+        const risk = rawRisk.includes('high') ? 'High' : (rawRisk.includes('mod') || rawRisk.includes('med') ? 'Moderate' : 'Low');
+
+        const rawHyp = getCell(row, 'hypothesis');
+        const hypothesis = rawHyp || 'Imported via CSV: review and refine reader behaviour hypothesis.';
+        if (!rawHyp) warnings.push('Default hypothesis applied');
+
+        const record = {
+          id: 'init_csv_' + Date.now() + '_' + rIdx,
+          name: rawTitle.trim(),
+          area: areaRes.area,
+          hypothesis,
+          acq: acqRes.val,
+          engRet: engRes.val,
+          strategy: stratRes.val,
+          cltvTierId: cltvRes.tier.id,
+          monthlyStarts,
+          effort: effortRes.code,
+          confidence: confRes.val,
+          door,
+          risk,
+          guardrail: getCell(row, 'guardrail') || 'Monitor core subscriber retention & experience metrics',
+          validation: getCell(row, 'validation') || 'Run lightweight holdout or prototype test'
+        };
+
+        let statusBadge = '';
+        if (isMissingTitle) {
+          errorCount++;
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold">Skipped</span>`;
+        } else if (warnings.length > 0) {
+          validCount++;
+          warningCount++;
+          mappedPreviewRecords.push(record);
+          statusBadge = `<span title="${escapeHtml(warnings.join(' · '))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 font-semibold cursor-help">Ready (${warnings.length} default)</span>`;
+        } else {
+          validCount++;
+          mappedPreviewRecords.push(record);
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold">Valid</span>`;
+        }
+
+        return `
+          <tr class="${isMissingTitle ? 'opacity-50' : ''}">
+            <td class="py-2 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(record.name || 'Missing title')}</td>
+            <td class="py-2 px-3 text-slate-600">${escapeHtml(record.area)}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}</td>
+            <td class="py-2 px-3 text-slate-600">${escapeHtml(cltvRes.tier.name)}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.effort} · ${record.confidence}×</td>
+            <td class="py-2 px-3 text-slate-600 truncate max-w-[160px]">${escapeHtml(record.guardrail)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = previewHtml;
+
+      summary.innerHTML = `
+        <span class="text-emerald-700 font-semibold">${validCount} ready to import</span>
+        ${warningCount > 0 ? ` · <span class="text-amber-700">${warningCount} using smart defaults</span>` : ''}
+        ${errorCount > 0 ? ` · <span class="text-rose-700">${errorCount} skipped (missing title)</span>` : ''}
+      `;
+
+      importBtn.disabled = validCount === 0;
+      importBtn.innerText = validCount > 0 ? `Import ${validCount} Initiative${validCount === 1 ? '' : 's'}` : 'Import Valid Rows';
+    }
+
+    function confirmCsvImport() {
+      if (mappedPreviewRecords.length === 0) return;
+      const replace = document.getElementById('csvReplaceExisting').checked;
+      if (replace) {
+        initiatives = [...mappedPreviewRecords];
+      } else {
+        initiatives = [...initiatives, ...mappedPreviewRecords];
+      }
+      closeCsvImportModal();
+      showToast(`Imported ${mappedPreviewRecords.length} initiative${mappedPreviewRecords.length === 1 ? '' : 's'} from CSV`);
+      renderAll();
+    }
+
+    // 10. PREFERENCES & RUBRICS MODAL LOGIC
+    function openPreferencesModal(focusSection = null) {
+      draftPrefs = JSON.parse(JSON.stringify(prefs));
+      renderPreferencesForm();
+      document.getElementById('preferencesModal').classList.remove('hidden');
+      lucide.createIcons();
+
+      if (focusSection === 'areas') {
+        setTimeout(() => {
+          const sec = document.getElementById('prefAreasSection');
+          if (sec) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const firstInput = sec.querySelector('input');
+            if (firstInput) firstInput.focus();
+          }
+        }, 60);
+      }
+    }
+
+    function closePreferencesModal() {
+      document.getElementById('preferencesModal').classList.add('hidden');
+    }
+
+    function renderPreferencesForm() {
+      const cltvBox = document.getElementById('prefCltvList');
+      cltvBox.innerHTML = draftPrefs.cltvTiers.map((t, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="text" value="${escapeHtml(t.name)}" onchange="draftPrefs.cltvTiers[${idx}].name = this.value" placeholder="Tier name" class="flex-1 min-w-0 px-3 py-1.5 text-sm">
+          <div class="relative w-20 shrink-0">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono font-semibold">£</span>
+            <input type="number" min="1" step="1" value="${t.cltv}" onchange="draftPrefs.cltvTiers[${idx}].cltv = parseFloat(this.value) || 0" class="w-full pl-6 pr-2 py-1.5 font-mono text-sm">
+          </div>
+          ${draftPrefs.cltvTiers.length > 1 ? `
+            <button type="button" onclick="removePrefCltvRow(${idx})" class="p-1.5 border border-slate-200 rounded-md hover:bg-rose-50 hover:text-rose-700" title="Remove tier">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+
+      const acqBox = document.getElementById('prefAcqList');
+      acqBox.innerHTML = draftPrefs.acqBuckets.map((b, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="text" value="${escapeHtml(b.label)}" onchange="draftPrefs.acqBuckets[${idx}].label = this.value" class="flex-1 px-3 py-1.5 text-sm">
+          <input type="number" min="0" step="10" value="${b.defaultStarts}" onchange="draftPrefs.acqBuckets[${idx}].defaultStarts = parseInt(this.value, 10) || 0" title="Default monthly starts" class="w-24 px-2.5 py-1.5 font-mono text-sm">
+        </div>
+      `).join('');
+
+      const areasBox = document.getElementById('prefAreasList');
+      const colorOptionsHtml = (selectedColor) => Object.entries(AREA_COLOR_THEMES).map(([key, val]) =>
+        `<option value="${key}" ${selectedColor === key ? 'selected' : ''}>${val.label}</option>`
+      ).join('');
+
+      areasBox.innerHTML = draftPrefs.areas.map((areaObj, idx) => {
+        const name = typeof areaObj === 'string' ? areaObj : areaObj.name;
+        const color = areaObj.color || 'indigo';
+        return `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(name)}" onchange="renameDraftArea(${idx}, this.value)" placeholder="Area name" class="flex-1 px-3 py-1.5 font-medium text-sm">
+            <select onchange="draftPrefs.areas[${idx}].color = this.value" aria-label="Area badge style" class="px-2.5 py-1.5 text-sm">
+              ${colorOptionsHtml(color)}
+            </select>
+            ${draftPrefs.areas.length > 1 ? `
+              <button type="button" onclick="removePrefAreaRow(${idx})" class="p-1.5 border border-slate-200 rounded-md hover:bg-rose-50 hover:text-rose-700" title="Remove Product Area">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const effortBox = document.getElementById('prefEffortList');
+      effortBox.innerHTML = draftPrefs.effortSizes.map((e, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="w-7 shrink-0 text-center font-mono font-bold text-slate-700">${escapeHtml(e.code)}</span>
+          <input type="text" value="${escapeHtml(e.label)}" onchange="draftPrefs.effortSizes[${idx}].label = this.value" class="flex-1 min-w-0 px-3 py-1.5 text-sm">
+        </div>
+      `).join('');
+
+      const engBox = document.getElementById('prefEngRetList');
+      engBox.innerHTML = draftPrefs.engRetBuckets.map((b, idx) => `
+        <input type="text" value="${escapeHtml(b.label)}" onchange="draftPrefs.engRetBuckets[${idx}].label = this.value" class="w-full px-3 py-1.5 text-sm">
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function renameDraftArea(idx, newName) {
+      const clean = newName.trim();
+      if (!clean) return;
+      const oldName = draftPrefs.areas[idx].name;
+      draftPrefs.areas[idx].name = clean;
+      draftPrefs.areas[idx]._renamedFrom = draftPrefs.areas[idx]._renamedFrom || oldName;
+    }
+
+    function addPrefAreaRow() {
+      const colors = Object.keys(AREA_COLOR_THEMES);
+      const nextColor = colors[draftPrefs.areas.length % colors.length];
+      draftPrefs.areas.push({
+        name: `New Product Area ${draftPrefs.areas.length + 1}`,
+        color: nextColor
+      });
+      renderPreferencesForm();
+    }
+
+    function removePrefAreaRow(idx) {
+      if (draftPrefs.areas.length <= 1) return;
+      draftPrefs.areas.splice(idx, 1);
+      renderPreferencesForm();
+    }
+
+    function addPrefCltvRow() {
+      draftPrefs.cltvTiers.push({
+        id: 'tier_' + Date.now(),
+        name: 'New Subscriber Plan',
+        cltv: 180
+      });
+      renderPreferencesForm();
+    }
+
+    function removePrefCltvRow(idx) {
+      draftPrefs.cltvTiers.splice(idx, 1);
+      renderPreferencesForm();
+    }
+
+    function applyIndustryPreset(templateKey, resetInitiativesToo) {
+      const tpl = INDUSTRY_TEMPLATES[templateKey];
+      if (!tpl) return;
+      draftPrefs = JSON.parse(JSON.stringify(tpl));
+
+      if (resetInitiativesToo) {
+        prefs = JSON.parse(JSON.stringify(tpl));
+        initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+        syncAllDropdownOptions();
+        closePreferencesModal();
+        showToast('Reset rubrics and sample initiatives to defaults');
+        renderAll();
+      } else {
+        renderPreferencesForm();
+        showToast(`Loaded "${tpl.label}" rubric template. Click Save Preferences to apply`);
+      }
+    }
+
+    function savePreferences() {
+      draftPrefs.areas = draftPrefs.areas
+        .map(a => ({ name: (a.name || '').trim(), color: a.color || 'indigo', _renamedFrom: a._renamedFrom }))
+        .filter(a => a.name.length > 0);
+
+      if (draftPrefs.areas.length === 0) {
+        draftPrefs.areas = [{ name: 'Core Product', color: 'indigo' }];
+      }
+
+      draftPrefs.areas.forEach(a => {
+        if (a._renamedFrom && a._renamedFrom !== a.name) {
+          initiatives.forEach(item => {
+            if (item.area === a._renamedFrom) item.area = a.name;
+          });
+        }
+        delete a._renamedFrom;
+      });
+
+      prefs = JSON.parse(JSON.stringify(draftPrefs));
+      const validAreaNames = getAreaNames();
+
+      initiatives.forEach(item => {
+        if (!validAreaNames.includes(item.area)) {
+          item.area = validAreaNames[0];
+        }
+        if (!prefs.cltvTiers.some(t => t.id === item.cltvTierId) && prefs.cltvTiers[0]) {
+          item.cltvTierId = prefs.cltvTiers[0].id;
+        }
+      });
+
+      syncAllDropdownOptions();
+      closePreferencesModal();
+      showToast('Preferences & rubrics saved');
+      renderAll();
+    }
+
+    // 11. TAB NAVIGATION, ADD/EDIT MODAL & HELPERS
+    function switchTab(tabId) {
+      ['tabMatrix', 'tabVisualMap', 'tabDecisionBrief'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', 'false');
+        btn.classList.remove('bg-slate-800', 'text-white', 'border-slate-800');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-300', 'hover:bg-white');
+        const icon = btn.querySelector('.tab-icon');
+        if (icon) {
+          icon.classList.remove('text-amber-300');
+          icon.classList.add('text-slate-600');
+        }
+      });
+
+      const map = {
+        tabMatrix: 'btnTabMatrix',
+        tabVisualMap: 'btnTabVisualMap',
+        tabDecisionBrief: 'btnTabDecisionBrief'
+      };
+      const active = document.getElementById(map[tabId]);
+      active.setAttribute('aria-selected', 'true');
+      active.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-300', 'hover:bg-white');
+      active.classList.add('bg-slate-800', 'text-white', 'border-slate-800');
+      const activeIcon = active.querySelector('.tab-icon');
+      if (activeIcon) {
+        activeIcon.classList.remove('text-slate-600');
+        activeIcon.classList.add('text-amber-300');
+      }
+
+      if (tabId === 'tabVisualMap') updateTradeOffChart();
+      lucide.createIcons();
+    }
+
+    function toggleGuideBanner() {
+      const wrapper = document.getElementById('unifiedGuideWrapper');
+      const btn = document.getElementById('guideToggleBtn');
+      const isHidden = wrapper.classList.toggle('hidden');
+
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      btn.innerHTML = isHidden
+        ? `<i data-lucide="book-open" class="w-4 h-4 text-slate-600"></i><span id="guideToggleText">How Siftr Works &amp; Guide</span>`
+        : `<i data-lucide="eye-off" class="w-4 h-4 text-slate-600"></i><span id="guideToggleText">Hide Guide</span>`;
+      lucide.createIcons();
+    }
+
+    function toggleGuideBanner() {
+      const wrapper = document.getElementById('unifiedGuideWrapper');
+      const btn = document.getElementById('guideToggleBtn');
+      const isHidden = wrapper.classList.toggle('hidden');
+
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      btn.innerHTML = isHidden
+        ? `<i data-lucide="book-open" class="w-3.5 h-3.5 text-[#222222]"></i><span id="guideToggleText">How Siftr Works &amp; Guide</span>`
+        : `<i data-lucide="eye-off" class="w-3.5 h-3.5 text-[#222222]"></i><span id="guideToggleText">Hide Guide</span>`;
+      lucide.createIcons();
+    }
+
+    function syncStartsFromAcqBucket() {
+      const level = parseInt(document.getElementById('fieldAcq').value, 10);
+      const bucket = prefs.acqBuckets.find(b => b.level === level);
+      if (bucket && typeof bucket.defaultStarts === 'number') {
+        document.getElementById('fieldMonthlyStarts').value = bucket.defaultStarts;
+      }
+      recalculateModalPreview();
+    }
+
+    function recalculateModalPreview() {
+      const tierId = document.getElementById('fieldCltvTier').value;
+      const tierObj = resolveCltvTier(tierId);
+      const starts = parseFloat(document.getElementById('fieldMonthlyStarts').value) || 0;
+      const gross = tierObj.cltv * starts * 12;
+      document.getElementById('modalGrossCltvPreview').innerText = formatGBP(gross);
+    }
+
+    function openInitiativeModal(editId = null) {
+      const modal = document.getElementById('initiativeModal');
+      const form = document.getElementById('initiativeForm');
+      syncAllDropdownOptions();
+      form.reset();
+
+      if (editId) {
+        const item = initiatives.find(i => i.id === editId);
+        if (item) {
+          document.getElementById('modalHeading').innerText = 'Edit Product Initiative';
+          document.getElementById('editItemId').value = item.id;
+          document.getElementById('fieldName').value = item.name;
+          document.getElementById('fieldArea').value = item.area;
+          document.getElementById('fieldHypothesis').value = item.hypothesis;
+          document.getElementById('fieldAcq').value = item.acq;
+          document.getElementById('fieldEngRet').value = item.engRet;
+          document.getElementById('fieldStrategy').value = item.strategy;
+          document.getElementById('fieldCltvTier').value = item.cltvTierId;
+          document.getElementById('fieldMonthlyStarts').value = item.monthlyStarts;
+          document.getElementById('fieldEffort').value = item.effort;
+          document.getElementById('fieldConfidence').value = item.confidence;
+          document.getElementById('fieldDoor').value = item.door;
+          document.getElementById('fieldRisk').value = item.risk;
+          document.getElementById('fieldGuardrail').value = item.guardrail || '';
+          document.getElementById('fieldValidation').value = item.validation || '';
+        }
+      } else {
+        document.getElementById('modalHeading').innerText = 'Add Product Initiative';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('fieldAcq').value = 3;
+        document.getElementById('fieldEngRet').value = 3;
+        document.getElementById('fieldStrategy').value = 4;
+        document.getElementById('fieldEffort').value = 'M';
+        document.getElementById('fieldConfidence').value = 0.85;
+        syncStartsFromAcqBucket();
+      }
+
+      recalculateModalPreview();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInitiativeModal() {
+      document.getElementById('initiativeModal').classList.add('hidden');
+    }
+
+    function saveInitiativeForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value || 'init_' + Date.now();
+
+      const record = {
+        id,
+        name: document.getElementById('fieldName').value.trim(),
+        area: document.getElementById('fieldArea').value,
+        hypothesis: document.getElementById('fieldHypothesis').value.trim(),
+        acq: parseInt(document.getElementById('fieldAcq').value, 10),
+        engRet: parseInt(document.getElementById('fieldEngRet').value, 10),
+        strategy: parseInt(document.getElementById('fieldStrategy').value, 10),
+        cltvTierId: document.getElementById('fieldCltvTier').value,
+        monthlyStarts: parseInt(document.getElementById('fieldMonthlyStarts').value, 10) || 0,
+        effort: document.getElementById('fieldEffort').value,
+        confidence: parseFloat(document.getElementById('fieldConfidence').value),
+        door: document.getElementById('fieldDoor').value,
+        risk: document.getElementById('fieldRisk').value,
+        guardrail: document.getElementById('fieldGuardrail').value.trim(),
+        validation: document.getElementById('fieldValidation').value.trim()
+      };
+
+      const existingIdx = initiatives.findIndex(i => i.id === id);
+      if (existingIdx >= 0) {
+        initiatives[existingIdx] = record;
+        showToast('Initiative updated');
+      } else {
+        initiatives.push(record);
+        showToast('Initiative added to Siftr');
+      }
+
+      closeInitiativeModal();
+      renderAll();
+    }
+
+    function removeInitiative(id) {
+      initiatives = initiatives.filter(i => i.id !== id);
+      showToast('Initiative removed');
+      renderAll();
+    }
+
+    function clearAllInitiatives() {
+      initiatives = [];
+      showToast('Table cleared and ready for your initiatives');
+      renderAll();
+    }
+
+    function copyMarkdownBrief() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+      let md = `# Siftr: Subscription Product Trade-Off & Prioritisation Brief\n\n`;
+
+      if (items.length >= 2) {
+        md += `## 1. "Even-Over" Trade-Off Declaration\n`;
+        md += `> We prioritise **${items[0].name}** (${items[0].area}) **EVEN OVER** **${items[1].name}** (${items[1].area}), `;
+        md += `because it delivers an estimated **${formatGBP(items[0].adjustedAnnualCltv)}/yr** at **${items[0].confidence}×** confidence.\n\n`;
+      }
+
+      md += `## 2. Ranked Initiatives\n\n`;
+      md += `| Rank | Initiative | Product Area | Annualised Value | Effort | Confidence | Score | Verdict |\n`;
+      md += `|:----:|:-----------|:-------------|:----------------:|:------:|:----------:|:-----:|:--------|\n`;
+
+      items.forEach((it, idx) => {
+        md += `| #${idx + 1} | ${it.name} | ${it.area} | ${formatGBP(it.adjustedAnnualCltv)}/yr | ${it.effort} | ${it.confidence}× | **${it.score}** | ${it.verdict} |\n`;
+      });
+
+      md += `\n## 3. Hypotheses, Counter-Metric Guardrails & Validation Steps\n\n`;
+      items.forEach(it => {
+        md += `- **${it.name}**: *${it.hypothesis}* Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})*\n`;
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      showToast('Markdown brief copied to clipboard');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastText').innerText = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"'`=\/]/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+        '/': '&#x2F;',
+        '`': '&#x60;',
+        '=': '&#x3D;'
+      }[s]));
+    }
+  </script>
+</body>
+</html>
