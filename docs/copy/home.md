@@ -76,9 +76,7 @@ Headline: Anyone can ship fast. Great product teams choose wisely.
 Subhead: Import your backlog or test-drive Siftr with pre-loaded subscription examples in 30 seconds.
 Button: Launch Siftr →
 
-## More tools (DRAFT wording, not in the original copy)
+## More tools
 Heading: More tools coming
-- FrictionIQ: See where your product is actually broken, not just where friction seems loudest.
-- Leadership quiz: Learn about your likely leadership style.
-- Decision log: Capture what decisions were made along the way.
-- Personal development plan: Reflect on your strengths and weaknesses.
+
+Siftr is the first. Next, I'm exploring other places where product people could use a clearer view: working out where a product is really letting people down, rather than where the complaints are loudest, and keeping track of which decisions were made along the way, and why. Some ideas are more about you than your backlog, such as getting a feel for how you lead, or taking an honest look at your strengths and the things you'd like to work on.
