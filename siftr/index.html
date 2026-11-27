@@ -2043,7 +2043,7 @@
       container.innerHTML = `
         <!-- Even-Over Statement -->
         <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800 block mb-1.5">Executive "Even-Over" Priority Declaration</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800 block mb-1.5">"Even-Over" Priority Statement</span>
           <p class="text-base text-slate-900 leading-relaxed">
             "We prioritise <strong class="text-indigo-950">${escapeHtml(top.name)}</strong> (${escapeHtml(top.area)})
             <span class="inline-block px-2.5 py-0.5 mx-1 rounded-md bg-slate-800 text-amber-300 text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
@@ -2863,7 +2863,7 @@
       let md = `# Siftr: Subscription Product Trade-Off & Prioritisation Brief\n\n`;
 
       if (items.length >= 2) {
-        md += `## 1. "Even-Over" Trade-Off Declaration\n`;
+        md += `## 1. "Even-Over" Priority Statement\n`;
         md += `> We prioritise **${items[0].name}** (${items[0].area}) **EVEN OVER** **${items[1].name}** (${items[1].area}), `;
         md += `because it delivers an estimated **${formatGBP(items[0].adjustedAnnualCltv)}/yr** at **${items[0].confidence}×** confidence.\n\n`;
       }
