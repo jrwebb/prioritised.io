@@ -400,7 +400,7 @@
                   Initiative, Area &amp; Hypothesis
                 </th>
 
-                <th class="py-3 px-2.5 w-[195px]">
+                <th class="py-3 px-2.5 w-[210px]">
                   <div class="inline-flex items-center gap-1">
                     <span>Commercial Upside</span>
                     <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
@@ -1610,11 +1610,13 @@
         ).join('');
 
         const cltvOptions = prefs.cltvTiers.map(t =>
-          `<option value="${escapeHtml(t.id)}" ${item.cltvTierId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (£${t.cltv})</option>`
+          `<option value="${escapeHtml(t.id)}" ${item.cltvTierId === t.id ? 'selected' : ''}>${escapeHtml(t.name.replace(/\s*\(.*\)\s*$/, ''))}: £${t.cltv}</option>`
         ).join('');
 
+        // Short level names so the closed drop-down is not cut off; full descriptions stay in the Add/Edit form
+        const levelNames = ['None', 'Very Low', 'Low', 'Medium', 'High', 'Very High'];
         const engRetOptions = prefs.engRetBuckets.map(b =>
-          `<option value="${b.level}" ${item.engRet === b.level ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+          `<option value="${b.level}" ${item.engRet === b.level ? 'selected' : ''}>${b.level}: ${levelNames[b.level]}</option>`
         ).join('');
 
         const effortOptions = prefs.effortSizes.map(e =>
@@ -1696,12 +1698,12 @@
                 </label>
                 <label class="field"><span>Strategic fit</span>
                 <select onchange="inlineUpdateField('${item.id}', 'strategy', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
-                  <option value="0" ${item.strategy === 0 ? 'selected' : ''}>Strat 0: Off-strategy</option>
-                  <option value="1" ${item.strategy === 1 ? 'selected' : ''}>Strat 1: Tangential</option>
-                  <option value="2" ${item.strategy === 2 ? 'selected' : ''}>Strat 2: Secondary OKR</option>
-                  <option value="3" ${item.strategy === 3 ? 'selected' : ''}>Strat 3: Team goal</option>
-                  <option value="4" ${item.strategy === 4 ? 'selected' : ''}>Strat 4: Annual priority</option>
-                  <option value="5" ${item.strategy === 5 ? 'selected' : ''}>Strat 5: Top pillar</option>
+                  <option value="0" ${item.strategy === 0 ? 'selected' : ''}>0: Off-strategy</option>
+                  <option value="1" ${item.strategy === 1 ? 'selected' : ''}>1: Tangential</option>
+                  <option value="2" ${item.strategy === 2 ? 'selected' : ''}>2: Secondary OKR</option>
+                  <option value="3" ${item.strategy === 3 ? 'selected' : ''}>3: Team goal</option>
+                  <option value="4" ${item.strategy === 4 ? 'selected' : ''}>4: Annual priority</option>
+                  <option value="5" ${item.strategy === 5 ? 'selected' : ''}>5: Top pillar</option>
                 </select>
                 </label>
               </div>
@@ -1718,9 +1720,9 @@
                 <label class="field"><span>Evidence</span>
                 <select onchange="inlineUpdateField('${item.id}', 'confidence', parseFloat(this.value))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
                   <option value="0.5" ${item.confidence === 0.5 ? 'selected' : ''}>0.5× Gut feel</option>
-                  <option value="0.7" ${item.confidence === 0.7 ? 'selected' : ''}>0.7× Qual research</option>
-                  <option value="0.85" ${item.confidence === 0.85 ? 'selected' : ''}>0.85× Analogous data</option>
-                  <option value="1" ${item.confidence === 1.0 ? 'selected' : ''}>1.0× Validated A/B</option>
+                  <option value="0.7" ${item.confidence === 0.7 ? 'selected' : ''}>0.7× Qualitative</option>
+                  <option value="0.85" ${item.confidence === 0.85 ? 'selected' : ''}>0.85× Analogous</option>
+                  <option value="1" ${item.confidence === 1.0 ? 'selected' : ''}>1.0× A/B tested</option>
                 </select>
                 </label>
               </div>
@@ -1731,8 +1733,8 @@
               <div class="space-y-1.5">
                 <label class="field"><span>Reversibility</span>
                 <select onchange="inlineUpdateField('${item.id}', 'door', this.value)" class="w-full px-2.5 py-1 text-xs font-medium focus:outline-none">
-                  <option value="Type 2" ${item.door === 'Type 2' ? 'selected' : ''}>Type 2: Two-Way Door</option>
-                  <option value="Type 1" ${item.door === 'Type 1' ? 'selected' : ''}>Type 1: One-Way Door</option>
+                  <option value="Type 2" ${item.door === 'Type 2' ? 'selected' : ''}>Type 2: Two-way</option>
+                  <option value="Type 1" ${item.door === 'Type 1' ? 'selected' : ''}>Type 1: One-way</option>
                 </select>
                 </label>
                 <label class="field"><span>Risk</span>
