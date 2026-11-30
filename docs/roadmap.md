@@ -12,6 +12,7 @@
 - More tools
 
 ## Siftr changes so far (this copy only, not the old repo)
+- Limit of 100 initiatives, when adding or importing
 - Fixed CSV import: volumes such as "2k" and "300-500", "Summary" and "Estimate" headings, and warnings for guessed values
 - Imported initiatives with unreadable or changed values are marked "To check" in red, with a filter and "Mark as checked"; blank fields get a quieter grey note. The filtered view can mark everything shown as checked.
 - Reordered Preferences; acquisition levels are set by where each range ends
