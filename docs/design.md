@@ -19,13 +19,15 @@ Reference: https://aesthetic.fyi/swiss-design/
 
 ## Colour
 - Black `#000` on white `#fff`.
-- Red `#ff0000` is the only accent: rules, focus outlines and indicators. Never body text or large fills.
+- Cobalt blue `#1F4FBF` is the main accent: rules, focus outlines, indicators, step numerals, ticks and key Siftr values.
+- Pale blue `#C9DFF4`: the Prototype / Test First marker. Lighter `#EFF6FD`: priority statement background.
+- Red means caution only: `#ff0000` for high risk and the homepage crosses, `#D00000` for Do Not Do (readable as small text).
 - Greys only for secondary text (`#555`), hairlines (`#ddd`) and faded section numbers (`#e8e8e8`).
 
 ## Elements
 - Thin horizontal rules divide content. No boxed cards where a rule will do.
 - Large faded numbers (01, 02) mark homepage sections.
-- Siftr's four steps use large red numerals; their headings stay black.
+- Siftr's four steps use large blue numerals; their headings stay black.
 - No rounded corners, shadows, gradients or decorative icons.
 - Buttons: solid black (primary) or black outline.
-- Verdicts are square markers: black Build Now, red Prototype / Test First, grey Defer, outline Do Not Do. Always paired with the word.
+- Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.

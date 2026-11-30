@@ -8,7 +8,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Swiss theme: every Tailwind palette resolves to neutral greys; red is applied in CSS only
+    // Swiss theme: every Tailwind palette resolves to neutral greys; accent colours are applied in CSS
     const neutral = {50:'#fafafa',100:'#f2f2f2',200:'#dddddd',300:'#c4c4c4',400:'#8c8c8c',500:'#555555',600:'#444444',700:'#222222',800:'#111111',900:'#000000',950:'#000000'};
     const square = {none:'0',sm:'0',DEFAULT:'0',md:'0',lg:'0',xl:'0','2xl':'0','3xl':'0',full:'0'};
     const face = ['Inter', 'Helvetica', 'Arial', 'sans-serif'];
@@ -33,10 +33,10 @@
 
   <style>
     @font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-    :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--red:#ff0000}
+    :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--blue-tint:#C9DFF4;--red:#ff0000;--red-text:#D00000}
     body{font-family:'Inter',Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
     h1,h2,h3,h4,th{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
-    :focus-visible{outline:2px solid var(--red)!important;outline-offset:2px}
+    :focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px}
 
     /* Panels are divided by rules, not boxed */
     .wire-box{background:var(--paper);border-top:1px solid var(--ink)}
@@ -56,14 +56,14 @@
     ::-webkit-scrollbar-thumb{background:#8c8c8c}
 
     /* Global Fixed-Position Tooltip Portal */
-    #global-tooltip{position:fixed;z-index:99999;pointer-events:none;max-width:310px;background:var(--ink);color:var(--paper);border-top:4px solid var(--red);padding:.7rem .9rem;font-size:.82rem;line-height:1.5;opacity:0;transition:opacity .12s ease}
+    #global-tooltip{position:fixed;z-index:99999;pointer-events:none;max-width:310px;background:var(--ink);color:var(--paper);border-top:4px solid var(--blue);padding:.7rem .9rem;font-size:.82rem;line-height:1.5;opacity:0;transition:opacity .12s ease}
     #global-tooltip.visible{opacity:1}
 
     /* Masthead */
-    .app-header{background:var(--paper);border-top:8px solid var(--red);border-bottom:1px solid var(--ink)}
+    .app-header{background:var(--paper);border-top:8px solid var(--blue);border-bottom:1px solid var(--ink)}
     .crumbs{display:flex;align-items:baseline;gap:12px;text-transform:uppercase;letter-spacing:.16em;font-size:1rem}
     .crumbs a{font-weight:400;text-underline-offset:4px}
-    .crumbs a:hover{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px}
+    .crumbs a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
     .crumbs h1{font-size:1rem;font-weight:700;letter-spacing:.16em}
     .menu-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
     .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:16px;height:2px;background:var(--ink)}
@@ -71,7 +71,7 @@
     .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
     .menu-btn span::before{top:-5px}
     .menu-btn span::after{top:5px}
-    .app-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:260px;background:var(--paper);border:1px solid var(--ink);border-top:4px solid var(--red)}
+    .app-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:260px;background:var(--paper);border:1px solid var(--ink);border-top:4px solid var(--blue)}
     .app-menu>*{display:block;width:100%;padding:14px 16px;text-align:left;text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;font-weight:700}
     .app-menu>*+*{border-top:1px solid var(--hair)}
     .app-menu>*:hover{background:#f2f2f2}
@@ -80,7 +80,7 @@
 
     /* The four steps */
     .step{border-top:4px solid var(--ink);padding-top:12px}
-    .step-no{display:block;font-size:4.5rem;line-height:1;font-weight:700;color:var(--red);margin-bottom:12px}
+    .step-no{display:block;font-size:4.5rem;line-height:1;font-weight:700;color:var(--blue);margin-bottom:12px}
     .step-title{font-size:.875rem;font-weight:700;line-height:1.4;margin-bottom:8px}
     @media (min-width:1024px){.step-title{min-height:2.8em}}
     @media (max-width:1023px){header.app-header{position:static}}
@@ -88,7 +88,7 @@
     /* Tabs: uppercase text with a red indicator rule */
     .tab-bar{border-bottom:1px solid var(--ink)}
     .tab-btn{background:transparent!important;color:var(--grey)!important;border:0!important;border-bottom:4px solid transparent!important;padding-left:0!important;padding-right:0!important;margin-right:24px;text-transform:uppercase;letter-spacing:.1em;font-size:.75rem!important;text-align:left;white-space:normal!important}
-    .tab-btn[aria-selected="true"]{color:var(--ink)!important;border-bottom-color:var(--red)!important}
+    .tab-btn[aria-selected="true"]{color:var(--ink)!important;border-bottom-color:var(--blue)!important}
     #tabMatrix,#tabVisualMap,#tabDecisionBrief{margin-top:0!important}
     #tabMatrix>.wire-box,#tabDecisionBrief>.wire-box{border-top:0}
     #tabVisualMap .wire-box{border-top:0}
@@ -97,10 +97,20 @@
     /* Verdict markers: square plus the word */
     .verdict{border:0!important;background:transparent!important;color:var(--ink)!important;padding-left:0!important;padding-right:0!important;justify-content:flex-start!important;display:inline-flex;align-items:center;gap:8px}
     .verdict::before,.key{content:"";display:inline-block;width:10px;height:10px;flex:none;border:1px solid var(--ink);background:var(--ink)}
-    .verdict-test::before,.key.verdict-test{background:var(--red);border-color:var(--red)}
+    .verdict-build{color:var(--blue)!important}
+    .verdict-build::before,.key.verdict-build{background:var(--blue);border-color:var(--blue)}
+    .verdict-test::before,.key.verdict-test{background:var(--blue-tint);border-color:var(--blue)}
     .verdict-defer::before,.key.verdict-defer{background:#b3b3b3;border-color:#b3b3b3}
-    .verdict-no::before,.key.verdict-no{background:var(--paper)}
-    .rank-top{border-bottom:3px solid var(--red)}
+    .verdict-no,.legend-no{color:var(--red-text)!important}
+    .verdict-no::before,.key.verdict-no{background:var(--paper);border-color:var(--red-text)}
+
+    /* Blue highlights: tags, values, summary figures and the priority statement */
+    .tag-label,.value-accent{color:var(--blue)!important}
+    #kpiTopName,#kpiTotalAnnualValue,#kpiBuildNowCount,#kpiPrototypeCount{color:var(--blue)!important}
+    .priority-box{background:#EFF6FD!important}
+    .priority-box strong,.priority-box>span{color:var(--blue)!important;font-weight:700}
+    .priority-box .even-over{background:var(--blue)!important;color:var(--paper)!important}
+    .rank-top{border-bottom:3px solid var(--blue)}
     .risk-high{border-left:4px solid var(--red)!important}
     /* Area badge colour choice has no effect in a one-accent palette */
     #prefAreasList select{display:none}
@@ -480,7 +490,7 @@
             <span class="flex items-center gap-2"><span class="key verdict-build"></span> Build Now</span>
             <span class="flex items-center gap-2"><span class="key verdict-test"></span> Prototype / Test First</span>
             <span class="flex items-center gap-2"><span class="key verdict-defer"></span> Defer</span>
-            <span class="flex items-center gap-2"><span class="key verdict-no"></span> Do Not Do</span>
+            <span class="flex items-center gap-2"><span class="key verdict-no"></span> <span class="legend-no">Do Not Do</span></span>
           </div>
         </div>
 
@@ -953,7 +963,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-black text-white px-4 py-3 border-l-4 border-l-[#ff0000] flex items-center gap-2.5 text-sm font-medium">
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-black text-white px-4 py-3 border-l-4 border-l-[#1F4FBF] flex items-center gap-2.5 text-sm font-medium">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastText">Updated</span>
   </div>
@@ -1464,18 +1474,18 @@
       let verdict = 'Build Now';
       let badgeClass = 'verdict verdict-build';
       let badgeIcon = 'rocket';
-      let dotColor = '#000000';
+      let dotColor = '#1F4FBF';
 
       if ((item.confidence <= 0.5 || (item.door === 'Type 1' && item.confidence < 0.85)) && finalScore >= 35) {
         verdict = 'Prototype / Test First';
         badgeClass = 'verdict verdict-test';
         badgeIcon = 'flask-conical';
-        dotColor = '#ff0000';
+        dotColor = '#C9DFF4';
       } else if (finalScore >= 52) {
         verdict = 'Build Now';
         badgeClass = 'verdict verdict-build';
         badgeIcon = 'rocket';
-        dotColor = '#000000';
+        dotColor = '#1F4FBF';
       } else if (finalScore >= 34) {
         verdict = 'Defer';
         badgeClass = 'verdict verdict-defer';
@@ -1653,15 +1663,15 @@
 
                 <!-- Scannable Guardrail & Thin-Slice Validation Metadata -->
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="openInitiativeModal('${item.id}')" title="Click to edit Counter-Metric Guardrail" class="inline-flex items-center gap-1.5 text-left text-xs bg-amber-50/70 hover:bg-amber-100/70 text-slate-700 border border-amber-200 rounded-md px-2.5 py-1 max-w-full">
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" data-tooltip="${escapeHtml(`<strong>Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}`)}" class="inline-flex items-center gap-1.5 text-left text-xs bg-amber-50/70 hover:bg-amber-100/70 text-slate-700 border border-amber-200 rounded-md px-2.5 py-1 max-w-full">
                     <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
-                    <span class="truncate"><strong class="text-slate-900">Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}</span>
+                    <span class="truncate"><strong class="tag-label">Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}</span>
                   </button>
 
                   ${item.validation ? `
-                    <button type="button" onclick="openInitiativeModal('${item.id}')" title="Click to edit Validation / Thin-Slice Step" class="inline-flex items-center gap-1.5 text-left text-xs bg-indigo-50/60 hover:bg-indigo-100/60 text-slate-700 border border-indigo-200 rounded-md px-2.5 py-1 max-w-full">
+                    <button type="button" onclick="openInitiativeModal('${item.id}')" data-tooltip="${escapeHtml(`<strong>Test:</strong> ${escapeHtml(item.validation)}`)}" class="inline-flex items-center gap-1.5 text-left text-xs bg-indigo-50/60 hover:bg-indigo-100/60 text-slate-700 border border-indigo-200 rounded-md px-2.5 py-1 max-w-full">
                       <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
-                      <span class="truncate"><strong class="text-slate-900">Test:</strong> ${escapeHtml(item.validation)}</span>
+                      <span class="truncate"><strong class="tag-label">Test:</strong> ${escapeHtml(item.validation)}</span>
                     </button>
                   ` : ''}
                 </div>
@@ -1682,7 +1692,7 @@
                 </select>
                 </label>
                 <div class="flex items-center justify-between px-0.5 pt-0.5">
-                  <span class="font-bold font-mono text-indigo-900 text-sm">${formatGBP(item.adjustedAnnualCltv)}<span class="font-normal text-slate-500 text-xs">/yr</span></span>
+                  <span class="value-accent font-bold font-mono text-sm">${formatGBP(item.adjustedAnnualCltv)}<span class="font-normal text-slate-500 text-xs">/yr</span></span>
                   <span class="text-xs font-mono text-slate-500">${item.monthlyStarts.toLocaleString('en-GB')}/mo</span>
                 </div>
               </div>
@@ -1878,19 +1888,19 @@
           r: radius,
           ref: item,
           backgroundColor: item.dotColor + 'cc',
-          borderColor: '#000000',
-          borderWidth: 0.75
+          borderColor: item.dotColor === '#ffffff' ? '#D00000' : (item.dotColor === '#C9DFF4' ? '#1F4FBF' : '#000000'),
+          borderWidth: item.dotColor === '#ffffff' ? 1.5 : 0.75
         };
       });
 
       // Larger bubbles are drawn first; a bubble hidden inside another is darkened so both read clearly
       points.sort((a, b) => b.r - a.r);
-      const darker = { '#000000': '#555555', '#ff0000': '#990000', '#b3b3b3': '#666666', '#ffffff': '#dddddd' };
+      const darker = { '#1F4FBF': '#163a8c', '#C9DFF4': '#93bbe6', '#b3b3b3': '#666666', '#ffffff': '#dddddd' };
       points.forEach((p, i) => {
         const nested = points.slice(0, i).some(q => Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) < 0.5);
         if (nested) p.backgroundColor = darker[p.ref.dotColor] || p.backgroundColor;
       });
-      bubbleChart.data.datasets = [{ data: points, backgroundColor: points.map(p => p.backgroundColor), borderColor: points.map(p => p.borderColor), borderWidth: 0.75 }];
+      bubbleChart.data.datasets = [{ data: points, backgroundColor: points.map(p => p.backgroundColor), borderColor: points.map(p => p.borderColor), borderWidth: points.map(p => p.borderWidth) }];
       bubbleChart.update();
     }
 
@@ -1930,7 +1940,7 @@
 
       box.innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-sm">
-          <div class="p-3.5 rounded-lg ${a.score >= b.score ? 'border-t-4 border-[#ff0000]' : 'border-t border-black pt-[17px]'}">
+          <div class="p-3.5 rounded-lg ${a.score >= b.score ? 'border-t-4 border-[#1F4FBF]' : 'border-t border-black pt-[17px]'}">
             <span class="text-xs font-semibold uppercase text-slate-500 block">Contender A ${a.score >= b.score ? '· Winner' : ''}</span>
             <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(a.name)}</div>
             <div class="mt-2.5 space-y-1 text-xs text-slate-600">
@@ -1942,7 +1952,7 @@
             </div>
           </div>
 
-          <div class="p-3.5 rounded-lg ${b.score > a.score ? 'border-t-4 border-[#ff0000]' : 'border-t border-black pt-[17px]'}">
+          <div class="p-3.5 rounded-lg ${b.score > a.score ? 'border-t-4 border-[#1F4FBF]' : 'border-t border-black pt-[17px]'}">
             <span class="text-xs font-semibold uppercase text-slate-500 block">Contender B ${b.score > a.score ? '· Winner' : ''}</span>
             <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(b.name)}</div>
             <div class="mt-2.5 space-y-1 text-xs text-slate-600">
@@ -1981,11 +1991,11 @@
 
       container.innerHTML = `
         <!-- Even-Over Statement -->
-        <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5">
+        <div class="priority-box rounded-xl border border-indigo-200 p-5">
           <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800 block mb-1.5">"Even-Over" Priority Statement</span>
           <p class="text-base text-slate-900 leading-relaxed">
             "We prioritise <strong class="text-indigo-950">${escapeHtml(top.name)}</strong> (${escapeHtml(top.area)})
-            <span class="inline-block px-2.5 py-0.5 mx-1 rounded-md bg-black text-white text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
+            <span class="even-over inline-block px-2.5 py-0.5 mx-1 rounded-md bg-black text-white text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
             <strong>${escapeHtml(runnerUp.name)}</strong> (${escapeHtml(runnerUp.area)}), because it delivers an estimated 
             <strong class="font-mono text-indigo-900">${formatGBP(top.adjustedAnnualCltv)}/yr</strong> at <strong>${top.confidence}×</strong> evidence confidence with <strong>${escapeHtml(top.effortObj.label)}</strong> effort."
           </p>
