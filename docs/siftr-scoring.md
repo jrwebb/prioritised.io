@@ -1,6 +1,6 @@
 # Siftr: value measures and defensible scoring
 
-Status: step 1 of the build order is built (not yet published). The rest is a draft.
+Status: step 1 of the build order is built and published. The rest is a draft.
 
 ## Goal
 A team whose business does not match a template can still set Siftr up, and can explain why one initiative ranks above another.
