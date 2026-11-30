@@ -21,7 +21,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Black `#000` on white `#fff`.
 - Cobalt blue `#1F4FBF` is the main accent: rules, focus outlines, indicators, step numerals, ticks and key Siftr values.
 - Pale blue `#C9DFF4`: the Prototype / Test First marker. Lighter `#EFF6FD`: priority statement background.
-- Red means caution only: `#ff0000` for high risk and the homepage crosses, `#D00000` for Do Not Do (readable as small text).
+- Red means caution only: `#ff0000` for high risk and the homepage crosses, `#D00000` for Do Not Do and for "to check" notes on imported data (readable as small text).
 - Greys only for secondary text (`#555`), hairlines (`#ddd`) and faded section numbers (`#e8e8e8`).
 
 ## Elements

@@ -104,6 +104,12 @@
     .verdict-no,.legend-no{color:var(--red-text)!important}
     .verdict-no::before,.key.verdict-no{background:var(--paper);border-color:var(--red-text)}
 
+    /* "To check" notes from CSV import: red means caution */
+    .check-note{color:var(--red-text)!important}
+    .blank-note{color:var(--grey)!important}
+    .wire-btn.review-btn{color:var(--red-text)!important;border-color:var(--red-text)!important}
+    .wire-btn.review-btn[aria-pressed="true"]{background:var(--red-text)!important;color:var(--paper)!important}
+
     /* Blue highlights: tags, values, summary figures and the priority statement */
     .tag-label,.value-accent{color:var(--blue)!important}
     #kpiTopName,#kpiTotalAnnualValue,#kpiBuildNowCount,#kpiPrototypeCount{color:var(--blue)!important}
@@ -249,6 +255,11 @@
       </section>
     </div>
 
+    <div id="scoringNotice" class="hidden border-t-4 border-[#1F4FBF] py-3 flex flex-wrap items-center justify-between gap-3 text-sm" role="status">
+      <p>Scoring has changed. Your scores and verdicts may differ from before. Select "Why?" under a score to see how it is worked out.</p>
+      <button type="button" onclick="dismissScoringNotice()" class="wire-btn px-3 py-2">Dismiss</button>
+    </div>
+
     <!-- Executive KPI Summary Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       
@@ -342,6 +353,9 @@
           <option value="Defer">Defer</option>
           <option value="Do Not Do">Do Not Do</option>
         </select>
+
+        <button type="button" id="filterReviewBtn" onclick="toggleReviewFilter()" aria-pressed="false" class="wire-btn review-btn hidden px-3 py-2"></button>
+        <button type="button" id="markAllBtn" onclick="markAllShownChecked()" class="wire-btn hidden px-3 py-2"></button>
       </div>
 
       <!-- 3 Streamlined Folder Tabs -->
@@ -663,7 +677,7 @@
 
             <div class="sm:col-span-4">
               <label for="fieldMonthlyStarts" class="block font-medium text-slate-800 mb-1">Est. Monthly Starts / Saves</label>
-              <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="350" oninput="recalculateModalPreview()" class="w-full px-3 py-2 font-mono focus:outline-none">
+              <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="350" oninput="syncAcqBucketFromStarts()" class="w-full px-3 py-2 font-mono focus:outline-none">
             </div>
 
             <div class="sm:col-span-3 flex flex-col justify-end">
@@ -905,20 +919,36 @@
             <div id="prefCltvList" class="space-y-2">
               <!-- Populated by JS -->
             </div>
+
+            <!-- Big win -->
+            <div class="space-y-2 mt-4 pt-4 border-t border-slate-200">
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs"><label for="prefBigWin">Big win (£ a year)</label></h4>
+              <p class="text-xs text-slate-500">The largest annual value you would realistically expect from one initiative. Anything at or above it earns full money points.</p>
+              <input type="number" id="prefBigWin" min="1" step="1000" onchange="draftPrefs.bigWin = parseFloat(this.value) || 0" class="w-full sm:w-56 px-3 py-1.5 text-sm">
+            </div>
           </div>
 
           <!-- 2. Acquisition Volume Buckets (Levels 0-5) -->
           <div class="space-y-2.5">
-            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Acquisition Volume Pick-List (Levels 0–5)</h4>
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Acquisition Volume (Levels 0–5)</h4>
+            <p class="text-xs text-slate-500">New customers a month. Set where each level ends and Siftr writes the labels.</p>
             <div id="prefAcqList" class="space-y-2">
               <!-- Populated by JS -->
             </div>
           </div>
 
-          <!-- 3. Product Areas / Squads -->
+          <!-- 3. Engagement & Retention Pick-List Labels (Levels 0-5) -->
+          <div class="space-y-2.5 pt-4 border-t border-slate-200 lg:col-span-2">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Engagement &amp; Retention Pick-List Descriptions (Levels 0–5)</h4>
+            <div id="prefEngRetList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 4. Product Areas / Squads -->
           <div id="prefAreasSection" class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Product Areas / Squads</h4>
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">4. Product Areas / Squads</h4>
               <button type="button" onclick="addPrefAreaRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Area</button>
             </div>
             <p class="text-xs text-slate-500">Add, rename, or remove Product Areas used across the matrix and filters.</p>
@@ -927,22 +957,14 @@
             </div>
           </div>
 
-          <!-- 4. Effort T-Shirt Sizing Labels -->
+          <!-- 5. Effort T-Shirt Sizing Labels -->
           <div class="space-y-2.5">
-            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">4. Delivery Effort T-Shirt Sizing</h4>
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">5. Delivery Effort T-Shirt Sizing</h4>
             <div id="prefEffortList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <!-- Populated by JS -->
             </div>
           </div>
 
-        </div>
-
-        <!-- 5. Engagement & Retention Pick-List Labels (Levels 0-5) -->
-        <div class="space-y-2.5 pt-4 border-t border-slate-200">
-          <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">5. Engagement &amp; Retention Pick-List Descriptions (Levels 0–5)</h4>
-          <div id="prefEngRetList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <!-- Populated by JS -->
-          </div>
         </div>
 
       </div>
@@ -959,6 +981,22 @@
           <button type="button" onclick="savePreferences()" class="wire-btn px-5 py-2 font-semibold btn-solid">Save Preferences</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Score breakdown -->
+  <div id="scoreModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4" onclick="if (event.target === this) closeScoreModal()">
+    <div class="wire-box w-full max-w-lg max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+      <div class="px-6 py-4 border-b border-black flex items-start justify-between gap-3">
+        <div>
+          <h3 id="scoreModalTitle" class="text-base font-semibold">Score breakdown</h3>
+          <p id="scoreModalName" class="text-sm text-slate-600"></p>
+        </div>
+        <button type="button" id="scoreModalClose" onclick="closeScoreModal()" aria-label="Close" class="p-1.5 border border-black hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="scoreModalBody" class="px-6 py-4 overflow-y-auto text-sm"></div>
     </div>
   </div>
 
@@ -1075,6 +1113,7 @@
     const INDUSTRY_TEMPLATES = {
       publishing: {
         label: 'Digital Publishing & News',
+        bigWin: 1000000,
         areas: [
           { name: 'Acquisition', color: 'indigo' },
           { name: 'Engagement', color: 'plum' },
@@ -1090,10 +1129,10 @@
         ],
         acqBuckets: [
           { level: 0, label: '0: None (0 starts/mo)', defaultStarts: 0 },
-          { level: 1, label: '1: Very Low (100–300/mo)', defaultStarts: 200 },
-          { level: 2, label: '2: Low (300–500/mo)', defaultStarts: 400 },
-          { level: 3, label: '3: Medium (500–700/mo)', defaultStarts: 600 },
-          { level: 4, label: '4: High (700–900/mo)', defaultStarts: 800 },
+          { level: 1, label: '1: Very Low (100–300/mo)', defaultStarts: 200, upTo: 300 },
+          { level: 2, label: '2: Low (300–500/mo)', defaultStarts: 400, upTo: 500 },
+          { level: 3, label: '3: Medium (500–700/mo)', defaultStarts: 600, upTo: 700 },
+          { level: 4, label: '4: High (700–900/mo)', defaultStarts: 800, upTo: 900 },
           { level: 5, label: '5: Very High (900+/mo)', defaultStarts: 1000 }
         ],
         engRetBuckets: [
@@ -1114,6 +1153,7 @@
       },
       fitness: {
         label: 'Consumer Fitness & Membership App',
+        bigWin: 10000000,
         areas: [
           { name: 'Trial Acquisition', color: 'indigo' },
           { name: 'Habit & Streaks', color: 'plum' },
@@ -1128,10 +1168,10 @@
         ],
         acqBuckets: [
           { level: 0, label: '0: None (0 trials/mo)', defaultStarts: 0 },
-          { level: 1, label: '1: Very Low (500–1.5k/mo)', defaultStarts: 1000 },
-          { level: 2, label: '2: Low (1.5k–3k/mo)', defaultStarts: 2200 },
-          { level: 3, label: '3: Medium (3k–6k/mo)', defaultStarts: 4500 },
-          { level: 4, label: '4: High (6k–10k/mo)', defaultStarts: 8000 },
+          { level: 1, label: '1: Very Low (500–1.5k/mo)', defaultStarts: 1000, upTo: 1500 },
+          { level: 2, label: '2: Low (1.5k–3k/mo)', defaultStarts: 2200, upTo: 3000 },
+          { level: 3, label: '3: Medium (3k–6k/mo)', defaultStarts: 4500, upTo: 6000 },
+          { level: 4, label: '4: High (6k–10k/mo)', defaultStarts: 8000, upTo: 10000 },
           { level: 5, label: '5: Very High (10k+/mo)', defaultStarts: 12000 }
         ],
         engRetBuckets: [
@@ -1152,6 +1192,7 @@
       },
       saas: {
         label: 'B2B / Prosumer Subscription SaaS',
+        bigWin: 3000000,
         areas: [
           { name: 'Self-Serve Growth', color: 'indigo' },
           { name: 'Team Expansion', color: 'plum' },
@@ -1166,10 +1207,10 @@
         ],
         acqBuckets: [
           { level: 0, label: '0: None (0 workspaces/mo)', defaultStarts: 0 },
-          { level: 1, label: '1: Very Low (10–30/mo)', defaultStarts: 20 },
-          { level: 2, label: '2: Low (30–75/mo)', defaultStarts: 50 },
-          { level: 3, label: '3: Medium (75–150/mo)', defaultStarts: 110 },
-          { level: 4, label: '4: High (150–300/mo)', defaultStarts: 220 },
+          { level: 1, label: '1: Very Low (10–30/mo)', defaultStarts: 20, upTo: 30 },
+          { level: 2, label: '2: Low (30–75/mo)', defaultStarts: 50, upTo: 75 },
+          { level: 3, label: '3: Medium (75–150/mo)', defaultStarts: 110, upTo: 150 },
+          { level: 4, label: '4: High (150–300/mo)', defaultStarts: 220, upTo: 300 },
           { level: 5, label: '5: Very High (300+/mo)', defaultStarts: 380 }
         ],
         engRetBuckets: [
@@ -1190,6 +1231,7 @@
       },
       marketplace: {
         label: 'Two-Sided Marketplace App (Member & Partner Network)',
+        bigWin: 3000000,
         areas: [
           { name: 'Member Acquisition & ID', color: 'indigo' },
           { name: 'Member Redemption & App', color: 'plum' },
@@ -1205,10 +1247,10 @@
         ],
         acqBuckets: [
           { level: 0, label: '0: None (0 starts/partners/mo)', defaultStarts: 0 },
-          { level: 1, label: '1: Very Low (250–1k members or 10 partners)', defaultStarts: 600 },
-          { level: 2, label: '2: Low (1k–3k members or 30 partners)', defaultStarts: 2000 },
-          { level: 3, label: '3: Medium (3k–8k members or 75 partners)', defaultStarts: 5500 },
-          { level: 4, label: '4: High (8k–20k members or 150 partners)', defaultStarts: 14000 },
+          { level: 1, label: '1: Very Low (250–1k members or 10 partners)', defaultStarts: 600, upTo: 1000 },
+          { level: 2, label: '2: Low (1k–3k members or 30 partners)', defaultStarts: 2000, upTo: 3000 },
+          { level: 3, label: '3: Medium (3k–8k members or 75 partners)', defaultStarts: 5500, upTo: 8000 },
+          { level: 4, label: '4: High (8k–20k members or 150 partners)', defaultStarts: 14000, upTo: 20000 },
           { level: 5, label: '5: Very High (20k+ members or 300+ partners)', defaultStarts: 25000 }
         ],
         engRetBuckets: [
@@ -1321,7 +1363,7 @@
         name: 'Bespoke Multi-Year Corporate & University Licensing Portal',
         area: 'Core Experience',
         hypothesis: 'Self-serve domain licensing unlocks institutional B2B subscriptions across UK universities and law firms.',
-        acq: 3,
+        acq: 2,
         engRet: 2,
         strategy: 3,
         cltvTierId: 'tier_bundle',
@@ -1341,6 +1383,86 @@
       'High': 0.72
     };
 
+    // Maximum base points for each factor (total 100)
+    const SCORE_WEIGHTS = { money: 35, acq: 15, engRet: 30, strategy: 20 };
+    const THRESHOLDS = { build: 52, defer: 34, test: 35 };
+    const SCORING_NOTICE_KEY = 'siftr_scoring_v2';
+
+    // Preferences saved before "big win" existed take their template's figure
+    function ensureBigWin(p) {
+      if (p.bigWin > 0) return;
+      const tpl = Object.values(INDUSTRY_TEMPLATES).find(t => t.label === p.label);
+      p.bigWin = (tpl || INDUSTRY_TEMPLATES.publishing).bigWin;
+    }
+
+    const LEVEL_NAMES = ['None', 'Very Low', 'Low', 'Medium', 'High', 'Very High'];
+
+    // Ranges for preferences saved before levels had an upper end
+    function ensureAcqRanges(p) {
+      const levels = p.acqBuckets.slice(1, 5);
+      if (levels.every(b => b.upTo > 0)) return;
+      const tpl = Object.values(INDUSTRY_TEMPLATES).find(t => t.label === p.label);
+      const untouched = tpl && tpl.acqBuckets.every((b, i) => p.acqBuckets[i] && p.acqBuckets[i].label === b.label);
+      const written = levels.map(b => upperEndFromLabel(b.label));
+      const useWritten = acqRangesValid(written);
+      levels.forEach((b, i) => {
+        const next = p.acqBuckets[i + 2];
+        if (untouched) b.upTo = tpl.acqBuckets[i + 1].upTo;
+        else b.upTo = useWritten ? written[i] : Math.round((b.defaultStarts + next.defaultStarts) / 2);
+      });
+    }
+
+    function shortCount(n) {
+      return n >= 1000 ? `${Number((n / 1000).toFixed(2))}k` : String(n);
+    }
+
+    function acqRangeText(ends, level) {
+      if (level === 1) return `up to ${shortCount(ends[0])}`;
+      if (level === 5) return `${shortCount(ends[3])}+`;
+      return `${shortCount(ends[level - 2])}–${shortCount(ends[level - 1])}`;
+    }
+
+    // Write labels and default numbers from the four range ends
+    function applyAcqRanges(buckets, ends) {
+      for (let level = 1; level <= 5; level++) {
+        const b = buckets[level];
+        b.label = `${level}: ${LEVEL_NAMES[level]} (${acqRangeText(ends, level)}/mo)`;
+        if (level < 5) {
+          b.upTo = ends[level - 1];
+          b.defaultStarts = Math.round(((level === 1 ? 0 : ends[level - 2]) + ends[level - 1]) / 2);
+        } else {
+          b.defaultStarts = ends[3] + Math.round((ends[3] - ends[2]) / 2);
+        }
+      }
+    }
+
+    function acqRangesValid(ends) {
+      return ends.every((n, i) => n > (i === 0 ? 0 : ends[i - 1]));
+    }
+
+    function acqLevelFor(starts) {
+      if (starts <= 0) return 0;
+      const index = prefs.acqBuckets.slice(1, 5).findIndex(b => starts <= b.upTo);
+      return index === -1 ? 5 : index + 1;
+    }
+
+    function syncAcqLevels() {
+      initiatives.forEach(item => {
+        if (!Number.isFinite(item.monthlyStarts)) {
+          const bucket = prefs.acqBuckets.find(b => b.level === item.acq);
+          item.monthlyStarts = bucket ? bucket.defaultStarts : 0;
+        }
+        item.acq = acqLevelFor(item.monthlyStarts);
+      });
+    }
+
+    // Upper end written in a label such as "2: Low (300–500/mo)"
+    function upperEndFromLabel(label) {
+      const match = String(label).match(/(?:[–-]|up to )\s*([\d.,]+)\s*(k?)/i);
+      if (!match) return 0;
+      return Math.round(parseFloat(match[1].replace(/,/g, '')) * (match[2] ? 1000 : 1));
+    }
+
     let prefs = null;
     let initiatives = [];
     let bubbleChart = null;
@@ -1349,6 +1471,7 @@
     // 3. INITIALISATION & LOCAL STORAGE PERSISTENCE
     window.addEventListener('DOMContentLoaded', () => {
       loadStateFromStorage();
+      showScoringNotice();
       syncAllDropdownOptions();
       initTradeOffChart();
       renderAll();
@@ -1377,10 +1500,31 @@
           });
         }
         initiatives = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+        ensureBigWin(prefs);
+        ensureAcqRanges(prefs);
       } catch (e) {
         prefs = JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
         initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
       }
+    }
+
+    // Tell returning users, once, that their scores may have moved
+    function showScoringNotice() {
+      try {
+        if (localStorage.getItem(SCORING_NOTICE_KEY)) return;
+        if (localStorage.getItem('siftr_items_v1')) {
+          document.getElementById('scoringNotice').classList.remove('hidden');
+        } else {
+          localStorage.setItem(SCORING_NOTICE_KEY, '1');
+        }
+      } catch (e) {
+        // Storage unavailable: nothing saved, so nothing has changed
+      }
+    }
+
+    function dismissScoringNotice() {
+      document.getElementById('scoringNotice').classList.add('hidden');
+      try { localStorage.setItem(SCORING_NOTICE_KEY, '1'); } catch (e) {}
     }
 
     function persistState() {
@@ -1458,16 +1602,22 @@
       const grossAnnualCltv = (tierObj.cltv || 0) * (item.monthlyStarts || 0) * 12;
       const adjustedAnnualCltv = grossAnnualCltv * (item.confidence || 0.7);
 
-      const acqPoints = (item.acq || 0) * 6.5;
-      const engRetPoints = (item.engRet || 0) * 6.5;
-      const stratPoints = (item.strategy || 0) * 4.5;
-      const cltvBonus = Math.min(24, Math.log10(Math.max(10000, adjustedAnnualCltv)) * 3.6 - 12);
+      // Confidence applies once, to the whole base score
+      const bigWin = prefs.bigWin > 0 ? prefs.bigWin : INDUSTRY_TEMPLATES.publishing.bigWin;
+      const points = {
+        money: SCORE_WEIGHTS.money * Math.sqrt(Math.min(1, Math.max(0, grossAnnualCltv) / bigWin)),
+        acq: SCORE_WEIGHTS.acq * (item.acq || 0) / 5,
+        engRet: SCORE_WEIGHTS.engRet * (item.engRet || 0) / 5,
+        strategy: SCORE_WEIGHTS.strategy * (item.strategy || 0) / 5
+      };
+      const baseScore = points.money + points.acq + points.engRet + points.strategy;
 
-      const rawValue = (acqPoints + engRetPoints + stratPoints + Math.max(0, cltvBonus)) * (item.confidence || 0.7);
+      const confidence = item.confidence || 0.7;
+      const effortDivisor = Math.pow(effortObj.weight, 0.65);
       const riskMultiplier = RISK_PENALTIES[item.risk] || 1.0;
       const doorFactor = item.door === 'Type 1' ? 0.92 : 1.0;
 
-      const rawScore = (rawValue / Math.pow(effortObj.weight, 0.65)) * riskMultiplier * doorFactor;
+      const rawScore = (baseScore * confidence / effortDivisor) * riskMultiplier * doorFactor;
       const finalScore = Math.max(4, Math.min(99, Math.round(rawScore)));
 
       // Scannable Verdict Badges with Soft Semantic Shading
@@ -1476,17 +1626,17 @@
       let badgeIcon = 'rocket';
       let dotColor = '#1F4FBF';
 
-      if ((item.confidence <= 0.5 || (item.door === 'Type 1' && item.confidence < 0.85)) && finalScore >= 35) {
+      if ((item.confidence <= 0.5 || (item.door === 'Type 1' && item.confidence < 0.85)) && finalScore >= THRESHOLDS.test) {
         verdict = 'Prototype / Test First';
         badgeClass = 'verdict verdict-test';
         badgeIcon = 'flask-conical';
         dotColor = '#C9DFF4';
-      } else if (finalScore >= 52) {
+      } else if (finalScore >= THRESHOLDS.build) {
         verdict = 'Build Now';
         badgeClass = 'verdict verdict-build';
         badgeIcon = 'rocket';
         dotColor = '#1F4FBF';
-      } else if (finalScore >= 34) {
+      } else if (finalScore >= THRESHOLDS.defer) {
         verdict = 'Defer';
         badgeClass = 'verdict verdict-defer';
         badgeIcon = 'clock';
@@ -1504,6 +1654,11 @@
         effortObj,
         grossAnnualCltv,
         adjustedAnnualCltv,
+        bigWin,
+        points,
+        baseScore,
+        multipliers: { confidence, effortDivisor, risk: riskMultiplier, door: doorFactor },
+        rawScore,
         score: finalScore,
         verdict,
         badgeClass,
@@ -1521,7 +1676,137 @@
       return '£' + Math.round(amount);
     }
 
+    // Score breakdown: shared by the dialog and the Decision Brief
+    function breakdownRows(it) {
+      const m = it.multipliers;
+      const pts = (n, max) => `${n.toFixed(1)} of ${max}`;
+      return {
+        factors: [
+          ['Money', `${formatGBP(it.grossAnnualCltv)} a year against a big win of ${formatGBP(it.bigWin)}`, pts(it.points.money, SCORE_WEIGHTS.money)],
+          ['Acquisition', `Level ${it.acq || 0} of 5`, pts(it.points.acq, SCORE_WEIGHTS.acq)],
+          ['Engagement and retention', `Level ${it.engRet || 0} of 5`, pts(it.points.engRet, SCORE_WEIGHTS.engRet)],
+          ['Strategic fit', `Level ${it.strategy || 0} of 5`, pts(it.points.strategy, SCORE_WEIGHTS.strategy)]
+        ],
+        adjustments: [
+          ['Evidence confidence', '', `× ${m.confidence}`],
+          ['Delivery effort', it.effortObj.label, `÷ ${m.effortDivisor.toFixed(2)}`],
+          ['Guardrail risk', it.risk || 'Low', `× ${m.risk}`],
+          ['Reversibility', it.door || 'Type 2', `× ${m.door}`]
+        ]
+      };
+    }
+
+    function verdictReason(it) {
+      const gap = n => `${n} ${n === 1 ? 'point' : 'points'}`;
+      const gated = it.multipliers.confidence <= 0.5 || (it.door === 'Type 1' && it.multipliers.confidence < 0.85);
+      if (it.verdict === 'Prototype / Test First') {
+        const why = it.multipliers.confidence <= 0.5 ? 'evidence is gut feel' : 'it is hard to reverse and not yet proven enough';
+        return `Held at Prototype / Test First because ${why}. It scores ${THRESHOLDS.test} or more, so it is worth testing.`;
+      }
+      if (it.verdict === 'Build Now') {
+        return `Build Now needs ${THRESHOLDS.build}. This is ${gap(it.score - THRESHOLDS.build)} above it.`;
+      }
+      const next = it.verdict === 'Defer'
+        ? `${gap(THRESHOLDS.build - it.score)} short of Build Now (${THRESHOLDS.build}), and ${gap(it.score - THRESHOLDS.defer)} above the Defer line (${THRESHOLDS.defer}).`
+        : `${gap(THRESHOLDS.defer - it.score)} short of Defer (${THRESHOLDS.defer}).`;
+      return gated ? `${next} At ${THRESHOLDS.test} or more it would be Prototype / Test First.` : next;
+    }
+
+    function limitNote(it) {
+      const rounded = Math.round(it.rawScore);
+      return rounded === it.score ? '' : `Scores are kept between 4 and 99, so ${rounded} shows as ${it.score}.`;
+    }
+
+    function breakdownSummary(it) {
+      const p = it.points, m = it.multipliers;
+      return `Money ${p.money.toFixed(1)} + Acquisition ${p.acq.toFixed(1)} + Engagement and retention ${p.engRet.toFixed(1)} + Strategic fit ${p.strategy.toFixed(1)} = ${it.baseScore.toFixed(1)}; × ${m.confidence} confidence ÷ ${m.effortDivisor.toFixed(2)} effort × ${m.risk} risk × ${m.door} reversibility = ${it.score}`;
+    }
+
+    function openScoreModal(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      const it = scoreInitiative(item);
+      const row = ([label, detail, value]) => `
+        <div class="flex items-baseline justify-between gap-4 py-2 border-t border-slate-200">
+          <div><span class="block">${label}</span><span class="block text-xs text-slate-500">${escapeHtml(detail)}</span></div>
+          <span class="shrink-0">${value}</span>
+        </div>`;
+      const rows = breakdownRows(it);
+      document.getElementById('scoreModalName').textContent = it.name;
+      document.getElementById('scoreModalBody').innerHTML = `
+        ${rows.factors.map(row).join('')}
+        <div class="flex justify-between py-2 border-t border-black font-bold"><span>Base score</span><span>${it.baseScore.toFixed(1)} of 100</span></div>
+        ${rows.adjustments.map(row).join('')}
+        <div class="flex justify-between py-2 border-t border-black font-bold text-base"><span>Siftr score</span><span class="value-accent">${it.score}</span></div>
+        <p class="pt-2"><span class="verdict ${it.badgeClass}">${it.verdict}</span></p>
+        <p class="pt-2">${verdictReason(it)}</p>
+        ${limitNote(it) ? `<p class="pt-2 text-xs text-slate-500">${limitNote(it)}</p>` : ''}
+      `;
+      document.getElementById('scoreModal').classList.remove('hidden');
+      document.getElementById('scoreModalClose').focus();
+    }
+
+    function closeScoreModal() {
+      document.getElementById('scoreModal').classList.add('hidden');
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeScoreModal();
+    });
+
     // 5. RENDERING PIPELINE
+    // "To check" notes are kept on initiatives imported from CSV until checked or saved in the edit form
+    let reviewOnly = false;
+    const needsReview = item => Array.isArray(item.review) && item.review.length > 0;
+
+    function updateReviewFilter() {
+      const count = initiatives.filter(needsReview).length;
+      if (!count) reviewOnly = false;
+      const btn = document.getElementById('filterReviewBtn');
+      btn.classList.toggle('hidden', !count);
+      btn.setAttribute('aria-pressed', String(reviewOnly));
+      btn.textContent = reviewOnly ? 'Show all initiatives' : `To check (${count})`;
+
+      // Offered only in the filtered view, and only for what search and filters leave on screen
+      const shown = reviewOnly ? getFilteredScored().length : 0;
+      const allBtn = document.getElementById('markAllBtn');
+      allBtn.classList.toggle('hidden', !shown);
+      allBtn.textContent = `Mark all ${shown} shown as checked`;
+    }
+
+    function markAllShownChecked() {
+      const ids = new Set(getFilteredScored().filter(needsReview).map(i => i.id));
+      if (!ids.size) return;
+      const what = `${ids.size} initiative${ids.size === 1 ? '' : 's'}`;
+      if (!confirm(`Mark ${what} as checked? This removes their notes and cannot be undone. Values and scores do not change.`)) return;
+      initiatives.forEach(i => {
+        if (ids.has(i.id)) { delete i.review; delete i.blank; }
+      });
+      reviewOnly = false;
+      showToast(`Marked ${what} as checked`);
+      renderAll();
+    }
+
+    function toggleReviewFilter() {
+      reviewOnly = !reviewOnly;
+      renderAll();
+    }
+
+    function dismissBlankNote(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      delete item.blank;
+      renderAll();
+    }
+
+    function markChecked(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      delete item.review;
+      delete item.blank;
+      showToast('Marked as checked');
+      renderAll();
+    }
+
     function getFilteredScored() {
       const searchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
       const areaFilter = document.getElementById('filterArea').value;
@@ -1536,12 +1821,14 @@
             (item.guardrail && item.guardrail.toLowerCase().includes(searchQ));
           const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
           const matchVerdict = verdictFilter === 'ALL' || item.verdict === verdictFilter;
-          return matchSearch && matchArea && matchVerdict;
+          return matchSearch && matchArea && matchVerdict && (!reviewOnly || needsReview(item));
         });
     }
 
     function renderAll() {
+      syncAcqLevels();
       persistState();
+      updateReviewFilter();
       updateKPIs();
       renderMatrixTable();
       updateTradeOffChart();
@@ -1639,9 +1926,10 @@
             <td class="py-4 pr-2 align-top text-left">
               <div class="flex flex-col items-start gap-1.5">
                 <span class="${rankClass}">${rankLabel}</span>
-                <span class="inline-flex items-center justify-center w-11 h-8 rounded-md text-sm font-bold font-mono bg-slate-800 text-white border border-slate-700 shadow-xs">
-                  ${item.score}
-                </span>
+                <button type="button" onclick="openScoreModal('${item.id}')" aria-label="Score ${item.score}: show breakdown" class="flex flex-col items-start gap-1">
+                  <span class="inline-flex items-center justify-center w-11 h-8 text-sm font-bold bg-slate-800 text-white">${item.score}</span>
+                  <span class="text-xs underline underline-offset-2 text-slate-600">Why?</span>
+                </button>
               </div>
             </td>
 
@@ -1660,6 +1948,18 @@
                 <p class="text-sm text-slate-600 leading-relaxed">
                   <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis)}
                 </p>
+                ${needsReview(item) ? `
+                  <div class="check-note text-xs">
+                    <strong>To check:</strong> ${item.review.map(escapeHtml).join('. ')}.
+                    <button type="button" onclick="markChecked('${item.id}')" class="underline underline-offset-2 font-bold ml-1">Mark as checked</button>
+                  </div>
+                ` : ''}
+                ${item.blank ? `
+                  <div class="blank-note text-xs">
+                    ${escapeHtml(item.blank)}.
+                    ${needsReview(item) ? '' : `<button type="button" onclick="dismissBlankNote('${item.id}')" class="underline underline-offset-2 ml-1">Dismiss</button>`}
+                  </div>
+                ` : ''}
 
                 <!-- Scannable Guardrail & Thin-Slice Validation Metadata -->
                 <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -2022,6 +2322,7 @@
                 <div class="pl-6">
                   <span class="text-xs font-semibold text-slate-800 block">Validation step: ${escapeHtml(it.validation || 'Run lightweight A/B holdout')}</span>
                   <span class="text-xs font-mono text-slate-500">${formatGBP(it.adjustedAnnualCltv)}/yr · ${escapeHtml(it.effortObj.label)}</span>
+                  <span class="text-xs text-slate-500 block">${breakdownSummary(it)}. ${verdictReason(it)}</span>
                 </div>
               </div>
             `).join('')}
@@ -2038,20 +2339,20 @@
 
     // 9. CSV IMPORT & SMART COLUMN MAPPING ENGINE
     const SIFTR_SCHEMA_FIELDS = [
-      { key: 'name', label: 'Initiative Title *', aliases: ['title', 'name', 'initiative', 'feature', 'project', 'idea', 'bet'] },
+      { key: 'name', label: 'Initiative Title *', aliases: ['title', 'initiative', 'initiative name', 'name', 'feature', 'project', 'idea', 'bet', 'summary', 'epic name'] },
       { key: 'area', label: 'Product Area', aliases: ['product area', 'area', 'squad', 'team', 'stream', 'pillar', 'domain'] },
-      { key: 'hypothesis', label: 'Impact Hypothesis', aliases: ['hypothesis', 'description', 'rationale', 'summary', 'impact description', 'notes', 'why'] },
-      { key: 'acq', label: 'Acquisition (0–5)', aliases: ['acquisition', 'acq', 'starts', 'acquisition volume', 'acquisition impact', 'conversion'] },
+      { key: 'hypothesis', label: 'Impact Hypothesis', aliases: ['hypothesis', 'impact hypothesis', 'description', 'rationale', 'impact description', 'notes', 'why', 'summary'] },
+      { key: 'acq', label: 'Acquisition (0–5)', aliases: ['acquisition', 'acq', 'acquisition volume', 'acquisition impact', 'conversion'] },
       { key: 'cltvTier', label: 'CLTV Tier / Cohort', aliases: ['cltv tier', 'subscriber tier', 'tier', 'cohort', 'mix', 'plan', 'cltv'] },
-      { key: 'monthlyStarts', label: 'Monthly Starts / Saves', aliases: ['monthly starts', 'monthly', 'volume', 'starts/mo', 'saves', 'subscribers'] },
+      { key: 'monthlyStarts', label: 'Monthly Starts / Saves', aliases: ['monthly starts', 'monthly volume', 'monthly', 'volume', 'starts', 'starts/mo', 'saves', 'subscribers'] },
       { key: 'engRet', label: 'Engagement / Retention (0–5)', aliases: ['engagement', 'retention', 'eng/ret', 'engagement & retention', 'habit', 'churn'] },
       { key: 'strategy', label: 'Strategic Fit (0–5)', aliases: ['strategic fit', 'strategic alignment', 'strategy', 'alignment', 'okr'] },
-      { key: 'effort', label: 'Effort (XS–XL)', aliases: ['effort', 't-shirt', 'size', 'sizing', 'delivery effort', 'cost', 'complexity'] },
+      { key: 'effort', label: 'Effort (XS–XL)', aliases: ['effort', 't-shirt', 'size', 'sizing', 'delivery effort', 'complexity', 'estimate'] },
       { key: 'confidence', label: 'Confidence (0.5–1.0)', aliases: ['confidence', 'evidence', 'evidence confidence', 'proof', 'certainty'] },
-      { key: 'door', label: 'Reversibility Door', aliases: ['door', 'reversibility', 'type', 'door type'] },
+      { key: 'door', label: 'Reversibility Door', aliases: ['door', 'reversibility', 'door type'] },
       { key: 'risk', label: 'Guardrail Risk', aliases: ['risk', 'guardrail risk', 'downside'] },
       { key: 'guardrail', label: 'Counter-Metric Guardrail', aliases: ['guardrail', 'counter-metric', 'counter metric', 'counter-metric guardrail', 'protect'] },
-      { key: 'validation', label: 'Validation / Thin-Slice', aliases: ['validation', 'thin-slice', 'thin slice', 'test', 'experiment', 'spike'] }
+      { key: 'validation', label: 'Validation / Thin-Slice', aliases: ['validation', 'thin-slice', 'thin slice', 'next test', 'test', 'experiment', 'spike'] }
     ];
 
     let parsedCsvHeaders = [];
@@ -2221,14 +2522,7 @@
       parsedCsvHeaders = matrix[0];
       parsedCsvRows = matrix.slice(1);
 
-      csvColumnMapping = {};
-      SIFTR_SCHEMA_FIELDS.forEach(field => {
-        const matchIdx = parsedCsvHeaders.findIndex(h => {
-          const norm = h.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim();
-          return field.aliases.some(alias => norm === alias || norm.includes(alias));
-        });
-        csvColumnMapping[field.key] = matchIdx;
-      });
+      csvColumnMapping = mapCsvHeaders(parsedCsvHeaders);
 
       renderCsvMappingControls();
       rebuildCsvPreview();
@@ -2260,70 +2554,109 @@
       `).join('');
     }
 
+    // Exact headings are matched first, then whole words. Each column is used once.
+    function mapCsvHeaders(headers) {
+      const clean = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const names = headers.map(clean);
+      const exactOnly = ['name', 'bet', 'plan', 'why', 'test', 'mix', 'summary'];
+      const mapping = {};
+      const used = new Set();
+      const claim = (field, matches) => {
+        if (mapping[field.key] >= 0) return;
+        for (const alias of field.aliases.map(clean)) {
+          const idx = names.findIndex((h, i) => !used.has(i) && matches(h, alias));
+          if (idx >= 0) {
+            mapping[field.key] = idx;
+            used.add(idx);
+            return;
+          }
+        }
+      };
+      SIFTR_SCHEMA_FIELDS.forEach(f => { mapping[f.key] = -1; });
+      SIFTR_SCHEMA_FIELDS.forEach(f => claim(f, (h, alias) => h === alias));
+      SIFTR_SCHEMA_FIELDS.forEach(f => claim(f, (h, alias) => !exactOnly.includes(alias) && ` ${h} `.includes(` ${alias} `)));
+      return mapping;
+    }
+
     function updateCsvColumnMap(schemaKey, colIdx) {
       csvColumnMapping[schemaKey] = colIdx;
       rebuildCsvPreview();
     }
 
+    // Each normaliser returns the value used and, if it had to guess, why
+    // (issue is 'missing', 'unread' or 'adjusted')
     function normaliseScoreBucket(rawVal, fallback = 3) {
-      if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return { val: fallback, defaulted: true };
-      const str = String(rawVal).trim().toLowerCase();
-      const numMatch = str.match(/^(\d)/);
-      if (numMatch) {
-        const n = Math.max(0, Math.min(5, parseInt(numMatch[1], 10)));
-        return { val: n, defaulted: false };
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: fallback, issue: 'missing' };
+      const num = str.match(/^(\d+(?:\.\d+)?)\s*(?:$|[:(-]|\/\s*5$)/);
+      if (num) {
+        const n = parseFloat(num[1]);
+        const val = Math.min(5, Math.round(n));
+        return { val, issue: val === n ? null : 'adjusted' };
       }
-      if (str.includes('very high')) return { val: 5, defaulted: false };
-      if (str.includes('high')) return { val: 4, defaulted: false };
-      if (str.includes('med')) return { val: 3, defaulted: false };
-      if (str.includes('very low')) return { val: 1, defaulted: false };
-      if (str.includes('low')) return { val: 2, defaulted: false };
-      if (str.includes('none')) return { val: 0, defaulted: false };
-      return { val: fallback, defaulted: true };
+      const words = [['very high', 5], ['very low', 1], ['high', 4], ['medium', 3], ['med', 3], ['low', 2], ['none', 0]];
+      const word = words.find(([w]) => str === w);
+      return word ? { val: word[1], issue: null } : { val: fallback, issue: 'unread' };
+    }
+
+    // Reads "1,200", "~500", "2k", "300-500" (midpoint) and "900+"
+    function parseVolume(rawVal) {
+      let str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: null, issue: 'missing' };
+      str = str.replace(/^(~|c\.|ca\.|approx\.?|about)\s*/, '').replace(/\s*(\/\s*mo(nth)?|a month|per month|pm)$/, '');
+      const one = '(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)\\s*([km])?';
+      const match = str.match(new RegExp(`^${one}(?:\\s*(?:-|–|to)\\s*${one})?\\s*(\\+)?$`));
+      // "1.200" could mean one point two or twelve hundred, so it is not guessed
+      if (!match || /\d\.\d{3}(?!\d)/.test(str)) return { val: null, issue: 'unread' };
+      const scale = { k: 1000, m: 1000000 };
+      const toNumber = (digits, unit) => parseFloat(digits.replace(/,/g, '')) * (scale[unit] || 1);
+      const [, a, aUnit, b, bUnit, plus] = match;
+      if (b === undefined) return { val: Math.round(toNumber(a, aUnit)), issue: plus ? 'adjusted' : null };
+      // In "2-3k" the k applies to both ends
+      const low = toNumber(a, aUnit || (parseFloat(a) <= parseFloat(b) ? bUnit : undefined));
+      const high = toNumber(b, bUnit);
+      if (high < low) return { val: null, issue: 'unread' };
+      return { val: Math.round((low + high) / 2), issue: 'adjusted' };
     }
 
     function normaliseEffortCode(rawVal) {
+      const clean = String(rawVal || '').trim().toUpperCase();
+      if (!clean) return { code: 'M', issue: 'missing' };
       const validCodes = prefs.effortSizes.map(e => e.code.toUpperCase());
-      if (!rawVal) return { code: 'M', defaulted: true };
-      const clean = String(rawVal).trim().toUpperCase();
-      if (validCodes.includes(clean)) return { code: clean, defaulted: false };
       const prefix = clean.split(/[\s(:-]/)[0];
-      if (validCodes.includes(prefix)) return { code: prefix, defaulted: false };
-      if (clean.includes('EXTRA SMALL')) return { code: 'XS', defaulted: false };
-      if (clean.includes('SMALL')) return { code: 'S', defaulted: false };
-      if (clean.includes('EXTRA LARGE')) return { code: 'XL', defaulted: false };
-      if (clean.includes('LARGE')) return { code: 'L', defaulted: false };
-      return { code: 'M', defaulted: true };
+      if (validCodes.includes(prefix)) return { code: prefix, issue: null };
+      const words = { 'EXTRA SMALL': 'XS', 'SMALL': 'S', 'MEDIUM': 'M', 'LARGE': 'L', 'EXTRA LARGE': 'XL' };
+      return words[clean] ? { code: words[clean], issue: null } : { code: 'M', issue: 'unread' };
     }
 
     function normaliseConfidence(rawVal) {
-      if (!rawVal) return { val: 0.7, defaulted: true };
-      const str = String(rawVal).trim().toLowerCase();
-      const num = parseFloat(str.replace('×', '').replace('x', '').replace('%', ''));
-      if (!isNaN(num)) {
-        const ratio = num > 1 ? num / 100 : num;
-        const allowed = [0.5, 0.7, 0.85, 1.0];
-        const closest = allowed.reduce((prev, curr) => Math.abs(curr - ratio) < Math.abs(prev - ratio) ? curr : prev);
-        return { val: closest, defaulted: false };
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: 0.7, issue: 'missing' };
+      const num = str.match(/^(\d+(?:\.\d+)?)\s*(%|×|x)?(?:$|\s)/);
+      if (num) {
+        const n = parseFloat(num[1]);
+        const ratio = num[2] === '%' || n > 1 ? n / 100 : n;
+        if (ratio < 0.5 || ratio > 1) return { val: 0.7, issue: 'unread' };
+        const val = [0.5, 0.7, 0.85, 1.0].reduce((prev, curr) => Math.abs(curr - ratio) < Math.abs(prev - ratio) ? curr : prev);
+        return { val, issue: val === ratio ? null : 'adjusted' };
       }
-      if (str.includes('a/b') || str.includes('valid')) return { val: 1.0, defaulted: false };
-      if (str.includes('analog') || str.includes('data')) return { val: 0.85, defaulted: false };
-      if (str.includes('qual') || str.includes('research')) return { val: 0.7, defaulted: false };
-      if (str.includes('gut') || str.includes('low')) return { val: 0.5, defaulted: false };
-      return { val: 0.7, defaulted: true };
+      if (str.includes('a/b') || str.startsWith('valid')) return { val: 1.0, issue: null };
+      if (str.includes('analog') || str === 'data') return { val: 0.85, issue: null };
+      if (str.includes('qual') || str.includes('research')) return { val: 0.7, issue: null };
+      if (str.includes('gut') || str === 'low') return { val: 0.5, issue: null };
+      return { val: 0.7, issue: 'unread' };
     }
 
     function normaliseCltvTier(rawVal) {
       const defaultTier = prefs.cltvTiers[0];
-      if (!rawVal) return { tier: defaultTier, defaulted: true };
-      const str = String(rawVal).trim().toLowerCase();
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { tier: defaultTier, issue: 'missing' };
       const found = prefs.cltvTiers.find(t =>
         t.id.toLowerCase() === str ||
         t.name.toLowerCase().includes(str) ||
         str.includes(t.name.toLowerCase())
       );
-      if (found) return { tier: found, defaulted: false };
-      return { tier: defaultTier, defaulted: true };
+      return found ? { tier: found, issue: null } : { tier: defaultTier, issue: 'unread' };
     }
 
     function normaliseProductArea(rawVal) {
@@ -2345,6 +2678,7 @@
       mappedPreviewRecords = [];
       let validCount = 0;
       let warningCount = 0;
+      let blankCount = 0;
       let errorCount = 0;
 
       const getCell = (row, key) => {
@@ -2354,44 +2688,70 @@
 
       const previewHtml = parsedCsvRows.map((row, rIdx) => {
         const warnings = [];
+        const missing = [];
         const rawTitle = getCell(row, 'name');
         const isMissingTitle = !rawTitle || rawTitle.trim().length === 0;
 
+        const check = (key, label, res, used) => {
+          const raw = String(getCell(row, key)).trim();
+          if (res.issue === 'missing') missing.push(label);
+          else if (res.issue === 'unread') warnings.push(`Could not read ${label} "${raw}", used ${used}`);
+          else if (res.issue === 'adjusted') warnings.push(`Read ${label} "${raw}" as ${used}`);
+        };
+
         const areaRes = normaliseProductArea(getCell(row, 'area'));
-        if (areaRes.defaulted && getCell(row, 'area')) warnings.push(`Unknown area → ${areaRes.area}`);
+        if (!getCell(row, 'area')) missing.push('area');
+        else if (areaRes.defaulted) warnings.push(`Unknown area "${getCell(row, 'area')}", used ${areaRes.area}`);
 
         const acqRes = normaliseScoreBucket(getCell(row, 'acq'), 3);
         const engRes = normaliseScoreBucket(getCell(row, 'engRet'), 3);
+        check('engRet', 'engagement', engRes, engRes.val);
         const stratRes = normaliseScoreBucket(getCell(row, 'strategy'), 3);
-
+        check('strategy', 'strategic fit', stratRes, stratRes.val);
         const cltvRes = normaliseCltvTier(getCell(row, 'cltvTier'));
-        if (cltvRes.defaulted && getCell(row, 'cltvTier')) warnings.push(`Unrecognised CLTV tier → ${cltvRes.tier.name}`);
-
+        check('cltvTier', 'CLTV tier', cltvRes, cltvRes.tier.name);
         const effortRes = normaliseEffortCode(getCell(row, 'effort'));
-        if (effortRes.defaulted && getCell(row, 'effort')) warnings.push(`Unrecognised effort → ${effortRes.code}`);
-
+        check('effort', 'effort', effortRes, effortRes.code);
         const confRes = normaliseConfidence(getCell(row, 'confidence'));
+        check('confidence', 'confidence', confRes, `${confRes.val}×`);
 
-        const rawStarts = parseInt(String(getCell(row, 'monthlyStarts')).replace(/[^0-9]/g, ''), 10);
+        const volume = parseVolume(getCell(row, 'monthlyStarts'));
         const acqBucket = prefs.acqBuckets.find(b => b.level === acqRes.val);
-        const monthlyStarts = !isNaN(rawStarts) ? rawStarts : (acqBucket ? acqBucket.defaultStarts : 400);
+        const monthlyStarts = volume.val !== null ? volume.val : acqBucket.defaultStarts;
+        const acqLevel = acqLevelFor(monthlyStarts);
+        // Without a number, the level supplies it, so a level problem matters
+        if (volume.val === null) {
+          if (volume.issue === 'unread') warnings.push(`Could not read monthly volume "${getCell(row, 'monthlyStarts')}", used ${monthlyStarts}`);
+          if (acqRes.issue === 'missing') missing.push('monthly volume');
+          else check('acq', 'acquisition level', acqRes, acqRes.val);
+        } else {
+          check('monthlyStarts', 'monthly volume', volume, monthlyStarts);
+          if (!acqRes.issue && acqLevel !== acqRes.val) warnings.push(`Acquisition level set to ${acqLevel} to match ${monthlyStarts} a month`);
+        }
 
         const rawDoor = getCell(row, 'door').toLowerCase();
         const door = rawDoor.includes('1') || rawDoor.includes('one') ? 'Type 1' : 'Type 2';
+        if (!rawDoor) missing.push('door');
+        else if (!/1|2|one|two/.test(rawDoor)) warnings.push(`Could not read door "${getCell(row, 'door')}", used Type 2`);
 
         const rawRisk = getCell(row, 'risk').toLowerCase();
         const risk = rawRisk.includes('high') ? 'High' : (rawRisk.includes('mod') || rawRisk.includes('med') ? 'Moderate' : 'Low');
+        if (!rawRisk) missing.push('risk');
+        else if (!/high|mod|med|low/.test(rawRisk)) warnings.push(`Could not read risk "${getCell(row, 'risk')}", used Low`);
 
         const rawHyp = getCell(row, 'hypothesis');
         const hypothesis = rawHyp || 'Imported via CSV: review and refine reader behaviour hypothesis.';
-        if (!rawHyp) warnings.push('Default hypothesis applied');
+        if (!rawHyp) missing.push('hypothesis');
+        // Blank fields are expected in real spreadsheets, so they are noted but not counted as "to check"
+        const blankNote = missing.length ? `Not given, defaults used: ${missing.join(', ')}` : '';
+
 
         const record = {
           id: 'init_csv_' + Date.now() + '_' + rIdx,
           name: rawTitle.trim(),
           area: areaRes.area,
           hypothesis,
-          acq: acqRes.val,
+          acq: acqLevel,
           engRet: engRes.val,
           strategy: stratRes.val,
           cltvTierId: cltvRes.tier.id,
@@ -2404,6 +2764,9 @@
           validation: getCell(row, 'validation') || 'Run lightweight holdout or prototype test'
         };
 
+        if (warnings.length) record.review = warnings;
+        if (blankNote) record.blank = blankNote;
+
         let statusBadge = '';
         if (isMissingTitle) {
           errorCount++;
@@ -2411,10 +2774,12 @@
         } else if (warnings.length > 0) {
           validCount++;
           warningCount++;
+          if (blankNote) blankCount++;
           mappedPreviewRecords.push(record);
-          statusBadge = `<span title="${escapeHtml(warnings.join(' · '))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 font-semibold cursor-help">Ready (${warnings.length} default)</span>`;
+          statusBadge = `<span title="${escapeHtml(warnings.join(' · '))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-current check-note font-semibold cursor-help">Check (${warnings.length})</span>`;
         } else {
           validCount++;
+          if (blankNote) blankCount++;
           mappedPreviewRecords.push(record);
           statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold">Valid</span>`;
         }
@@ -2422,9 +2787,12 @@
         return `
           <tr class="${isMissingTitle ? 'opacity-50' : ''}">
             <td class="py-2 px-3 whitespace-nowrap">${statusBadge}</td>
-            <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(record.name || 'Missing title')}</td>
+            <td class="py-2 px-3 font-semibold text-slate-900 min-w-[220px]">${escapeHtml(record.name || 'Missing title')}
+              ${!isMissingTitle && warnings.length ? `<span class="check-note block font-normal">${warnings.map(escapeHtml).join('<br>')}</span>` : ''}
+              ${!isMissingTitle && blankNote ? `<span class="blank-note block font-normal">${escapeHtml(blankNote)}</span>` : ''}
+            </td>
             <td class="py-2 px-3 text-slate-600">${escapeHtml(record.area)}</td>
-            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}<span class="block text-slate-500">${record.monthlyStarts.toLocaleString('en-GB')}/mo</span></td>
             <td class="py-2 px-3 text-slate-600">${escapeHtml(cltvRes.tier.name)}</td>
             <td class="py-2 px-3 font-mono text-slate-800">${record.effort} · ${record.confidence}×</td>
             <td class="py-2 px-3 text-slate-600 truncate max-w-[160px]">${escapeHtml(record.guardrail)}</td>
@@ -2436,9 +2804,14 @@
 
       summary.innerHTML = `
         <span class="text-emerald-700 font-semibold">${validCount} ready to import</span>
-        ${warningCount > 0 ? ` · <span class="text-amber-700">${warningCount} using smart defaults</span>` : ''}
+        ${warningCount > 0 ? ` · <span class="check-note font-semibold">${warningCount} to check (notes in red stay on each initiative after import)</span>` : ''}
+        ${blankCount > 0 ? ` · <span class="blank-note">${blankCount} with blank fields</span>` : ''}
         ${errorCount > 0 ? ` · <span class="text-rose-700">${errorCount} skipped (missing title)</span>` : ''}
       `;
+
+      if (csvColumnMapping.name < 0) {
+        summary.innerHTML = '<span class="font-bold verdict-no">No title column found. Choose one under Initiative Title above.</span>';
+      }
 
       importBtn.disabled = validCount === 0;
       importBtn.innerText = validCount > 0 ? `Import ${validCount} Initiative${validCount === 1 ? '' : 's'}` : 'Import Valid Rows';
@@ -2453,7 +2826,8 @@
         initiatives = [...initiatives, ...mappedPreviewRecords];
       }
       closeCsvImportModal();
-      showToast(`Imported ${mappedPreviewRecords.length} initiative${mappedPreviewRecords.length === 1 ? '' : 's'} from CSV`);
+      const toCheck = mappedPreviewRecords.filter(r => r.review).length;
+      showToast(`Imported ${mappedPreviewRecords.length} initiative${mappedPreviewRecords.length === 1 ? '' : 's'} from CSV${toCheck ? `, ${toCheck} to check` : ''}`);
       renderAll();
     }
 
@@ -2480,7 +2854,38 @@
       document.getElementById('preferencesModal').classList.add('hidden');
     }
 
+    function renderAcqRanges() {
+      ensureAcqRanges(draftPrefs);
+      const ends = draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo);
+      const row = (level, control) => `
+        <div class="flex items-center justify-between gap-3 text-sm min-h-[34px]">
+          <span>${level}: ${LEVEL_NAMES[level]}</span>${control}
+        </div>`;
+      const input = level => `
+          <label class="flex items-center gap-2 text-slate-600">
+            <span id="acqFrom${level}">${level === 1 ? 'up to' : `${ends[level - 2].toLocaleString('en-GB')} to`}</span>
+            <input type="number" min="1" step="1" value="${ends[level - 1]}" aria-label="Level ${level} goes up to" onchange="updateAcqEnd(${level}, this.value)" class="w-24 px-2.5 py-1.5 text-sm">
+          </label>`;
+      document.getElementById('prefAcqList').innerHTML =
+        row(0, '<span class="text-slate-600">0</span>') +
+        [1, 2, 3, 4].map(level => row(level, input(level))).join('') +
+        row(5, `<span class="text-slate-600" id="acqFrom5">over ${ends[3].toLocaleString('en-GB')}</span>`);
+    }
+
+    function updateAcqEnd(level, value) {
+      const ends = draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo);
+      ends[level - 1] = parseInt(value, 10) || 0;
+      draftPrefs.acqBuckets[level].upTo = ends[level - 1];
+      if (level < 4) document.getElementById(`acqFrom${level + 1}`).textContent = `${ends[level - 1].toLocaleString('en-GB')} to`;
+      else document.getElementById('acqFrom5').textContent = `over ${ends[3].toLocaleString('en-GB')}`;
+      // Labels and defaults are only rewritten once all four ends make sense
+      if (acqRangesValid(ends)) applyAcqRanges(draftPrefs.acqBuckets, ends);
+    }
+
     function renderPreferencesForm() {
+      ensureBigWin(draftPrefs);
+      document.getElementById('prefBigWin').value = draftPrefs.bigWin;
+
       const cltvBox = document.getElementById('prefCltvList');
       cltvBox.innerHTML = draftPrefs.cltvTiers.map((t, idx) => `
         <div class="flex items-center gap-2">
@@ -2497,13 +2902,7 @@
         </div>
       `).join('');
 
-      const acqBox = document.getElementById('prefAcqList');
-      acqBox.innerHTML = draftPrefs.acqBuckets.map((b, idx) => `
-        <div class="flex items-center gap-2">
-          <input type="text" value="${escapeHtml(b.label)}" onchange="draftPrefs.acqBuckets[${idx}].label = this.value" class="flex-1 px-3 py-1.5 text-sm">
-          <input type="number" min="0" step="10" value="${b.defaultStarts}" onchange="draftPrefs.acqBuckets[${idx}].defaultStarts = parseInt(this.value, 10) || 0" title="Default monthly starts" class="w-24 px-2.5 py-1.5 font-mono text-sm">
-        </div>
-      `).join('');
+      renderAcqRanges();
 
       const areasBox = document.getElementById('prefAreasList');
       const colorOptionsHtml = (selectedColor) => Object.entries(AREA_COLOR_THEMES).map(([key, val]) =>
@@ -2601,6 +3000,11 @@
     }
 
     function savePreferences() {
+      if (!acqRangesValid(draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo))) {
+        showToast('Each acquisition range must end higher than the one before');
+        return;
+      }
+
       draftPrefs.areas = draftPrefs.areas
         .map(a => ({ name: (a.name || '').trim(), color: a.color || 'indigo', _renamedFrom: a._renamedFrom }))
         .filter(a => a.name.length > 0);
@@ -2618,6 +3022,7 @@
         delete a._renamedFrom;
       });
 
+      ensureBigWin(draftPrefs);
       prefs = JSON.parse(JSON.stringify(draftPrefs));
       const validAreaNames = getAreaNames();
 
@@ -2705,6 +3110,12 @@
       if (bucket && typeof bucket.defaultStarts === 'number') {
         document.getElementById('fieldMonthlyStarts').value = bucket.defaultStarts;
       }
+      recalculateModalPreview();
+    }
+
+    function syncAcqBucketFromStarts() {
+      const starts = parseInt(document.getElementById('fieldMonthlyStarts').value, 10);
+      if (!isNaN(starts)) document.getElementById('fieldAcq').value = acqLevelFor(starts);
       recalculateModalPreview();
     }
 
@@ -2831,6 +3242,11 @@
       md += `\n## 3. Hypotheses, Counter-Metric Guardrails & Validation Steps\n\n`;
       items.forEach(it => {
         md += `- **${it.name}**: *${it.hypothesis}* Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})*\n`;
+      });
+
+      md += `\n## 4. Score Breakdown\n\n`;
+      items.forEach(it => {
+        md += `- **${it.name}**: ${breakdownSummary(it)}. ${verdictReason(it)}\n`;
       });
 
       const ta = document.createElement('textarea');
