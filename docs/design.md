@@ -1,17 +1,31 @@
 # Design notes
-## Direction (agreed)
-- Homepage: dark green, off-white text, one lime accent.
-- Siftr: dark header, light workspace. Dark mode possibly later.
-- Large medium-weight headlines, left-aligned; monospace capitals for labels and buttons.
-- Thin grid lines, small corner radius, generous space.
 
-## Colours
-- Dark `#112220`, deepest `#0c1615`
-- Off-white `#eef1ea`
-- Lime `#cbff54`: on dark, or as a button fill with dark text. Never as text on light.
+## Direction: Swiss (International Typographic Style)
+Objective, systematic, authoritative. Applies to the homepage and Siftr.
+Reference: https://aesthetic.fyi/swiss-design/
 
-## Fonts
-Inter (SIL Open Font License), self-hosted in `assets/fonts/`. Monospace system font for labels and buttons. Nothing loaded from other services for fonts.
+## Grid
+- Strict 12-column grid with asymmetric splits (homepage sections: 3 + 9).
+- Spacing in multiples of 8px.
+- Siftr's matrix uses the full width. Siftr has no faded section numbers, so its four numbered steps stand out.
+- Siftr header: Prioritised / Siftr (Prioritised links home), guide toggle, Add Initiative and a menu for everything else.
+- On phones everything becomes one column.
 
-## Reference
-theresonance.studio (borrow the style, not logos or stepped edges).
+## Type
+- Inter only, self-hosted in `assets/fonts/`. No monospace or second face. Numbers use tabular figures.
+- Two weights: 400 and 700. Hierarchy comes from weight and size.
+- Headings, labels, tabs and buttons: uppercase, letter-spacing 0.1em to 0.2em.
+- Flush left, ragged right. Nothing centred.
+
+## Colour
+- Black `#000` on white `#fff`.
+- Red `#ff0000` is the only accent: rules, focus outlines and indicators. Never body text or large fills.
+- Greys only for secondary text (`#555`), hairlines (`#ddd`) and faded section numbers (`#e8e8e8`).
+
+## Elements
+- Thin horizontal rules divide content. No boxed cards where a rule will do.
+- Large faded numbers (01, 02) mark homepage sections.
+- Siftr's four steps use large red numerals; their headings stay black.
+- No rounded corners, shadows, gradients or decorative icons.
+- Buttons: solid black (primary) or black outline.
+- Verdicts are square markers: black Build Now, red Prototype / Test First, grey Defer, outline Do Not Do. Always paired with the word.

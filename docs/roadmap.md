@@ -12,7 +12,7 @@
 - More tools
 
 ## Siftr changes so far (this copy only, not the old repo)
-- Restyled to the brand; main buttons lime
+- Restyled in the Swiss style (see design.md)
 - Fixed: editing a "1.0× Validated A/B Test" item wiped its evidence rating
 - Fixed: chart bubbles now use the verdict colours
 - Header no longer sticks on phones
