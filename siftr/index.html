@@ -105,6 +105,17 @@
     /* Area badge colour choice has no effect in a one-accent palette */
     #prefAreasList select{display:none}
 
+    /* Name above each matrix drop-down */
+    #matrixTableBody .field{display:block}
+    #matrixTableBody .field>span{display:block;margin-bottom:2px;font-size:.7rem;line-height:1rem;color:var(--grey)}
+    #matrixTableBody .field>select{display:block;width:100%}
+
+    /* Wide screens: column headings stay below the app header while rows scroll */
+    @media (min-width: 1280px) {
+      #tabMatrix>.wire-box{overflow:visible}
+      #tabMatrix thead th{position:sticky;top:68px;z-index:20;background:var(--paper);box-shadow:inset 0 -1px 0 var(--ink)}
+    }
+
     /* Below desktop width, each matrix row becomes a stacked card */
     @media (max-width: 1279px) {
       #tabMatrix table, #matrixTableBody { display: block; width: 100%; }
@@ -1658,12 +1669,16 @@
             <!-- Col 3: Commercial Upside (Acquisition + CLTV Tier + Computed £/yr) -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5 text-xs">
-                <select aria-label="Acquisition Volume" onchange="inlineUpdateAcq('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                <label class="field"><span>Monthly volume</span>
+                <select onchange="inlineUpdateAcq('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
                   ${acqOptions}
                 </select>
-                <select aria-label="Subscriber CLTV Tier" onchange="inlineUpdateField('${item.id}', 'cltvTierId', this.value)" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                </label>
+                <label class="field"><span>CLTV tier</span>
+                <select onchange="inlineUpdateField('${item.id}', 'cltvTierId', this.value)" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
                   ${cltvOptions}
                 </select>
+                </label>
                 <div class="flex items-center justify-between px-0.5 pt-0.5">
                   <span class="font-bold font-mono text-indigo-900 text-sm">${formatGBP(item.adjustedAnnualCltv)}<span class="font-normal text-slate-500 text-xs">/yr</span></span>
                   <span class="text-xs font-mono text-slate-500">${item.monthlyStarts.toLocaleString('en-GB')}/mo</span>
@@ -1674,10 +1689,13 @@
             <!-- Col 4: Engagement & Retention + Strategic Fit -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5 text-xs">
-                <select aria-label="Engagement and Retention" onchange="inlineUpdateField('${item.id}', 'engRet', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                <label class="field"><span>Engagement</span>
+                <select onchange="inlineUpdateField('${item.id}', 'engRet', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
                   ${engRetOptions}
                 </select>
-                <select aria-label="Strategic Fit" onchange="inlineUpdateField('${item.id}', 'strategy', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                </label>
+                <label class="field"><span>Strategic fit</span>
+                <select onchange="inlineUpdateField('${item.id}', 'strategy', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
                   <option value="0" ${item.strategy === 0 ? 'selected' : ''}>Strat 0: Off-strategy</option>
                   <option value="1" ${item.strategy === 1 ? 'selected' : ''}>Strat 1: Tangential</option>
                   <option value="2" ${item.strategy === 2 ? 'selected' : ''}>Strat 2: Secondary OKR</option>
@@ -1685,36 +1703,45 @@
                   <option value="4" ${item.strategy === 4 ? 'selected' : ''}>Strat 4: Annual priority</option>
                   <option value="5" ${item.strategy === 5 ? 'selected' : ''}>Strat 5: Top pillar</option>
                 </select>
+                </label>
               </div>
             </td>
 
             <!-- Col 5: Effort & Evidence Confidence -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5 text-xs">
-                <select aria-label="Delivery Effort" onchange="inlineUpdateField('${item.id}', 'effort', this.value)" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                <label class="field"><span>Effort</span>
+                <select onchange="inlineUpdateField('${item.id}', 'effort', this.value)" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
                   ${effortOptions}
                 </select>
-                <select aria-label="Evidence Confidence" onchange="inlineUpdateField('${item.id}', 'confidence', parseFloat(this.value))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                </label>
+                <label class="field"><span>Evidence</span>
+                <select onchange="inlineUpdateField('${item.id}', 'confidence', parseFloat(this.value))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
                   <option value="0.5" ${item.confidence === 0.5 ? 'selected' : ''}>0.5× Gut feel</option>
                   <option value="0.7" ${item.confidence === 0.7 ? 'selected' : ''}>0.7× Qual research</option>
                   <option value="0.85" ${item.confidence === 0.85 ? 'selected' : ''}>0.85× Analogous data</option>
                   <option value="1" ${item.confidence === 1.0 ? 'selected' : ''}>1.0× Validated A/B</option>
                 </select>
+                </label>
               </div>
             </td>
 
             <!-- Col 6: Door Type, Risk & Verdict Badge -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5">
-                <select aria-label="Reversibility Door" onchange="inlineUpdateField('${item.id}', 'door', this.value)" class="w-full px-2.5 py-1 text-xs font-medium focus:outline-none">
+                <label class="field"><span>Reversibility</span>
+                <select onchange="inlineUpdateField('${item.id}', 'door', this.value)" class="w-full px-2.5 py-1 text-xs font-medium focus:outline-none">
                   <option value="Type 2" ${item.door === 'Type 2' ? 'selected' : ''}>Type 2: Two-Way Door</option>
                   <option value="Type 1" ${item.door === 'Type 1' ? 'selected' : ''}>Type 1: One-Way Door</option>
                 </select>
-                <select aria-label="Guardrail Risk" onchange="inlineUpdateField('${item.id}', 'risk', this.value)" class="w-full px-2.5 py-1 text-xs font-semibold focus:outline-none ${riskBadgeColor}">
+                </label>
+                <label class="field"><span>Risk</span>
+                <select onchange="inlineUpdateField('${item.id}', 'risk', this.value)" class="w-full px-2.5 py-1 text-xs font-semibold focus:outline-none ${riskBadgeColor}">
                   <option value="Low" ${item.risk === 'Low' ? 'selected' : ''}>Low Risk</option>
                   <option value="Moderate" ${item.risk === 'Moderate' ? 'selected' : ''}>Moderate Risk</option>
                   <option value="High" ${item.risk === 'High' ? 'selected' : ''}>High Risk</option>
                 </select>
+                </label>
 
                 <span class="w-full justify-center inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border ${item.badgeClass}">
                   <span class="truncate">${item.verdict}</span>
