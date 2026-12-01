@@ -145,7 +145,7 @@
       #matrixTableBody td:nth-child(2) { grid-column: 1 / -1; }
       #matrixTableBody .truncate:not(select) { white-space: normal; }
       #matrixTableBody td:nth-child(n+3):nth-child(-n+6)::before { display: block; margin-bottom: 0.35rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #555555; }
-      #matrixTableBody td:nth-child(3)::before { content: 'Commercial upside'; }
+      #matrixTableBody td:nth-child(3)::before { content: 'Reach & value'; }
       #matrixTableBody td:nth-child(4)::before { content: 'Engagement / retention & strategy'; }
       #matrixTableBody td:nth-child(5)::before { content: 'Effort & evidence'; }
       #matrixTableBody td:nth-child(6)::before { content: 'Door, risk & verdict'; }
@@ -210,7 +210,7 @@
           <div>
             <h3 class="text-base font-semibold text-slate-900">How Siftr scores and de-risks product bets</h3>
             <p class="text-sm text-slate-600 mt-1">
-              Instead of arbitrary 1–10 sliders, Siftr anchors every initiative in customer reach, a value band, and evidence confidence, then checks whether the bet can be reversed or needs a small validation step first.
+              Instead of arbitrary 1–10 sliders, Siftr asks which customer behaviour you expect to change, then uses concrete pick-lists, a rough value band and evidence confidence, and checks whether the bet can be reversed or needs a small validation step first. It compares bets and exposes assumptions; it does not forecast revenue.
             </p>
           </div>
 
@@ -426,7 +426,7 @@
 
                 <th class="py-3 px-2.5 w-[210px]">
                   <div class="inline-flex items-center gap-1">
-                    <span>Commercial Upside</span>
+                    <span>Reach &amp; Value</span>
                     <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
                       data-tooltip="<strong>Acquisition &amp; Value:</strong> New customer reach, and the band of value a year you expect.">
                       <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
@@ -486,7 +486,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
             <div>
               <div class="flex items-center gap-1.5">
-                <h3 class="text-base font-semibold text-slate-900">2×2 Strategic &amp; Commercial Value vs. Effort &amp; Risk</h3>
+                <h3 class="text-base font-semibold text-slate-900">2×2 Customer &amp; Strategic Impact vs. Effort &amp; Risk</h3>
                 <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
                   data-tooltip="<strong>How to read this map:</strong> Top-Left = High-Impact Quick Wins. Top-Right = Major Strategic Bets. Bubble size shows the value band.">
                   <i data-lucide="help-circle" class="w-4 h-4"></i>
@@ -586,7 +586,7 @@
           </div>
           <div>
             <h3 id="modalHeading" class="text-base font-semibold text-slate-900">Add Product Initiative</h3>
-            <p class="text-sm text-slate-600">Score using your configured rubrics, subscriber CLTV mix, and guardrails</p>
+            <p class="text-sm text-slate-600">Say what should change, how sure you are, and what must not break</p>
           </div>
         </div>
         <button onclick="closeInitiativeModal()" class="text-slate-500 hover:text-slate-800 p-1.5 border border-slate-300 rounded-lg bg-white hover:bg-slate-100">
@@ -838,7 +838,7 @@
             </div>
 
             <div class="sm:col-span-8">
-              <textarea id="csvRawTextarea" rows="4" oninput="parseCsvInput(this.value)" placeholder="Paste CSV headers and rows here, e.g.&#10;Title,Product Area,Hypothesis,Acquisition,CLTV Tier,Engagement,Strategic Fit,Effort,Confidence,Door,Risk,Guardrail,Validation&#10;Newsletter Referral Rewards,Acquisition,Giving subscribers a free month per 3 referrals lifts organic starts,3,Core Monthly Digital,2,4,S,0.85,Type 2,Low,Referral fraud under 2%,Run 2-week manual cohort test" class="w-full h-28 p-2.5 font-mono text-xs focus:outline-none"></textarea>
+              <textarea id="csvRawTextarea" rows="4" oninput="parseCsvInput(this.value)" placeholder="Paste CSV headers and rows here, e.g.&#10;Title,Hypothesis,Measure,Today,Target,Value Band,Acquisition,Engagement,Strategic Fit,Effort,Confidence&#10;Newsletter Referral Rewards,A free month per 3 referrals lifts organic starts,Referred starts a month,40,120,3,3,2,4,S,0.85" class="w-full h-28 p-2.5 font-mono text-xs focus:outline-none"></textarea>
             </div>
           </div>
         </div>
@@ -914,7 +914,7 @@
           </div>
           <div>
             <h3 class="text-base font-semibold">Preferences &amp; Pick-List Rubrics</h3>
-            <p class="text-xs text-slate-500">Tailor subscriber CLTV tiers, volume buckets, product areas, and effort sizing to your business</p>
+            <p class="text-xs text-slate-500">Tailor pick-lists, product areas, effort sizing and the tiers used to suggest value bands</p>
           </div>
         </div>
         <button onclick="closePreferencesModal()" class="p-1.5 border border-black hover:bg-slate-100">
@@ -952,7 +952,7 @@
           <!-- 1. Subscriber Tiers & CLTV (£) -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">1. Subscriber Tiers &amp; Average CLTV (£)</h4>
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">1. Value Helper: Tiers &amp; CLTV (£)</h4>
               <button type="button" onclick="addPrefCltvRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Tier</button>
             </div>
             <div id="prefCltvList" class="space-y-2">
@@ -1673,7 +1673,7 @@
       renderAll();
     }
 
-    // 4. CORE SCORING & CLTV MODEL ENGINE
+    // 4. CORE SCORING ENGINE
     function resolveCltvTier(tierId) {
       return prefs.cltvTiers.find(t => t.id === tierId) || prefs.cltvTiers[0] || { id: 'default', name: 'Standard', cltv: 200 };
     }
@@ -2071,7 +2071,7 @@
               </div>
             </td>
 
-            <!-- Col 3: Commercial Upside (Acquisition + Value Band) -->
+            <!-- Col 3: Reach & Value (Acquisition + Value Band) -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5 text-xs">
                 <label class="field"><span>Acquisition</span>
@@ -2256,7 +2256,7 @@
               ticks: { color: '#555555', font: { size: 12, family: 'Inter' } },
               title: {
                 display: true,
-                text: 'Strategic & Commercial Value',
+                text: 'Customer & Strategic Impact',
                 color: '#000000',
                 font: { size: 12, weight: '600', family: 'Inter' }
               }
