@@ -11,9 +11,9 @@ Small print: No sign-up required · Import any CSV · Built for outcome-focused 
 ## The problem
 Headline: Code is cheap. Customer attention and trust are not.
 
-AI has collapsed the cost of writing software, but it hasn't compressed the time it takes to run a test, earn customer trust, or undo a bad pricing change. When every stakeholder says "we can just ship it and see," products quickly turn into incoherent feature soup.
+AI collapsed the cost of writing software, spinning up prototypes, and shipping pull requests. Yet the real constraints on product growth haven’t budged: customers still have limited cognitive bandwidth, A/B tests still need statistical power, and every unvalidated feature adds noise.
 
-Siftr slows down the decision just enough to speed up real learning. Instead of subjective scoring debates or "ship everything" chaos, every idea is weighed against real company economics, honest proof levels, and the metrics you refuse to break.
+When building is effortless, the default failure mode isn’t moving too slowly. It’s turning a sharp product into incoherent feature soup.
 
 ## Comparison
 Headline: Built for high-velocity product teams
@@ -37,17 +37,17 @@ Impact / Effort 2×2
 - Breaks down past 10 sticky notes
 
 Siftr
-- Anchored in reality: Binds upside to real subscriber volume and CLTV tiers, protects core metrics with guardrails, and keeps your product sharp.
+- Anchored in reality: Compares bets on rough value bands, honest evidence and the customer behaviour you expect to change, protects core metrics with guardrails, and keeps your product sharp.
 - Calibrated pick-lists stop score inflation
 - Discovery gate flags hunches to test cheaply first
 - Auto-generated "Even-Over" briefs align leadership
 
 ## Three things Siftr does differently
 1. Anchored rubrics, not wishful sliders
-Swap vague "High / Medium / Low" debates for observable tiers: monthly subscriber starts, actual CLTV cohorts, and named proof levels (Gut Feel vs. Validated A/B Test).
+Instead of asking people to rate impact from 1 to 10 (where every pet project mysteriously scores an 8), Siftr uses concrete pick-lists and rough value bands, with the assumption written down. Say which customers will do what differently, and how you'll measure it. Siftr compares bets; it doesn't pretend to forecast revenue.
 
 2. A built-in Discovery gate (Prototype / Test First)
-Even when an AI agent can build a feature in hours, you still pay the cost in customer attention, QA, and weeks of waiting for clean A/B data. Siftr spots low-confidence or hard-to-reverse bets automatically and routes them into a focused, thin-slice validation step first.
+Even when an AI agent can build a feature in hours, you still pay the cost. Siftr spots low-confidence or hard-to-reverse bets automatically and routes them into a focused, thin-slice validation step first.
 
 3. Guardrails & "Even-Over" trade-offs
 Strategy is as much about what you deliberately leave behind as what you build. Every initiative names the Counter-Metric Guardrail that must not degrade, and generates a plain-English Even-Over statement ("We are building X even over Y because...") so leadership stays aligned long after the meeting ends.
@@ -57,16 +57,16 @@ Q: When AI lets us ship working code in hours, why bother prioritising at all?
 A: Putting a feature live still consumes user attention, adds UI clutter, creates long-term maintenance drag, and ties up weeks of live traffic while you wait to see if engagement or retention moved. Oh, and then there's the token count. Siftr helps you filter out low-signal noise before it reaches production.
 
 Q: Is this just another AI roadmap generator?
-A: No. AI generators try to outsource your product thinking and spit out generic feature lists you cannot defend. Siftr does not guess your strategy. Instead, it enforces product discipline: a clear customer hypothesis, honest proof levels, a guardrail metric, and a focused test before you commit live traffic.
+A: No. Plus, aren't roadmaps dead now? Siftr won't outsource your product thinking and spit out generic feature lists you cannot defend. Siftr won't guess your strategy. Instead, it enforces product discipline: a clear customer hypothesis, as honest-as-can-be proof levels, a guardrail metric, and a focused test before you commit live traffic.
 
 Q: Who is Siftr built for?
-A: Savvy, data-informed Product Managers, and Founders, from digital publishers and consumer apps to SaaS tools and two-sided marketplaces. You can tailor the subscriber tiers, product areas, and effort sizing to match your exact business model in seconds.
+A: It's intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. You can tailor the subscriber tiers, product areas and effort sizing to your business model.
 
 Q: How is Siftr different from WSJF or enterprise agile frameworks?
-A: Zero bureaucracy. There are no release trains, abstract "cost of delay" points, or heavyweight ceremonies. You can import a messy CSV, weigh six competing bets with your Tech Lead and Designer in 15 minutes, and walk out with a clear decision brief.
+A: Zero bureaucracy. No SAFEe here. No release trains, no abstract "cost of delay" points or heavyweight ceremonies. You can import a messy CSV, weigh your competing bets with your crew, and walk out with a clear, defensible decision guide.
 
 Q: Can I bring my existing backlog?
-A: Yes. Upload any .csv export from Google Sheets, Excel, Notion, Linear, or Jira. Siftr auto-detects your columns, maps them to your rubric, and flags any missing fields before importing.
+A: Yes. Upload any .csv export (up to 100 initiatives). Siftr auto-detects your columns, maps them to your rubric, and flags anything missing before importing.
 
 Q: Do I need to create an account or connect my data?
 A: No. Siftr runs directly in your browser and saves your custom rubrics and initiatives locally on your device, keeping your commercial numbers private.
@@ -79,4 +79,4 @@ Button: Launch Siftr →
 ## More tools
 Heading: More tools coming
 
-Siftr is the first. Next, I'm exploring other places where product people could use a clearer view: working out where a product is really letting people down, rather than where the complaints are loudest, and keeping track of which decisions were made along the way, and why. Some ideas are more about you than your backlog, such as getting a feel for how you lead, or taking an honest look at your strengths and the things you'd like to work on.
+Siftr is the first instrument in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.

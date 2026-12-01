@@ -40,7 +40,7 @@ Score = base × confidence ÷ effort^0.65 × risk × reversibility.
 - **Big win** is a figure the team sets: the annual value that would earn full money points. Default for the publishing template: £1m.
 - Confidence applies once to the score. The "confidence-adjusted" value shown on screen stays.
 - Weights are editable and must total 100.
-- The acquisition level is always worked out from the monthly number, so the two cannot disagree. This also applies to CSV import.
+- The acquisition level is always worked out from the monthly number, so the two cannot disagree. This also applies to CSV import. (Replaced: see `siftr-scoring-v3-draft.md`. The team now sets the level.)
 - Customer volume counts in both acquisition and money. Acquisition keeps a smaller weight of its own for its strategic value; teams can raise it or set it to zero.
 - Verdict thresholds (Build Now 52, Defer 34, test gate 35) become editable, with the same defaults.
 

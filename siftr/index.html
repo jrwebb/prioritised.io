@@ -210,7 +210,7 @@
           <div>
             <h3 class="text-base font-semibold text-slate-900">How Siftr scores and de-risks product bets</h3>
             <p class="text-sm text-slate-600 mt-1">
-              Instead of arbitrary 1–10 sliders, Siftr anchors every initiative in concrete customer volume, subscriber lifetime value (CLTV), and evidence confidence, then checks whether the bet can be reversed or needs a small validation step first.
+              Instead of arbitrary 1–10 sliders, Siftr anchors every initiative in customer reach, a value band, and evidence confidence, then checks whether the bet can be reversed or needs a small validation step first.
             </p>
           </div>
 
@@ -220,7 +220,7 @@
               <span class="step-no">1</span>
               <h4 class="step-title">Siftr Composite Score</h4>
               <p class="text-slate-600 leading-relaxed">
-                Combines <strong>Acquisition Volume</strong>, <strong>Engagement &amp; Retention</strong>, <strong>Strategic Fit</strong>, and <strong>Annualised CLTV (£)</strong>, multiplied by <strong>Evidence Confidence</strong> (0.5× to 1.0×), divided by <strong>Delivery Effort</strong> (XS–XL), and adjusted for <strong>Reversibility</strong> and <strong>Risk</strong>.
+                Combines <strong>Acquisition Volume</strong>, <strong>Engagement &amp; Retention</strong>, <strong>Strategic Fit</strong>, and a <strong>Value Band</strong> (£ a year), multiplied by <strong>Evidence Confidence</strong> (0.5× to 1.0×), reduced for larger <strong>Delivery Effort</strong> (XS 1.0× to XL 0.75×), and adjusted for <strong>Reversibility</strong> and <strong>Risk</strong>.
               </p>
             </div>
 
@@ -256,7 +256,7 @@
     </div>
 
     <div id="scoringNotice" class="hidden border-t-4 border-[#1F4FBF] py-3 flex flex-wrap items-center justify-between gap-3 text-sm" role="status">
-      <p>Scoring has changed. Your scores and verdicts may differ from before. Select "Why?" under a score to see how it is worked out.</p>
+      <p>Scoring has changed. Money is now a value band, so scores and verdicts may differ. Check any bands converted from your earlier figures. Select "Why?" under a score to see how it is worked out.</p>
       <button type="button" onclick="dismissScoringNotice()" class="wire-btn px-3 py-2">Dismiss</button>
     </div>
 
@@ -281,18 +281,18 @@
         </div>
       </div>
 
-      <!-- KPI 2: Modelled Annual CLTV Value -->
+      <!-- KPI 2: Initiatives with no behaviour measure -->
       <div class="wire-box py-4 flex flex-col justify-between">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Annualised Value</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Missing a Measure</span>
           <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
-            data-tooltip="<strong>Subscriber Mix × Volume:</strong> Calculated from monthly subscriber starts/saves multiplied by the selected CLTV tier (£) × 12 months, scaled by Evidence Confidence.">
+            data-tooltip="<strong>Behaviour measure:</strong> These have no measure, today's figure and target for the customer behaviour they should change.">
             <i data-lucide="info" class="w-4 h-4"></i>
           </button>
         </div>
         <div class="flex items-baseline justify-between mt-1">
-          <span id="kpiTotalAnnualValue" class="text-2xl font-bold text-slate-900 font-mono">£0.00m</span>
-          <span class="text-xs text-slate-500">confidence-adjusted</span>
+          <span id="kpiTotalAnnualValue" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span id="kpiBandCheck" class="text-xs text-slate-500"></span>
         </div>
       </div>
 
@@ -398,7 +398,7 @@
             <label for="sortSelector" class="text-sm font-medium text-slate-700">Sort by:</label>
             <select id="sortSelector" onchange="renderMatrixTable()" class="text-sm font-medium px-3 py-1.5 focus:outline-none">
               <option value="score_desc">Siftr Priority Score (Highest First)</option>
-              <option value="cltv_desc">Annualised Subscriber Value £ (Highest First)</option>
+              <option value="cltv_desc">Value Band (Highest First)</option>
               <option value="effort_asc">Smallest Effort First (XS → XL)</option>
               <option value="confidence_desc">Highest Evidence Confidence</option>
             </select>
@@ -414,7 +414,7 @@
                   <div class="inline-flex items-center justify-center gap-1">
                     <span>Score</span>
                     <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
-                      data-tooltip="<strong>Siftr Priority Score (0–100):</strong> Weighted impact and CLTV upside scaled by Evidence Confidence, divided by Delivery Effort and adjusted for Reversibility and Guardrail Risk.">
+                      data-tooltip="<strong>Siftr Priority Score (0–100):</strong> Weighted impact and value band, scaled by Evidence Confidence, reduced for larger Delivery Effort and adjusted for Reversibility and Guardrail Risk.">
                       <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -428,7 +428,7 @@
                   <div class="inline-flex items-center gap-1">
                     <span>Commercial Upside</span>
                     <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
-                      data-tooltip="<strong>Acquisition &amp; Subscriber CLTV:</strong> Monthly starts/saves × selected CLTV tier (£) × 12 months × Evidence Confidence.">
+                      data-tooltip="<strong>Acquisition &amp; Value:</strong> New customer reach, and the band of value a year you expect.">
                       <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -488,11 +488,11 @@
               <div class="flex items-center gap-1.5">
                 <h3 class="text-base font-semibold text-slate-900">2×2 Strategic &amp; Commercial Value vs. Effort &amp; Risk</h3>
                 <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
-                  data-tooltip="<strong>How to read this map:</strong> Top-Left = High-Impact Quick Wins. Top-Right = Major Strategic Bets. Bubble size represents confidence-adjusted annualised subscriber value (£).">
+                  data-tooltip="<strong>How to read this map:</strong> Top-Left = High-Impact Quick Wins. Top-Right = Major Strategic Bets. Bubble size shows the value band.">
                   <i data-lucide="help-circle" class="w-4 h-4"></i>
                 </button>
               </div>
-              <p class="text-sm text-slate-600 mt-0.5">Bubble size = Annualised Subscriber CLTV Value (£)</p>
+              <p class="text-sm text-slate-600 mt-0.5">Bubble size = value band</p>
             </div>
           </div>
 
@@ -516,7 +516,7 @@
                 <h3 class="text-base font-semibold text-slate-900">Head-to-Head Trade-Off</h3>
               </div>
               <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
-                data-tooltip="<strong>Direct Comparison:</strong> Compare any two competing bets side by side to inspect differences in CLTV upside, delivery effort, evidence quality, and guardrail risk.">
+                data-tooltip="<strong>Direct Comparison:</strong> Compare any two competing bets side by side to inspect differences in value band, delivery effort, evidence quality, and guardrail risk.">
                 <i data-lucide="help-circle" class="w-4 h-4"></i>
               </button>
             </div>
@@ -626,6 +626,34 @@
           <input type="text" id="fieldHypothesis" required placeholder="e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher." class="w-full px-3 py-2 focus:outline-none">
         </div>
 
+        <!-- Behaviour change: what should customers do differently? -->
+        <fieldset class="border-t border-slate-200 pt-3">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600">Behaviour change</legend>
+          <p class="text-xs text-slate-500 mb-2">Optional, but initiatives without a measure, today's figure and a target are flagged.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div class="sm:col-span-6">
+              <label for="fieldCustomers" class="block font-medium text-slate-800 mb-1">Which Customers</label>
+              <input type="text" id="fieldCustomers" placeholder="e.g. Subscribers about to cancel" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="fieldBehaviour" class="block font-medium text-slate-800 mb-1">What They Will Do Differently</label>
+              <input type="text" id="fieldBehaviour" placeholder="e.g. Pause instead of leaving" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="fieldMeasure" class="block font-medium text-slate-800 mb-1">Measure</label>
+              <input type="text" id="fieldMeasure" placeholder="e.g. Save rate" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="fieldMeasureToday" class="block font-medium text-slate-800 mb-1">Today</label>
+              <input type="text" id="fieldMeasureToday" placeholder="e.g. 0%" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="fieldMeasureTarget" class="block font-medium text-slate-800 mb-1">Target</label>
+              <input type="text" id="fieldMeasureTarget" placeholder="e.g. 18%" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+          </div>
+        </fieldset>
+
         <!-- Anchored Rubric Section -->
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
@@ -639,7 +667,7 @@
             <!-- Acquisition Impact -->
             <div>
               <label for="fieldAcq" class="block font-medium text-slate-800 mb-1">Acquisition Volume</label>
-              <select id="fieldAcq" onchange="syncStartsFromAcqBucket()" class="w-full px-2.5 py-2 focus:outline-none">
+              <select id="fieldAcq" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
                 <!-- Populated from Preferences -->
               </select>
             </div>
@@ -666,27 +694,38 @@
             </div>
           </div>
 
-          <!-- Subscriber Mix / CLTV Tier + Monthly Volume -->
+          <!-- Value band, its assumption, and an optional helper -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
             <div class="sm:col-span-5">
-              <label for="fieldCltvTier" class="block font-medium text-slate-800 mb-1">Subscriber Tier (CLTV £)</label>
-              <select id="fieldCltvTier" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
-                <!-- Populated from Preferences -->
-              </select>
+              <label for="fieldValueBand" class="block font-medium text-slate-800 mb-1">Value a Year</label>
+              <select id="fieldValueBand" class="w-full px-2.5 py-2 focus:outline-none"></select>
+              <p class="text-xs text-slate-500 mt-1">Not estimated scores as under £50k.</p>
             </div>
-
-            <div class="sm:col-span-4">
-              <label for="fieldMonthlyStarts" class="block font-medium text-slate-800 mb-1">Est. Monthly Starts / Saves</label>
-              <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="350" oninput="syncAcqBucketFromStarts()" class="w-full px-3 py-2 font-mono focus:outline-none">
-            </div>
-
-            <div class="sm:col-span-3 flex flex-col justify-end">
-              <div class="bg-slate-900 border border-slate-900 rounded-md px-3 py-1.5 text-right">
-                <span class="text-[11px] uppercase font-semibold text-slate-200 block">Gross Annual CLTV</span>
-                <span id="modalGrossCltvPreview" class="text-base font-bold font-mono text-white">£1.05m</span>
-              </div>
+            <div class="sm:col-span-7">
+              <label for="fieldValueAssumption" class="block font-medium text-slate-800 mb-1">Assumption Behind the Band</label>
+              <input type="text" id="fieldValueAssumption" placeholder="e.g. 450 saves a month on Core Monthly" class="w-full px-3 py-2 focus:outline-none">
             </div>
           </div>
+
+          <fieldset class="border-t border-slate-200 pt-3">
+            <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600">Optional: help me pick a band</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-2">
+              <div class="sm:col-span-5">
+                <label for="fieldCltvTier" class="block font-medium text-slate-800 mb-1">Subscriber Tier (CLTV £)</label>
+                <select id="fieldCltvTier" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+                  <!-- Populated from Preferences -->
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="fieldMonthlyStarts" class="block font-medium text-slate-800 mb-1">Starts / Saves a Month</label>
+                <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="0" oninput="recalculateModalPreview()" class="w-full px-3 py-2 font-mono focus:outline-none">
+              </div>
+              <div class="sm:col-span-4 flex flex-col justify-end gap-1">
+                <span class="text-xs text-slate-600">Suggests: <strong id="modalBandSuggestion" aria-live="polite">Not estimated</strong></span>
+                <button type="button" id="useSuggestionBtn" onclick="useSuggestedBand()" class="wire-btn px-3 py-2 text-xs font-semibold">Use suggestion</button>
+              </div>
+            </div>
+          </fieldset>
         </div>
 
         <!-- Delivery Effort, Confidence, Reversibility & Guardrail Risk -->
@@ -830,7 +869,7 @@
                   <th class="py-2 px-3">Initiative</th>
                   <th class="py-2 px-3">Area</th>
                   <th class="py-2 px-3">Acq / Eng / Strat</th>
-                  <th class="py-2 px-3">CLTV Tier</th>
+                  <th class="py-2 px-3">Value a Year</th>
                   <th class="py-2 px-3">Effort &amp; Conf.</th>
                   <th class="py-2 px-3">Guardrail</th>
                 </tr>
@@ -920,12 +959,6 @@
               <!-- Populated by JS -->
             </div>
 
-            <!-- Big win -->
-            <div class="space-y-2 mt-4 pt-4 border-t border-slate-200">
-              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs"><label for="prefBigWin">Big win (£ a year)</label></h4>
-              <p class="text-xs text-slate-500">The largest annual value you would realistically expect from one initiative. Anything at or above it earns full money points.</p>
-              <input type="number" id="prefBigWin" min="1" step="1000" onchange="draftPrefs.bigWin = parseFloat(this.value) || 0" class="w-full sm:w-56 px-3 py-1.5 text-sm">
-            </div>
           </div>
 
           <!-- 2. Acquisition Volume Buckets (Levels 0-5) -->
@@ -1113,7 +1146,6 @@
     const INDUSTRY_TEMPLATES = {
       publishing: {
         label: 'Digital Publishing & News',
-        bigWin: 1000000,
         areas: [
           { name: 'Acquisition', color: 'indigo' },
           { name: 'Engagement', color: 'plum' },
@@ -1153,7 +1185,6 @@
       },
       fitness: {
         label: 'Consumer Fitness & Membership App',
-        bigWin: 10000000,
         areas: [
           { name: 'Trial Acquisition', color: 'indigo' },
           { name: 'Habit & Streaks', color: 'plum' },
@@ -1192,7 +1223,6 @@
       },
       saas: {
         label: 'B2B / Prosumer Subscription SaaS',
-        bigWin: 3000000,
         areas: [
           { name: 'Self-Serve Growth', color: 'indigo' },
           { name: 'Team Expansion', color: 'plum' },
@@ -1231,7 +1261,6 @@
       },
       marketplace: {
         label: 'Two-Sided Marketplace App (Member & Partner Network)',
-        bigWin: 3000000,
         areas: [
           { name: 'Member Acquisition & ID', color: 'indigo' },
           { name: 'Member Redemption & App', color: 'plum' },
@@ -1292,6 +1321,11 @@
       },
       {
         id: 'init_102',
+        customers: 'Subscribers about to cancel',
+        behaviour: 'Pause instead of leaving',
+        measure: 'Save rate',
+        measureToday: '0%',
+        measureTarget: '18%',
         name: '1-Click Subscription Pause & Frequency Downgrade',
         area: 'Retention',
         hypothesis: 'Offering a 1-to-3 month pause option inside the cancellation flow saves 18% of voluntary churners.',
@@ -1326,6 +1360,11 @@
       },
       {
         id: 'init_104',
+        customers: 'Mobile visitors at checkout',
+        behaviour: 'Complete payment',
+        measure: 'Payment completion',
+        measureToday: '41%',
+        measureTarget: '58%',
         name: 'Apple Pay & Google Pay 1-Tap Checkout',
         area: 'Acquisition',
         hypothesis: 'Eliminating 7-field card forms on mobile checkout lifts payment completion from 41% to 58%.',
@@ -1384,16 +1423,53 @@
     };
 
     // Maximum base points for each factor (total 100)
-    const SCORE_WEIGHTS = { money: 35, acq: 15, engRet: 30, strategy: 20 };
-    const THRESHOLDS = { build: 52, defer: 34, test: 35 };
-    const SCORING_NOTICE_KEY = 'siftr_scoring_v2';
+    const SCORE_WEIGHTS = { money: 25, acq: 15, engRet: 35, strategy: 25 };
+    // Value a year, as a band. 0 means not estimated and scores the same as band 1.
+    const VALUE_BANDS = [
+      { band: 1, label: 'Under £50k', from: 0, points: 4 },
+      { band: 2, label: '£50k to under £250k', from: 50000, points: 8 },
+      { band: 3, label: '£250k to under £500k', from: 250000, points: 13 },
+      { band: 4, label: '£500k to under £1m', from: 500000, points: 17 },
+      { band: 5, label: '£1m to under £5m', from: 1000000, points: 21 },
+      { band: 6, label: '£5m and over', from: 5000000, points: 25 }
+    ];
+    const NOT_ESTIMATED_NOTE = 'Value not estimated: scored as under £50k';
+    const CONVERTED_NOTE = 'Check: band converted from your earlier figure';
+    const BACKUP_KEY = 'siftr_backup_before_bands';
+    const BEHAVIOUR_FIELDS = ['customers', 'behaviour', 'measure', 'measureToday', 'measureTarget'];
+    const NO_MEASURE_NOTE = 'Behaviour measure missing';
 
-    // Preferences saved before "big win" existed take their template's figure
-    function ensureBigWin(p) {
-      if (p.bigWin > 0) return;
-      const tpl = Object.values(INDUSTRY_TEMPLATES).find(t => t.label === p.label);
-      p.bigWin = (tpl || INDUSTRY_TEMPLATES.publishing).bigWin;
+    // A measure counts once it has a name, today's figure and a target
+    function hasMeasure(it) {
+      return [it.measure, it.measureToday, it.measureTarget].every(v => String(v || '').trim());
     }
+    // Plain text: callers escape it where it goes into the page
+    function behaviourText(it) {
+      const who = [it.customers, it.behaviour].map(v => String(v || '').trim()).filter(Boolean).join(': ');
+      const move = hasMeasure(it) ? `${it.measure} from ${it.measureToday} to ${it.measureTarget}` : NO_MEASURE_NOTE;
+      return who ? `${who.replace(/[.\s]+$/, '')}. ${move}` : move;
+    }
+
+    function bandForValue(value) {
+      if (!(value > 0)) return 0;
+      return VALUE_BANDS.filter(b => value >= b.from).pop().band;
+    }
+    function bandLabel(band) {
+      const found = VALUE_BANDS.find(b => b.band === band);
+      return found ? found.label : 'Not estimated';
+    }
+    function suggestedBand(tierId, monthlyStarts) {
+      return bandForValue((resolveCltvTier(tierId).cltv || 0) * (monthlyStarts || 0) * 12);
+    }
+    function bandOptions(selected) {
+      return [{ band: 0, label: 'Not estimated' }, ...VALUE_BANDS]
+        .map(b => `<option value="${b.band}" ${selected === b.band ? 'selected' : ''}>${b.label}</option>`).join('');
+    }
+    const THRESHOLDS = { build: 52, defer: 34, test: 35 };
+    // Larger work scores a little lower, but can still reach Build Now
+    const EFFORT_FACTORS = { XS: 1.0, S: 0.95, M: 0.90, L: 0.82, XL: 0.75 };
+    const SCORING_NOTICE_KEY = 'siftr_scoring_v4';
+
 
     const LEVEL_NAMES = ['None', 'Very Low', 'Low', 'Medium', 'High', 'Very High'];
 
@@ -1446,13 +1522,15 @@
       return index === -1 ? 5 : index + 1;
     }
 
-    function syncAcqLevels() {
+    // Acquisition is the team's choice; only fill in values that are missing
+    function fillMissingAcqValues() {
       initiatives.forEach(item => {
         if (!Number.isFinite(item.monthlyStarts)) {
           const bucket = prefs.acqBuckets.find(b => b.level === item.acq);
           item.monthlyStarts = bucket ? bucket.defaultStarts : 0;
         }
-        item.acq = acqLevelFor(item.monthlyStarts);
+        if (!Number.isFinite(item.acq)) item.acq = acqLevelFor(item.monthlyStarts);
+        if (!Number.isInteger(item.valueBand)) item.valueBand = suggestedBand(item.cltvTierId, item.monthlyStarts);
       });
     }
 
@@ -1500,8 +1578,17 @@
           });
         }
         initiatives = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
-        ensureBigWin(prefs);
         ensureAcqRanges(prefs);
+        if (savedItems && initiatives.some(i => !Number.isInteger(i.valueBand))) {
+          if (!localStorage.getItem(BACKUP_KEY)) {
+            localStorage.setItem(BACKUP_KEY, JSON.stringify({ items: savedItems, prefs: savedPrefs }));
+          }
+          initiatives.forEach(item => {
+            if (Number.isInteger(item.valueBand)) return;
+            item.valueBand = suggestedBand(item.cltvTierId, item.monthlyStarts);
+            item.bandCheck = item.valueBand > 0;
+          });
+        }
       } catch (e) {
         prefs = JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
         initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
@@ -1599,13 +1686,11 @@
       const tierObj = resolveCltvTier(item.cltvTierId);
       const effortObj = resolveEffortObj(item.effort);
 
-      const grossAnnualCltv = (tierObj.cltv || 0) * (item.monthlyStarts || 0) * 12;
-      const adjustedAnnualCltv = grossAnnualCltv * (item.confidence || 0.7);
+      const valueBand = Number.isInteger(item.valueBand) ? item.valueBand : suggestedBand(item.cltvTierId, item.monthlyStarts);
 
       // Confidence applies once, to the whole base score
-      const bigWin = prefs.bigWin > 0 ? prefs.bigWin : INDUSTRY_TEMPLATES.publishing.bigWin;
       const points = {
-        money: SCORE_WEIGHTS.money * Math.sqrt(Math.min(1, Math.max(0, grossAnnualCltv) / bigWin)),
+        money: VALUE_BANDS[Math.max(1, valueBand) - 1].points,
         acq: SCORE_WEIGHTS.acq * (item.acq || 0) / 5,
         engRet: SCORE_WEIGHTS.engRet * (item.engRet || 0) / 5,
         strategy: SCORE_WEIGHTS.strategy * (item.strategy || 0) / 5
@@ -1613,11 +1698,11 @@
       const baseScore = points.money + points.acq + points.engRet + points.strategy;
 
       const confidence = item.confidence || 0.7;
-      const effortDivisor = Math.pow(effortObj.weight, 0.65);
+      const effortFactor = EFFORT_FACTORS[effortObj.code] || EFFORT_FACTORS.M;
       const riskMultiplier = RISK_PENALTIES[item.risk] || 1.0;
       const doorFactor = item.door === 'Type 1' ? 0.92 : 1.0;
 
-      const rawScore = (baseScore * confidence / effortDivisor) * riskMultiplier * doorFactor;
+      const rawScore = baseScore * confidence * effortFactor * riskMultiplier * doorFactor;
       const finalScore = Math.max(4, Math.min(99, Math.round(rawScore)));
 
       // Scannable Verdict Badges with Soft Semantic Shading
@@ -1652,12 +1737,11 @@
         ...item,
         tierObj,
         effortObj,
-        grossAnnualCltv,
-        adjustedAnnualCltv,
-        bigWin,
+        valueBand,
+        valueLabel: bandLabel(valueBand),
         points,
         baseScore,
-        multipliers: { confidence, effortDivisor, risk: riskMultiplier, door: doorFactor },
+        multipliers: { confidence, effort: effortFactor, risk: riskMultiplier, door: doorFactor },
         rawScore,
         score: finalScore,
         verdict,
@@ -1682,14 +1766,14 @@
       const pts = (n, max) => `${n.toFixed(1)} of ${max}`;
       return {
         factors: [
-          ['Money', `${formatGBP(it.grossAnnualCltv)} a year against a big win of ${formatGBP(it.bigWin)}`, pts(it.points.money, SCORE_WEIGHTS.money)],
+          ['Value', (it.valueBand ? `${it.valueLabel} a year` : NOT_ESTIMATED_NOTE) + (it.valueAssumption ? `. Assumption: ${it.valueAssumption}` : ''), pts(it.points.money, SCORE_WEIGHTS.money)],
           ['Acquisition', `Level ${it.acq || 0} of 5`, pts(it.points.acq, SCORE_WEIGHTS.acq)],
           ['Engagement and retention', `Level ${it.engRet || 0} of 5`, pts(it.points.engRet, SCORE_WEIGHTS.engRet)],
           ['Strategic fit', `Level ${it.strategy || 0} of 5`, pts(it.points.strategy, SCORE_WEIGHTS.strategy)]
         ],
         adjustments: [
           ['Evidence confidence', '', `× ${m.confidence}`],
-          ['Delivery effort', it.effortObj.label, `÷ ${m.effortDivisor.toFixed(2)}`],
+          ['Delivery effort', it.effortObj.label, `× ${m.effort.toFixed(2)}`],
           ['Guardrail risk', it.risk || 'Low', `× ${m.risk}`],
           ['Reversibility', it.door || 'Type 2', `× ${m.door}`]
         ]
@@ -1719,7 +1803,7 @@
 
     function breakdownSummary(it) {
       const p = it.points, m = it.multipliers;
-      return `Money ${p.money.toFixed(1)} + Acquisition ${p.acq.toFixed(1)} + Engagement and retention ${p.engRet.toFixed(1)} + Strategic fit ${p.strategy.toFixed(1)} = ${it.baseScore.toFixed(1)}; × ${m.confidence} confidence ÷ ${m.effortDivisor.toFixed(2)} effort × ${m.risk} risk × ${m.door} reversibility = ${it.score}`;
+      return `Value ${p.money.toFixed(1)} + Acquisition ${p.acq.toFixed(1)} + Engagement and retention ${p.engRet.toFixed(1)} + Strategic fit ${p.strategy.toFixed(1)} = ${it.baseScore.toFixed(1)}; × ${m.confidence} confidence × ${m.effort.toFixed(2)} effort × ${m.risk} risk × ${m.door} reversibility = ${it.score}`;
     }
 
     function openScoreModal(id) {
@@ -1826,7 +1910,7 @@
     }
 
     function renderAll() {
-      syncAcqLevels();
+      fillMissingAcqValues();
       persistState();
       updateReviewFilter();
       updateKPIs();
@@ -1845,7 +1929,8 @@
         document.getElementById('kpiTopName').innerText = 'No initiatives in view';
         document.getElementById('kpiTopScore').innerText = 'Score: n/a';
         document.getElementById('kpiTopArea').innerText = 'Add or reset filter';
-        document.getElementById('kpiTotalAnnualValue').innerText = '£0.00m';
+        document.getElementById('kpiTotalAnnualValue').innerText = '0';
+        document.getElementById('kpiBandCheck').innerText = '';
         document.getElementById('kpiBuildNowCount').innerText = '0';
         document.getElementById('kpiPrototypeCount').innerText = '0';
         return;
@@ -1856,11 +1941,13 @@
       document.getElementById('kpiTopScore').innerText = `Score: ${top.score}`;
       document.getElementById('kpiTopArea').innerText = top.area;
 
-      const totalCltv = items.reduce((sum, i) => sum + i.adjustedAnnualCltv, 0);
+      const noMeasure = items.filter(i => !hasMeasure(i)).length;
+      const toCheck = items.filter(i => i.bandCheck).length;
       const buildNow = items.filter(i => i.verdict === 'Build Now').length;
       const prototype = items.filter(i => i.verdict === 'Prototype / Test First').length;
 
-      document.getElementById('kpiTotalAnnualValue').innerText = formatGBP(totalCltv);
+      document.getElementById('kpiTotalAnnualValue').innerText = noMeasure;
+      document.getElementById('kpiBandCheck').innerText = toCheck ? `${toCheck} band${toCheck === 1 ? '' : 's'} to check` : '';
       document.getElementById('kpiBuildNowCount').innerText = buildNow;
       document.getElementById('kpiPrototypeCount').innerText = prototype;
     }
@@ -1871,7 +1958,7 @@
       let items = getFilteredScored();
 
       if (sortMode === 'score_desc') items.sort((a, b) => b.score - a.score);
-      else if (sortMode === 'cltv_desc') items.sort((a, b) => b.adjustedAnnualCltv - a.adjustedAnnualCltv);
+      else if (sortMode === 'cltv_desc') items.sort((a, b) => b.valueBand - a.valueBand || b.score - a.score);
       else if (sortMode === 'effort_asc') items.sort((a, b) => a.effortObj.numeric - b.effortObj.numeric);
       else if (sortMode === 'confidence_desc') items.sort((a, b) => b.confidence - a.confidence);
 
@@ -1945,6 +2032,12 @@
                   </select>
                 </div>
 
+                ${hasMeasure(item) ? `
+                  <p class="text-sm text-slate-900 leading-relaxed"><span class="font-semibold">Behaviour:</span> ${escapeHtml(behaviourText(item))}</p>
+                ` : `
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" class="check-note text-xs underline text-left">${NO_MEASURE_NOTE}: add it</button>
+                `}
+
                 <p class="text-sm text-slate-600 leading-relaxed">
                   <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis)}
                 </p>
@@ -1978,23 +2071,21 @@
               </div>
             </td>
 
-            <!-- Col 3: Commercial Upside (Acquisition + CLTV Tier + Computed £/yr) -->
+            <!-- Col 3: Commercial Upside (Acquisition + Value Band) -->
             <td class="py-4 px-2.5 align-top">
               <div class="space-y-1.5 text-xs">
-                <label class="field"><span>Monthly volume</span>
+                <label class="field"><span>Acquisition</span>
                 <select onchange="inlineUpdateAcq('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
                   ${acqOptions}
                 </select>
                 </label>
-                <label class="field"><span>CLTV tier</span>
-                <select onchange="inlineUpdateField('${item.id}', 'cltvTierId', this.value)" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
-                  ${cltvOptions}
+                <label class="field"><span>Value a year</span>
+                <select onchange="inlineUpdateBand('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  ${bandOptions(item.valueBand)}
                 </select>
                 </label>
-                <div class="flex items-center justify-between px-0.5 pt-0.5">
-                  <span class="value-accent font-bold font-mono text-sm">${formatGBP(item.adjustedAnnualCltv)}<span class="font-normal text-slate-500 text-xs">/yr</span></span>
-                  <span class="text-xs font-mono text-slate-500">${item.monthlyStarts.toLocaleString('en-GB')}/mo</span>
-                </div>
+                ${!item.valueBand ? `<span class="check-note block">${NOT_ESTIMATED_NOTE}</span>` : ''}
+                ${item.bandCheck ? `<span class="check-note block">${CONVERTED_NOTE}</span><button type="button" onclick="inlineUpdateBand('${item.id}', ${item.valueBand})" class="underline">Band is right</button>` : ''}
               </div>
             </td>
 
@@ -2086,6 +2177,14 @@
       inlineUpdateField(id, 'area', selectEl.value);
     }
 
+    function inlineUpdateBand(id, band) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target.valueBand = band;
+      target.bandCheck = false;
+      renderAll();
+    }
+
     function inlineUpdateField(id, field, value) {
       const target = initiatives.find(i => i.id === id);
       if (!target) return;
@@ -2097,10 +2196,6 @@
       const target = initiatives.find(i => i.id === id);
       if (!target) return;
       target.acq = level;
-      const bucket = prefs.acqBuckets.find(b => b.level === level);
-      if (bucket && typeof bucket.defaultStarts === 'number') {
-        target.monthlyStarts = bucket.defaultStarts;
-      }
       renderAll();
     }
 
@@ -2133,7 +2228,7 @@
                   const r = ctx.raw.ref;
                   return [
                     `Verdict: ${r.verdict} (Score: ${r.score}/100)`,
-                    `Annualised Value: ${formatGBP(r.adjustedAnnualCltv)}/yr (${r.confidence}× conf.)`,
+                    `Value a year: ${r.valueLabel} (${r.confidence}× conf.)`,
                     `Rubric: Acq ${r.acq}/5 · Eng/Ret ${r.engRet}/5 · Strat ${r.strategy}/5`,
                     `Delivery: ${r.effortObj.label} · ${r.door} Door · ${r.risk} Risk`
                   ];
@@ -2174,13 +2269,12 @@
     function updateTradeOffChart() {
       if (!bubbleChart) return;
       const items = getFilteredScored();
-      const maxCltv = Math.max(500000, ...items.map(i => i.adjustedAnnualCltv));
 
       const points = items.map(item => {
         const riskBoost = item.risk === 'High' ? 2.2 : (item.risk === 'Moderate' ? 1.0 : 0);
         const xVal = Math.min(10.5, parseFloat((item.effortObj.numeric * 0.8 + riskBoost).toFixed(1)));
         const yVal = Math.min(10.5, parseFloat((((item.acq + item.engRet + item.strategy) / 15) * 10 * item.confidence + 1.2).toFixed(1)));
-        const radius = 8 + Math.min(18, (item.adjustedAnnualCltv / maxCltv) * 18);
+        const radius = 8 + item.valueBand * 3;
 
         return {
           x: xVal,
@@ -2245,7 +2339,7 @@
             <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(a.name)}</div>
             <div class="mt-2.5 space-y-1 text-xs text-slate-600">
               <div>Siftr Score: <strong class="font-mono text-slate-900">${a.score}/100</strong></div>
-              <div>Annual Value: <strong class="text-indigo-900 font-mono">${formatGBP(a.adjustedAnnualCltv)}/yr</strong></div>
+              <div>Value a year: <strong class="text-indigo-900">${a.valueLabel}</strong></div>
               <div>Effort: <strong>${escapeHtml(a.effortObj.label)}</strong></div>
               <div>Evidence: <strong>${a.confidence}×</strong></div>
               <div>Door / Risk: <strong>${a.door} · ${a.risk}</strong></div>
@@ -2257,7 +2351,7 @@
             <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(b.name)}</div>
             <div class="mt-2.5 space-y-1 text-xs text-slate-600">
               <div>Siftr Score: <strong class="font-mono text-slate-900">${b.score}/100</strong></div>
-              <div>Annual Value: <strong class="text-indigo-900 font-mono">${formatGBP(b.adjustedAnnualCltv)}/yr</strong></div>
+              <div>Value a year: <strong class="text-indigo-900">${b.valueLabel}</strong></div>
               <div>Effort: <strong>${escapeHtml(b.effortObj.label)}</strong></div>
               <div>Evidence: <strong>${b.confidence}×</strong></div>
               <div>Door / Risk: <strong>${b.door} · ${b.risk}</strong></div>
@@ -2267,8 +2361,7 @@
 
         <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-sm text-slate-700 leading-relaxed">
           <strong class="text-slate-900 block mb-1">Trade-Off Synthesis:</strong>
-          Prioritising <strong>${escapeHtml(winner.name)}</strong> over <strong>${escapeHtml(loser.name)}</strong> captures 
-          <span class="font-mono font-semibold text-indigo-900">${formatGBP(winner.adjustedAnnualCltv)}/yr</span> in confidence-adjusted subscriber value and leads by 
+          Prioritising <strong>${escapeHtml(winner.name)}</strong> (value: ${winner.valueLabel}) over <strong>${escapeHtml(loser.name)}</strong> (value: ${loser.valueLabel}) leads by 
           <span class="font-semibold text-slate-900">${winner.score - loser.score} points</span>. 
           To de-risk <em>${escapeHtml(loser.name)}</em> without committing full build capacity, run: <span class="font-medium text-slate-900">${escapeHtml(loser.validation || 'a lightweight customer prototype or holdout test')}</span>.
         </div>
@@ -2296,12 +2389,12 @@
           <p class="text-base text-slate-900 leading-relaxed">
             "We prioritise <strong class="text-indigo-950">${escapeHtml(top.name)}</strong> (${escapeHtml(top.area)})
             <span class="even-over inline-block px-2.5 py-0.5 mx-1 rounded-md bg-black text-white text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
-            <strong>${escapeHtml(runnerUp.name)}</strong> (${escapeHtml(runnerUp.area)}), because it delivers an estimated 
-            <strong class="font-mono text-indigo-900">${formatGBP(top.adjustedAnnualCltv)}/yr</strong> at <strong>${top.confidence}×</strong> evidence confidence with <strong>${escapeHtml(top.effortObj.label)}</strong> effort."
+            <strong>${escapeHtml(runnerUp.name)}</strong> (${escapeHtml(runnerUp.area)}), because it scores <strong>${top.score}</strong> against <strong>${runnerUp.score}</strong>. Value a year: <strong>${top.valueLabel}</strong>, at <strong>${top.confidence}×</strong> evidence confidence with <strong>${escapeHtml(top.effortObj.label)}</strong> effort."
           </p>
           <div class="mt-3 pt-3 border-t border-indigo-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
             <div><strong class="text-slate-900">Counter-Metric Guardrail:</strong> ${escapeHtml(top.guardrail || 'Monitor core subscriber retention and experience metrics')}</div>
             <div><strong class="text-slate-900">Hypothesis:</strong> ${escapeHtml(top.hypothesis)}</div>
+            <div class="sm:col-span-2"><strong class="text-slate-900">Behaviour change:</strong> ${escapeHtml(behaviourText(top))}</div>
           </div>
         </div>
 
@@ -2317,11 +2410,13 @@
                     <span class="font-semibold text-slate-900">${escapeHtml(it.name)}</span>
                     <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${it.badgeClass}">${it.verdict}</span>
                   </div>
+                  <p class="text-slate-600 pl-6"><strong class="text-slate-800">Behaviour change:</strong> ${escapeHtml(behaviourText(it))}</p>
                   <p class="text-slate-600 pl-6"><strong class="text-slate-800">Counter-Metric Guardrail:</strong> ${escapeHtml(it.guardrail || 'No degradation to core subscriber experience')}</p>
                 </div>
                 <div class="pl-6">
                   <span class="text-xs font-semibold text-slate-800 block">Validation step: ${escapeHtml(it.validation || 'Run lightweight A/B holdout')}</span>
-                  <span class="text-xs font-mono text-slate-500">${formatGBP(it.adjustedAnnualCltv)}/yr · ${escapeHtml(it.effortObj.label)}</span>
+                  <span class="text-xs font-mono text-slate-500">${it.valueLabel} · ${escapeHtml(it.effortObj.label)}</span>
+                  <span class="text-xs text-slate-500 block">${!it.valueBand ? NOT_ESTIMATED_NOTE : (it.valueAssumption ? `Assumption: ${escapeHtml(it.valueAssumption)}` : 'No value assumption written')}</span>
                   <span class="text-xs text-slate-500 block">${breakdownSummary(it)}. ${verdictReason(it)}</span>
                 </div>
               </div>
@@ -2343,6 +2438,13 @@
       { key: 'area', label: 'Product Area', aliases: ['product area', 'area', 'squad', 'team', 'stream', 'pillar', 'domain'] },
       { key: 'hypothesis', label: 'Impact Hypothesis', aliases: ['hypothesis', 'impact hypothesis', 'description', 'rationale', 'impact description', 'notes', 'why', 'summary'] },
       { key: 'acq', label: 'Acquisition (0–5)', aliases: ['acquisition', 'acq', 'acquisition volume', 'acquisition impact', 'conversion'] },
+      { key: 'customers', label: 'Which Customers', aliases: ['customers', 'target customers', 'which customers', 'audience', 'segment'] },
+      { key: 'behaviour', label: 'Behaviour Change', aliases: ['behaviour change', 'behaviour', 'behavior change', 'behavior'] },
+      { key: 'measure', label: 'Behaviour Measure', aliases: ['measure', 'behaviour measure', 'metric', 'success metric'] },
+      { key: 'measureToday', label: 'Measure Today', aliases: ['today', 'measure today', 'baseline', 'current'] },
+      { key: 'measureTarget', label: 'Measure Target', aliases: ['target', 'measure target', 'goal'] },
+      { key: 'valueBand', label: 'Value a Year (band 1–6 or £)', aliases: ['value band', 'value', 'annual value', 'value a year'] },
+      { key: 'valueAssumption', label: 'Value Assumption', aliases: ['assumption', 'value assumption'] },
       { key: 'cltvTier', label: 'CLTV Tier / Cohort', aliases: ['cltv tier', 'subscriber tier', 'tier', 'cohort', 'mix', 'plan', 'cltv'] },
       { key: 'monthlyStarts', label: 'Monthly Starts / Saves', aliases: ['monthly starts', 'monthly volume', 'monthly', 'volume', 'starts', 'starts/mo', 'saves', 'subscribers'] },
       { key: 'engRet', label: 'Engagement / Retention (0–5)', aliases: ['engagement', 'retention', 'eng/ret', 'engagement & retention', 'habit', 'churn'] },
@@ -2381,7 +2483,7 @@
 
     function downloadCsvTemplate() {
       const headers = [
-        'Title', 'Product Area', 'Hypothesis', 'Acquisition', 'CLTV Tier',
+        'Title', 'Product Area', 'Hypothesis', 'Customers', 'Behaviour Change', 'Measure', 'Today', 'Target', 'Acquisition', 'Value Band', 'Value Assumption', 'CLTV Tier',
         'Monthly Starts', 'Engagement', 'Strategic Fit', 'Effort',
         'Confidence', 'Door', 'Risk', 'Guardrail', 'Validation'
       ];
@@ -2390,7 +2492,10 @@
           'Newsletter Referral Rewards',
           'Acquisition',
           'Offering subscribers 1 free month per 3 referred friends drives high-intent organic starts',
+          'Current subscribers', 'Invite friends', 'Referred starts a month', '40', '120',
           '3',
+          '3',
+          'Referral starts on the core monthly plan',
           prefs.cltvTiers[0] ? prefs.cltvTiers[0].name : 'Core Monthly Digital',
           '550',
           '2',
@@ -2406,7 +2511,10 @@
           'Annual Plan Auto-Renewal Reminder & Gift Pass',
           'Retention',
           'Sending a value recap plus a shareable 14-day guest pass 21 days before renewal lifts retention by 4%',
+          'Annual subscribers near renewal', 'Renew', 'Annual renewal rate', '62%', '66%',
           '1',
+          '2',
+          'Fewer lapses at annual renewal',
           prefs.cltvTiers[1] ? prefs.cltvTiers[1].name : 'Annual Digital Sub',
           '240',
           '4',
@@ -2558,7 +2666,7 @@
     function mapCsvHeaders(headers) {
       const clean = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const names = headers.map(clean);
-      const exactOnly = ['name', 'bet', 'plan', 'why', 'test', 'mix', 'summary'];
+      const exactOnly = ['name', 'bet', 'plan', 'why', 'test', 'mix', 'summary', 'customers', 'behaviour', 'behavior', 'measure', 'metric', 'today', 'current', 'target', 'goal', 'segment', 'value'];
       const mapping = {};
       const used = new Set();
       const claim = (field, matches) => {
@@ -2668,6 +2776,21 @@
       return { area: validAreas[0], defaulted: true };
     }
 
+    // Accepts a band number (1 to 6), a band name, or a figure such as £1.2m
+    function parseValueCell(raw) {
+      const str = String(raw || '').trim().toLowerCase();
+      if (!str || str === 'not estimated') return { band: 0, issue: 'missing' };
+      if (/^[1-6]$/.test(str)) return { band: Number(str), issue: null };
+      const named = VALUE_BANDS.find(b => b.label.toLowerCase() === str);
+      if (named) return { band: named.band, issue: null };
+      const figure = str.replace(/[£,\s]/g, '').match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+      if (figure) {
+        const value = parseFloat(figure[1]) * (figure[2] === 'm' ? 1e6 : figure[2] === 'k' ? 1e3 : 1);
+        if (value >= 1000) return { band: bandForValue(value), issue: 'converted' };
+      }
+      return { band: 0, issue: 'unread' };
+    }
+
     function rebuildCsvPreview() {
       const section = document.getElementById('csvPreviewSection');
       const tbody = document.getElementById('csvPreviewBody');
@@ -2721,16 +2844,11 @@
         const volume = parseVolume(getCell(row, 'monthlyStarts'));
         const acqBucket = prefs.acqBuckets.find(b => b.level === acqRes.val);
         const monthlyStarts = volume.val !== null ? volume.val : acqBucket.defaultStarts;
-        const acqLevel = acqLevelFor(monthlyStarts);
-        // Without a number, the level supplies it, so a level problem matters
-        if (volume.val === null) {
-          if (volume.issue === 'unread') warnings.push(`Could not read monthly volume "${getCell(row, 'monthlyStarts')}", used ${monthlyStarts}`);
-          if (acqRes.issue === 'missing') missing.push('monthly volume');
-          else check('acq', 'acquisition level', acqRes, acqRes.val);
-        } else {
-          check('monthlyStarts', 'monthly volume', volume, monthlyStarts);
-          if (!acqRes.issue && acqLevel !== acqRes.val) warnings.push(`Acquisition level set to ${acqLevel} to match ${monthlyStarts} a month`);
-        }
+        const acqLevel = acqRes.val;
+        check('acq', 'acquisition level', acqRes, acqRes.val);
+        if (volume.val !== null) check('monthlyStarts', 'monthly volume', volume, monthlyStarts);
+        else if (volume.issue === 'unread') warnings.push(`Could not read monthly volume "${getCell(row, 'monthlyStarts')}", used ${monthlyStarts}`);
+        else missing.push('monthly volume');
 
         const rawDoor = getCell(row, 'door').toLowerCase();
         const door = rawDoor.includes('1') || rawDoor.includes('one') ? 'Type 1' : 'Type 2';
@@ -2746,9 +2864,23 @@
         const hypothesis = rawHyp || 'Imported via CSV: review and refine reader behaviour hypothesis.';
         if (!rawHyp) missing.push('hypothesis');
         // Blank fields are expected in real spreadsheets, so they are noted but not counted as "to check"
+
+
+        const valueCell = parseValueCell(getCell(row, 'valueBand'));
+        let valueBand = valueCell.band;
+        if (valueCell.issue === 'converted') warnings.push(`Value "${getCell(row, 'valueBand')}" converted to ${bandLabel(valueBand)}`);
+        else if (valueCell.issue === 'unread') warnings.push(`Could not read value "${getCell(row, 'valueBand')}", left as not estimated`);
+        else if (valueCell.issue === 'missing') {
+          // A tier and volume in the file are enough to suggest a band
+          if (String(getCell(row, 'cltvTier')).trim() && !cltvRes.issue && volume.val !== null) {
+            valueBand = suggestedBand(cltvRes.tier.id, volume.val);
+            if (valueBand) warnings.push(`Value band ${bandLabel(valueBand)} worked out from tier and volume`);
+          }
+          if (!valueBand) missing.push('value');
+        }
+        const behaviour = Object.fromEntries(BEHAVIOUR_FIELDS.map(k => [k, String(getCell(row, k)).trim()]));
+        if (!hasMeasure(behaviour)) missing.push('behaviour measure');
         const blankNote = missing.length ? `Not given, defaults used: ${missing.join(', ')}` : '';
-
-
         const record = {
           id: 'init_csv_' + Date.now() + '_' + rIdx,
           name: rawTitle.trim(),
@@ -2757,6 +2889,9 @@
           acq: acqLevel,
           engRet: engRes.val,
           strategy: stratRes.val,
+          ...behaviour,
+          valueBand,
+          valueAssumption: getCell(row, 'valueAssumption'),
           cltvTierId: cltvRes.tier.id,
           monthlyStarts,
           effort: effortRes.code,
@@ -2798,8 +2933,8 @@
               ${!isMissingTitle && blankNote ? `<span class="blank-note block font-normal">${escapeHtml(blankNote)}</span>` : ''}
             </td>
             <td class="py-2 px-3 text-slate-600">${escapeHtml(record.area)}</td>
-            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}<span class="block text-slate-500">${record.monthlyStarts.toLocaleString('en-GB')}/mo</span></td>
-            <td class="py-2 px-3 text-slate-600">${escapeHtml(cltvRes.tier.name)}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}</td>
+            <td class="py-2 px-3 text-slate-600">${bandLabel(record.valueBand)}</td>
             <td class="py-2 px-3 font-mono text-slate-800">${record.effort} · ${record.confidence}×</td>
             <td class="py-2 px-3 text-slate-600 truncate max-w-[160px]">${escapeHtml(record.guardrail)}</td>
           </tr>
@@ -2890,8 +3025,6 @@
     }
 
     function renderPreferencesForm() {
-      ensureBigWin(draftPrefs);
-      document.getElementById('prefBigWin').value = draftPrefs.bigWin;
 
       const cltvBox = document.getElementById('prefCltvList');
       cltvBox.innerHTML = draftPrefs.cltvTiers.map((t, idx) => `
@@ -3029,7 +3162,6 @@
         delete a._renamedFrom;
       });
 
-      ensureBigWin(draftPrefs);
       prefs = JSON.parse(JSON.stringify(draftPrefs));
       const validAreaNames = getAreaNames();
 
@@ -3111,27 +3243,18 @@
       lucide.createIcons();
     }
 
-    function syncStartsFromAcqBucket() {
-      const level = parseInt(document.getElementById('fieldAcq').value, 10);
-      const bucket = prefs.acqBuckets.find(b => b.level === level);
-      if (bucket && typeof bucket.defaultStarts === 'number') {
-        document.getElementById('fieldMonthlyStarts').value = bucket.defaultStarts;
-      }
-      recalculateModalPreview();
-    }
-
-    function syncAcqBucketFromStarts() {
-      const starts = parseInt(document.getElementById('fieldMonthlyStarts').value, 10);
-      if (!isNaN(starts)) document.getElementById('fieldAcq').value = acqLevelFor(starts);
-      recalculateModalPreview();
+    function formSuggestion() {
+      return suggestedBand(document.getElementById('fieldCltvTier').value, parseFloat(document.getElementById('fieldMonthlyStarts').value) || 0);
     }
 
     function recalculateModalPreview() {
-      const tierId = document.getElementById('fieldCltvTier').value;
-      const tierObj = resolveCltvTier(tierId);
-      const starts = parseFloat(document.getElementById('fieldMonthlyStarts').value) || 0;
-      const gross = tierObj.cltv * starts * 12;
-      document.getElementById('modalGrossCltvPreview').innerText = formatGBP(gross);
+      const band = formSuggestion();
+      document.getElementById('modalBandSuggestion').innerText = bandLabel(band);
+      document.getElementById('useSuggestionBtn').disabled = !band;
+    }
+
+    function useSuggestedBand() {
+      document.getElementById('fieldValueBand').value = formSuggestion();
     }
 
     // A healthy constraint: nobody weighs more than this at once
@@ -3155,11 +3278,18 @@
           document.getElementById('fieldName').value = item.name;
           document.getElementById('fieldArea').value = item.area;
           document.getElementById('fieldHypothesis').value = item.hypothesis;
+          document.getElementById('fieldCustomers').value = item.customers || '';
+          document.getElementById('fieldBehaviour').value = item.behaviour || '';
+          document.getElementById('fieldMeasure').value = item.measure || '';
+          document.getElementById('fieldMeasureToday').value = item.measureToday || '';
+          document.getElementById('fieldMeasureTarget').value = item.measureTarget || '';
           document.getElementById('fieldAcq').value = item.acq;
           document.getElementById('fieldEngRet').value = item.engRet;
           document.getElementById('fieldStrategy').value = item.strategy;
           document.getElementById('fieldCltvTier').value = item.cltvTierId;
           document.getElementById('fieldMonthlyStarts').value = item.monthlyStarts;
+          document.getElementById('fieldValueBand').innerHTML = bandOptions(item.valueBand);
+          document.getElementById('fieldValueAssumption').value = item.valueAssumption || '';
           document.getElementById('fieldEffort').value = item.effort;
           document.getElementById('fieldConfidence').value = item.confidence;
           document.getElementById('fieldDoor').value = item.door;
@@ -3170,12 +3300,19 @@
       } else {
         document.getElementById('modalHeading').innerText = 'Add Product Initiative';
         document.getElementById('editItemId').value = '';
+        document.getElementById('fieldCustomers').value = '';
+        document.getElementById('fieldBehaviour').value = '';
+        document.getElementById('fieldMeasure').value = '';
+        document.getElementById('fieldMeasureToday').value = '';
+        document.getElementById('fieldMeasureTarget').value = '';
         document.getElementById('fieldAcq').value = 3;
         document.getElementById('fieldEngRet').value = 3;
         document.getElementById('fieldStrategy').value = 4;
         document.getElementById('fieldEffort').value = 'M';
         document.getElementById('fieldConfidence').value = 0.85;
-        syncStartsFromAcqBucket();
+        document.getElementById('fieldMonthlyStarts').value = 0;
+        document.getElementById('fieldValueBand').innerHTML = bandOptions(0);
+        document.getElementById('fieldValueAssumption').value = '';
       }
 
       recalculateModalPreview();
@@ -3196,9 +3333,16 @@
         name: document.getElementById('fieldName').value.trim(),
         area: document.getElementById('fieldArea').value,
         hypothesis: document.getElementById('fieldHypothesis').value.trim(),
+        customers: document.getElementById('fieldCustomers').value.trim(),
+        behaviour: document.getElementById('fieldBehaviour').value.trim(),
+        measure: document.getElementById('fieldMeasure').value.trim(),
+        measureToday: document.getElementById('fieldMeasureToday').value.trim(),
+        measureTarget: document.getElementById('fieldMeasureTarget').value.trim(),
         acq: parseInt(document.getElementById('fieldAcq').value, 10),
         engRet: parseInt(document.getElementById('fieldEngRet').value, 10),
         strategy: parseInt(document.getElementById('fieldStrategy').value, 10),
+        valueBand: parseInt(document.getElementById('fieldValueBand').value, 10) || 0,
+        valueAssumption: document.getElementById('fieldValueAssumption').value.trim(),
         cltvTierId: document.getElementById('fieldCltvTier').value,
         monthlyStarts: parseInt(document.getElementById('fieldMonthlyStarts').value, 10) || 0,
         effort: document.getElementById('fieldEffort').value,
@@ -3242,20 +3386,20 @@
       if (items.length >= 2) {
         md += `## 1. "Even-Over" Priority Statement\n`;
         md += `> We prioritise **${items[0].name}** (${items[0].area}) **EVEN OVER** **${items[1].name}** (${items[1].area}), `;
-        md += `because it delivers an estimated **${formatGBP(items[0].adjustedAnnualCltv)}/yr** at **${items[0].confidence}×** confidence.\n\n`;
+        md += `because it scores **${items[0].score}** against **${items[1].score}**. Value a year: **${items[0].valueLabel}**, at **${items[0].confidence}×** confidence.\n\n`;
       }
 
       md += `## 2. Ranked Initiatives\n\n`;
-      md += `| Rank | Initiative | Product Area | Annualised Value | Effort | Confidence | Score | Verdict |\n`;
+      md += `| Rank | Initiative | Product Area | Value a Year | Effort | Confidence | Score | Verdict |\n`;
       md += `|:----:|:-----------|:-------------|:----------------:|:------:|:----------:|:-----:|:--------|\n`;
 
       items.forEach((it, idx) => {
-        md += `| #${idx + 1} | ${it.name} | ${it.area} | ${formatGBP(it.adjustedAnnualCltv)}/yr | ${it.effort} | ${it.confidence}× | **${it.score}** | ${it.verdict} |\n`;
+        md += `| #${idx + 1} | ${it.name} | ${it.area} | ${it.valueLabel} | ${it.effort} | ${it.confidence}× | **${it.score}** | ${it.verdict} |\n`;
       });
 
       md += `\n## 3. Hypotheses, Counter-Metric Guardrails & Validation Steps\n\n`;
       items.forEach(it => {
-        md += `- **${it.name}**: *${it.hypothesis}* Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})*\n`;
+        md += `- **${it.name}**: *${it.hypothesis}* Behaviour change: ${behaviourText(it)}. Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})* Value assumption: ${!it.valueBand ? 'not estimated' : (it.valueAssumption || 'not written')}.\n`;
       });
 
       md += `\n## 4. Score Breakdown\n\n`;
