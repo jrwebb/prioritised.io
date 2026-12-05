@@ -260,6 +260,47 @@
       <button type="button" onclick="dismissScoringNotice()" class="wire-btn px-3 py-2">Dismiss</button>
     </div>
 
+    <!-- User needs and gaps: sift before scoring -->
+    <section class="wire-box py-4" aria-labelledby="focusHeading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="focusHeading" class="text-base font-semibold">Before you score: what matters?</h2>
+          <p id="focusSummary" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <button type="button" id="focusToggleBtn" onclick="toggleFocus()" aria-controls="focusForm" class="wire-btn px-3 py-2"></button>
+      </div>
+      <div id="focusForm" class="hidden mt-4 space-y-4 text-sm">
+        <label class="block"><span class="block mb-1">Who are your users?</span><input type="text" data-focus="users" placeholder="e.g. Monthly subscribers who read on their phones" class="w-full px-3 py-2"></label>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <fieldset class="space-y-2"><legend class="mb-1">Their core needs (up to 3)</legend>
+            <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Keep up without wasting time" class="w-full px-3 py-2">
+            <input type="text" data-focus="n2" aria-label="Need 2" class="w-full px-3 py-2">
+            <input type="text" data-focus="n3" aria-label="Need 3" class="w-full px-3 py-2">
+          </fieldset>
+          <fieldset class="space-y-2"><legend class="mb-1">Biggest gaps in your product (up to 3)</legend>
+            <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. No way to pause a subscription" class="w-full px-3 py-2">
+            <input type="text" data-focus="g2" aria-label="Gap 2" class="w-full px-3 py-2">
+            <input type="text" data-focus="g3" aria-label="Gap 3" class="w-full px-3 py-2">
+          </fieldset>
+          <fieldset class="space-y-2"><legend class="mb-1">Business goals (up to 3)</legend>
+            <div>
+              <input type="text" data-focus="b1" aria-label="Goal 1" placeholder="e.g. Cut payment processing costs" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b1" aria-label="Goal 1 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+            <div>
+              <input type="text" data-focus="b2" aria-label="Goal 2" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b2" aria-label="Goal 2 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+            <div>
+              <input type="text" data-focus="b3" aria-label="Goal 3" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b3" aria-label="Goal 3 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+          </fieldset>
+        </div>
+        <button type="button" onclick="saveFocus()" class="wire-btn btn-solid px-4 py-2">Save</button>
+      </div>
+    </section>
+
     <!-- Executive KPI Summary Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       
@@ -473,6 +514,7 @@
           </table>
         </div>
       </div>
+      <div id="pileSection" class="space-y-6"></div>
     </section>
 
     <!-- =================================================================== -->
@@ -618,18 +660,31 @@
           </div>
         </div>
 
+        <div>
+          <label for="fieldNeed" class="block font-medium text-slate-800 mb-1">Why Do It?</label>
+          <select id="fieldNeed" onchange="showMustFields()" class="w-full px-3 py-2"></select>
+          <div id="mustFields" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-4 mt-3">
+            <div class="sm:col-span-8">
+              <label for="fieldMustReason" class="block font-medium text-slate-800 mb-1">Why It Is a Must</label>
+              <input type="text" id="fieldMustReason" placeholder="e.g. Legal, security or contractual requirement" class="w-full px-3 py-2">
+            </div>
+            <div class="sm:col-span-4">
+              <label for="fieldMustDeadline" class="block font-medium text-slate-800 mb-1">Deadline</label>
+              <input type="date" id="fieldMustDeadline" class="w-full px-3 py-2">
+            </div>
+          </div>
+        </div>
+
         <!-- Row 2: Mandatory Impact Hypothesis -->
         <div>
-          <label for="fieldHypothesis" class="block font-medium text-slate-800 mb-1">
-            Impact Hypothesis / Rationale * <span class="font-normal text-slate-500">(Required: explain why this changes customer behaviour)</span>
-          </label>
+          <label for="fieldHypothesis" class="block font-medium text-slate-800 mb-1"><span id="hypothesisLabel"></span> <span id="hypothesisHint" class="font-normal text-slate-500"></span></label>
           <input type="text" id="fieldHypothesis" required placeholder="e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher." class="w-full px-3 py-2 focus:outline-none">
         </div>
 
         <!-- Behaviour change: what should customers do differently? -->
         <fieldset class="border-t border-slate-200 pt-3">
-          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600">Behaviour change</legend>
-          <p class="text-xs text-slate-500 mb-2">Optional, but initiatives without a measure, today's figure and a target are flagged.</p>
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600" id="behaviourLegend">Behaviour change</legend>
+          <p id="behaviourHint" class="text-xs text-slate-500 mb-2">Optional, but initiatives without a measure, today's figure and a target are flagged.</p>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
             <div class="sm:col-span-6">
               <label for="fieldCustomers" class="block font-medium text-slate-800 mb-1">Which Customers</label>
@@ -1837,6 +1892,154 @@
       if (e.key === 'Escape') closeScoreModal();
     });
 
+    // USER NEEDS AND GAPS
+    // Held apart from preferences so that loading an industry template leaves them alone
+    const FOCUS_KEY = 'siftr_focus_v1';
+    const FOCUS_SLOTS = { n1: 'Need 1', n2: 'Need 2', n3: 'Need 3', g1: 'Gap 1', g2: 'Gap 2', g3: 'Gap 3', b1: 'Goal 1', b2: 'Goal 2', b3: 'Goal 3' };
+    let focus = {};
+    try { focus = JSON.parse(localStorage.getItem(FOCUS_KEY)) || {}; } catch (e) {}
+    let focusOpen = false;
+
+    const focusSlots = () => Object.keys(FOCUS_SLOTS).filter(k => focus[k]);
+
+    // Goals count as relying on customer behaviour unless unticked
+    const reliesOnCustomers = slot => !(focus.noBehaviour || []).includes(slot);
+
+    // '' means not linked (including a link to a need since removed)
+    function linkOf(item) {
+      if (item.need === 'must') return 'must';
+      if (!focusSlots().length) return '';
+      return item.need === 'none' || focus[item.need] ? item.need : '';
+    }
+
+    function unknowns(item) {
+      const link = linkOf(item);
+      if (link === 'must') return item.mustReason ? [] : ['why it is a must'];
+      const list = [];
+      const goal = link.startsWith('b');
+      if (!goal || reliesOnCustomers(link)) {
+        if (!item.customers) list.push('which customers');
+        if (!item.behaviour) list.push('what they will do differently');
+      }
+      if (goal && !hasMeasure(item)) list.push('which measure moves, from what to what');
+      if (item.confidence <= 0.5) list.push('evidence beyond gut feel');
+      return list;
+    }
+
+    // Unlinked initiatives are still compared, so nothing is parked by default
+    function pileOf(item) {
+      const link = linkOf(item);
+      if (link === 'none') return 'park';
+      if (link && unknowns(item).length) return 'find';
+      return link === 'must' ? 'must' : 'compare';
+    }
+
+    function needOptions(selected) {
+      return `<option value="">Not linked</option>` +
+        focusSlots().map(k => `<option value="${k}" ${selected === k ? 'selected' : ''}>${FOCUS_SLOTS[k]}: ${escapeHtml(focus[k])}</option>`).join('') +
+        (focusSlots().length ? `<option value="none" ${selected === 'none' ? 'selected' : ''}>Serves none of these</option>` : '') +
+        `<option value="must" ${selected === 'must' ? 'selected' : ''}>Must do: legal, security or contract</option>`;
+    }
+
+    const USER_EXAMPLE = 'e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher.';
+
+    // The form asks the question that suits the reason for doing the work
+    function showMustFields() {
+      const link = document.getElementById('fieldNeed').value;
+      const must = link === 'must';
+      const goal = link.startsWith('b');
+      const behaviourNeeded = !goal || reliesOnCustomers(link);
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      const field = document.getElementById('fieldHypothesis');
+
+      document.getElementById('mustFields').classList.toggle('hidden', !must);
+      field.required = !must;
+      field.placeholder = must ? 'e.g. Update checkout to meet the new card security standard'
+        : goal ? 'e.g. Moving to a cheaper payment provider cuts the fee on every renewal.'
+        : USER_EXAMPLE;
+      set('hypothesisLabel', must ? 'What Needs Doing' : goal ? 'How It Moves the Goal *' : 'Impact Hypothesis / Rationale *');
+      set('hypothesisHint', must ? '(Optional)'
+        : !behaviourNeeded ? '(Required: explain why this moves the measure)'
+        : goal ? '(Required: explain what customers will do that moves the goal)'
+        : '(Required: explain why this changes customer behaviour)');
+      set('behaviourLegend', must || !behaviourNeeded ? 'Measure' : 'Behaviour change');
+      set('behaviourHint', must ? 'Optional for must do work.'
+        : !behaviourNeeded ? 'This goal needs a measure, today\u2019s figure and a target. Customers and behaviour are optional.'
+        : goal ? 'This goal needs customers, behaviour, a measure, today\u2019s figure and a target.'
+        : 'Optional, but initiatives without a measure, today\u2019s figure and a target are flagged.');
+    }
+
+    function mustDetail(item) {
+      const due = item.mustDeadline
+        ? new Date(item.mustDeadline + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        : 'no date given';
+      return { reason: item.mustReason, due };
+    }
+
+    function inlineUpdateNeed(id, select) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      item.need = select.value;
+      renderAll();
+    }
+
+    function toggleFocus() {
+      focusOpen = !focusOpen;
+      document.querySelectorAll('[data-focus]').forEach(el => { el.value = focus[el.dataset.focus] || ''; });
+      document.querySelectorAll('[data-relies]').forEach(el => { el.checked = reliesOnCustomers(el.dataset.relies); });
+      renderFocus();
+    }
+
+    function saveFocus() {
+      document.querySelectorAll('[data-focus]').forEach(el => { focus[el.dataset.focus] = el.value.trim(); });
+      focus.noBehaviour = [...document.querySelectorAll('[data-relies]')].filter(el => !el.checked).map(el => el.dataset.relies);
+      try { localStorage.setItem(FOCUS_KEY, JSON.stringify(focus)); } catch (e) {}
+      focusOpen = false;
+      showToast('Saved');
+      renderAll();
+    }
+
+    function renderFocus() {
+      const set = focusSlots().length;
+      const count = pile => initiatives.filter(i => pileOf(i) === pile).length;
+      const unlinked = initiatives.filter(i => !linkOf(i)).length;
+      const must = count('must');
+      document.getElementById('focusSummary').textContent = set || must || count('find')
+        ? `${count('compare')} to compare (${unlinked} not linked), ${count('find')} to find out, ${count('park')} to park, ${must} must do.`
+        : 'Optional. Name your users\u2019 core needs, product gaps and business goals, then link each initiative to one.';
+      document.getElementById('focusForm').classList.toggle('hidden', !focusOpen);
+      const btn = document.getElementById('focusToggleBtn');
+      btn.textContent = focusOpen ? 'Close' : set ? 'Edit what matters' : 'Add what matters';
+      btn.setAttribute('aria-expanded', String(focusOpen));
+    }
+
+    // The two piles that get no score
+    function renderPiles() {
+      const row = (it, detail) => `
+        <li class="py-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4">
+          <button type="button" onclick="openInitiativeModal('${it.id}')" class="md:col-span-4 text-left font-semibold underline underline-offset-4">${escapeHtml(it.name)}</button>
+          <div class="md:col-span-5">${detail}</div>
+          <select aria-label="Why do ${escapeHtml(it.name)}" onchange="inlineUpdateNeed('${it.id}', this)" class="md:col-span-3 w-full min-w-0 self-start text-xs px-2 py-1">${needOptions(linkOf(it))}</select>
+        </li>`;
+      const block = (title, intro, items, detail) => items.length ? `
+        <section class="step text-sm">
+          <h2 class="step-title" style="min-height:0">${title} (${items.length})</h2>
+          <p class="text-slate-600 mb-3">${intro}</p>
+          <ul>${items.map(it => row(it, detail(it))).join('')}</ul>
+        </section>` : '';
+      const items = getMatching();
+      document.getElementById('pileSection').innerHTML =
+        block('Must do', 'Required work, listed by deadline and not scored.',
+          items.filter(i => pileOf(i) === 'must').sort((a, b) => (a.mustDeadline || '9999').localeCompare(b.mustDeadline || '9999')),
+          i => `<p><strong>Deadline:</strong> ${mustDetail(i).due}</p><p><strong>Why:</strong> ${escapeHtml(mustDetail(i).reason)}</p>`) +
+        block('Find out first', 'These are not yet understood well enough to score or list as a must do.',
+          items.filter(i => pileOf(i) === 'find'),
+          i => `<p><strong>Missing:</strong> ${unknowns(i).join(', ')}</p><p><strong>Next test:</strong> ${i.validation ? escapeHtml(i.validation) : 'Not written yet'}</p>`) +
+        block('Park', 'These serve none of your needs, gaps or business goals.',
+          items.filter(i => pileOf(i) === 'park'),
+          i => escapeHtml(i.hypothesis));
+    }
+
     // 5. RENDERING PIPELINE
     // "To check" notes are kept on initiatives imported from CSV until checked or saved in the edit form
     let reviewOnly = false;
@@ -1891,11 +2094,10 @@
       renderAll();
     }
 
-    function getFilteredScored() {
+    // Search and area filters only: used by the unscored piles
+    function getMatching() {
       const searchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
       const areaFilter = document.getElementById('filterArea').value;
-      const verdictFilter = document.getElementById('filterVerdict').value;
-
       return initiatives
         .map(scoreInitiative)
         .filter(item => {
@@ -1904,9 +2106,15 @@
             item.hypothesis.toLowerCase().includes(searchQ) ||
             (item.guardrail && item.guardrail.toLowerCase().includes(searchQ));
           const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
-          const matchVerdict = verdictFilter === 'ALL' || item.verdict === verdictFilter;
-          return matchSearch && matchArea && matchVerdict && (!reviewOnly || needsReview(item));
+          return matchSearch && matchArea && (!reviewOnly || needsReview(item));
         });
+    }
+
+    // What gets ranked. The review filter shows every pile so no note is hidden
+    function getFilteredScored() {
+      const verdictFilter = document.getElementById('filterVerdict').value;
+      return getMatching().filter(item =>
+        (verdictFilter === 'ALL' || item.verdict === verdictFilter) && (reviewOnly || pileOf(item) === 'compare'));
     }
 
     function renderAll() {
@@ -1919,6 +2127,8 @@
       populateCompareSelectors();
       renderHeadToHead();
       renderDecisionBrief();
+      renderFocus();
+      renderPiles();
       lucide.createIcons();
     }
 
@@ -2032,6 +2242,8 @@
                   </select>
                 </div>
 
+                ${focusSlots().length || item.need === 'must' ? `<select aria-label="Why do it" onchange="inlineUpdateNeed('${item.id}', this)" class="w-full max-w-sm min-w-0 text-xs px-2 py-1">${needOptions(linkOf(item))}</select>` : ''}
+
                 ${hasMeasure(item) ? `
                   <p class="text-sm text-slate-900 leading-relaxed"><span class="font-semibold">Behaviour:</span> ${escapeHtml(behaviourText(item))}</p>
                 ` : `
@@ -2039,7 +2251,7 @@
                 `}
 
                 <p class="text-sm text-slate-600 leading-relaxed">
-                  <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis)}
+                  <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis || 'Not written yet')}
                 </p>
                 ${needsReview(item) ? `
                   <div class="check-note text-xs">
@@ -2393,7 +2605,7 @@
           </p>
           <div class="mt-3 pt-3 border-t border-indigo-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
             <div><strong class="text-slate-900">Counter-Metric Guardrail:</strong> ${escapeHtml(top.guardrail || 'Monitor core subscriber retention and experience metrics')}</div>
-            <div><strong class="text-slate-900">Hypothesis:</strong> ${escapeHtml(top.hypothesis)}</div>
+            <div><strong class="text-slate-900">Hypothesis:</strong> ${escapeHtml(top.hypothesis || 'Not written yet')}</div>
             <div class="sm:col-span-2"><strong class="text-slate-900">Behaviour change:</strong> ${escapeHtml(behaviourText(top))}</div>
           </div>
         </div>
@@ -3268,6 +3480,7 @@
       const modal = document.getElementById('initiativeModal');
       const form = document.getElementById('initiativeForm');
       syncAllDropdownOptions();
+      document.getElementById('fieldNeed').innerHTML = needOptions('');
       form.reset();
 
       if (editId) {
@@ -3277,6 +3490,9 @@
           document.getElementById('editItemId').value = item.id;
           document.getElementById('fieldName').value = item.name;
           document.getElementById('fieldArea').value = item.area;
+          document.getElementById('fieldNeed').value = linkOf(item);
+          document.getElementById('fieldMustReason').value = item.mustReason || '';
+          document.getElementById('fieldMustDeadline').value = item.mustDeadline || '';
           document.getElementById('fieldHypothesis').value = item.hypothesis;
           document.getElementById('fieldCustomers').value = item.customers || '';
           document.getElementById('fieldBehaviour').value = item.behaviour || '';
@@ -3316,6 +3532,7 @@
       }
 
       recalculateModalPreview();
+      showMustFields();
       modal.classList.remove('hidden');
       lucide.createIcons();
     }
@@ -3332,6 +3549,9 @@
         id,
         name: document.getElementById('fieldName').value.trim(),
         area: document.getElementById('fieldArea').value,
+        need: document.getElementById('fieldNeed').value,
+        mustReason: document.getElementById('fieldMustReason').value.trim(),
+        mustDeadline: document.getElementById('fieldMustDeadline').value,
         hypothesis: document.getElementById('fieldHypothesis').value.trim(),
         customers: document.getElementById('fieldCustomers').value.trim(),
         behaviour: document.getElementById('fieldBehaviour').value.trim(),
@@ -3399,13 +3619,29 @@
 
       md += `\n## 3. Hypotheses, Counter-Metric Guardrails & Validation Steps\n\n`;
       items.forEach(it => {
-        md += `- **${it.name}**: *${it.hypothesis}* Behaviour change: ${behaviourText(it)}. Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})* Value assumption: ${!it.valueBand ? 'not estimated' : (it.valueAssumption || 'not written')}.\n`;
+        md += `- **${it.name}**: *${it.hypothesis || 'Hypothesis not written yet'}* Behaviour change: ${behaviourText(it)}. Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})* Value assumption: ${!it.valueBand ? 'not estimated' : (it.valueAssumption || 'not written')}.\n`;
       });
 
       md += `\n## 4. Score Breakdown\n\n`;
       items.forEach(it => {
         md += `- **${it.name}**: ${breakdownSummary(it)}. ${verdictReason(it)}\n`;
       });
+
+      const musts = getMatching().filter(i => pileOf(i) === 'must');
+      if (musts.length) {
+        md += `\n## Must Do (not scored)\n\n`;
+        musts.forEach(it => {
+          md += `- **${it.name}**: ${mustDetail(it).reason}. Deadline: ${mustDetail(it).due}.\n`;
+        });
+      }
+
+      const finding = getMatching().filter(i => pileOf(i) === 'find');
+      if (finding.length) {
+        md += `\n## Find Out First (not scored)\n\n`;
+        finding.forEach(it => {
+          md += `- **${it.name}**: missing ${unknowns(it).join(', ')}. Next test: ${it.validation || 'not written yet'}.\n`;
+        });
+      }
 
       const ta = document.createElement('textarea');
       ta.value = md;
