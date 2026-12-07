@@ -51,7 +51,15 @@
     .crumbs a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
     .crumbs h1{font-size:1rem;letter-spacing:.16em}
     .beta-tag{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--blue);border:1px solid var(--blue);padding:1px 6px}
-    .actions{display:flex;gap:8px;align-items:center}
+    .actions{display:flex;gap:8px;align-items:center;margin-left:auto}
+    @media(max-width:480px){
+      .crumbs .tld{display:none}
+      .crumbs{gap:8px;font-size:.8rem;letter-spacing:.1em}
+      .crumbs h1{font-size:.8rem;letter-spacing:.1em}
+      .beta-tag{font-size:.62rem;padding:1px 4px}
+      .app-header .wrap{gap:8px}
+      .actions .btn.solid{padding:8px 10px}
+    }
     .menu{position:relative}
     .menu-btn{width:36px;height:36px;justify-content:center;padding:0}
     .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:16px;height:2px;background:var(--ink)}
@@ -252,7 +260,7 @@
   <header class="app-header">
     <div class="wrap">
       <div class="crumbs">
-        <a href="../">Prioritised</a>
+        <a href="../">Prioritised<span class="tld">.io</span></a>
         <span aria-hidden="true">/</span>
         <h1>Siftr</h1>
         <span class="beta-tag">Beta</span>
@@ -263,6 +271,7 @@
           <button type="button" id="menuBtn" class="btn menu-btn" onclick="toggleMenu()" aria-expanded="false" aria-controls="appMenu" aria-label="Menu"><span aria-hidden="true"></span></button>
           <nav id="appMenu" class="app-menu hidden" aria-label="Menu">
             <a href="../">Prioritised home</a>
+            <a href="../why/">Why Siftr?</a>
             <button type="button" onclick="toggleMenu(false); copyBrief()">Copy Decision Brief</button>
             <button type="button" onclick="toggleMenu(false); openImport()">Import CSV</button>
             <button type="button" onclick="toggleMenu(false); loadExamples()">Load the examples</button>
