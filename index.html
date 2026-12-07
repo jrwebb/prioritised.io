@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Siftr by Prioritised: choose what not to build</title>
 <meta name="description" content="Siftr is a sounding board for product decisions. Say what matters, size your bets against each other, and let Siftr challenge them before you choose.">
+<script>document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:'Inter';src:url('assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--red:#ff0000;--gutter:24px}
@@ -57,6 +58,12 @@ details p{max-width:62ch;margin:16px 0 0}
 .closing .wrap{border-bottom:4px solid var(--blue)}
 .closing p{max-width:56ch;margin-bottom:32px}
 footer .wrap{padding-top:32px;padding-bottom:48px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
+/* Headings and the big grey numbers fade and rise into place on scroll (not h3s) */
+:root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
+.js .reveal,.js section .wrap::before{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
+.js .reveal.in,.js section .wrap.in::before{opacity:1;transform:none}
+.js .hero .reveal,.js .hero .wrap::before{transition-delay:.25s}
+@media(prefers-reduced-motion:reduce){.js .reveal,.js section .wrap::before{opacity:1;transform:none;transition:none}}
 @media(max-width:800px){
 header .wrap>nav{gap:16px}
 header .wrap>nav a{white-space:nowrap;letter-spacing:.1em;font-size:.72rem}
@@ -103,5 +110,21 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 <section><div class="wrap"><h2>More tools coming</h2><div class="prose"><p>Siftr is the first instrument in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.</p></div></div></section>
 </main>
 <footer><div class="wrap">Prioritised.io</div></footer>
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        var wrap=e.target.closest('section .wrap');
+        if(wrap){wrap.classList.add('in');}
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
+  document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
+})();
+</script>
 </body>
 </html>
