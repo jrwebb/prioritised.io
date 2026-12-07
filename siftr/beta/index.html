@@ -65,7 +65,7 @@
     .app-menu>*:hover{background:#f2f2f2}
     .app-menu .danger{border-top:1px solid var(--ink)}
 
-    main{padding:24px 0 64px}
+    main.wrap{padding-top:48px;padding-bottom:160px}
     main>section{margin-top:48px}
     .tagline{font-size:1.1rem;max-width:62ch}
     .beta-note{margin-top:12px;font-size:.85rem;color:var(--grey)}
@@ -87,7 +87,7 @@
     .focus-grid{display:grid;grid-template-columns:1fr;gap:24px}
     @media(min-width:900px){.focus-grid{grid-template-columns:repeat(3,1fr)}}
     .focus-list{list-style:none;margin:0;padding:0}
-    .focus-list li{padding:6px 0;border-top:1px solid var(--hair);font-size:.9rem}
+    .focus-list li{padding:8px 0;border-top:1px solid var(--hair);font-size:.9rem}
     .focus-list b{font-weight:700}
     .relies{display:flex;gap:8px;align-items:center;font-size:.78rem;color:var(--grey);margin-top:4px}
 
@@ -126,19 +126,19 @@
 
     /* Bets */
     .group{margin-top:32px}
-    .group-head{border-top:1px solid var(--ink);padding-top:10px;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+    .group-head{border-top:1px solid var(--ink);padding-top:10px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
     .group-head h3{font-size:.85rem}
     .group-advice{font-size:.9rem;max-width:70ch}
     .bets{list-style:none;margin:0;padding:0}
     .bet{border-top:1px solid var(--hair);padding:16px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
     .bet-main{min-width:0}
-    .bet-name{font-weight:700;font-size:1rem;text-align:left;line-height:1.35}
+    .bet-name{font-weight:700;font-size:1rem;text-align:left;line-height:1.5}
     .bet-name:hover{text-decoration:underline;text-underline-offset:3px}
     .placement{font-size:.85rem;color:var(--blue);font-weight:700;margin-top:2px}
     .facts{margin:8px 0 0;display:grid;grid-template-columns:1fr;gap:2px 16px;font-size:.85rem}
     @media(min-width:900px){.facts{grid-template-columns:1fr 1fr}}
     .facts div{display:flex;gap:6px}
-    .facts dt{color:var(--grey);flex:none}
+    .facts dt{color:var(--blue);font-weight:600;flex:none}
     .facts dd{margin:0;min-width:0}
     .flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     .flag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--ink);padding:1px 6px}
@@ -162,11 +162,11 @@
     .eo-list .priority{margin:0}
     .callcard{border-top:1px solid var(--ink);padding:16px 0}
     .callcard .why{margin:4px 0 12px}
-    .cc-q{font-weight:700;font-size:1.05rem;margin-bottom:12px}
-    .cc-result{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--hair)}
+    .cc-q{font-weight:700;font-size:1rem;margin-bottom:12px}
+    .cc-result{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--hair)}
     .cc-result .legend{margin:0}
     .callcard>label.f{margin-top:16px}
-    .settled{border-top:1px solid var(--hair);padding:12px 0;font-size:.92rem}
+    .settled{border-top:1px solid var(--hair);padding:16px 0;font-size:.9rem}
     .settled p+p{margin-top:4px}
     details.manual-wrap{margin-top:16px}
     details.manual-wrap summary{cursor:pointer;display:inline}
@@ -175,7 +175,7 @@
     .choice{display:grid;grid-template-columns:1fr;gap:8px}
     @media(min-width:768px){.choice{grid-template-columns:1fr 1fr}}
     .choice .btn{justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:700;padding:10px 12px}
-    .priority{background:var(--blue-pale);padding:14px 16px;margin-top:12px;font-size:.95rem}
+    .priority{background:var(--blue-pale);padding:16px;margin-top:16px;font-size:.9rem}
     .priority strong{color:var(--blue)}
     .even-over{display:inline-block;background:var(--blue);color:var(--paper);font-size:.68rem;font-weight:700;letter-spacing:.12em;padding:2px 8px;margin:0 6px;vertical-align:1px}
     .priority .reason{margin-top:6px;color:var(--ink)}
@@ -183,11 +183,30 @@
     @media(min-width:768px){.manual{grid-template-columns:1fr 1fr auto}}
 
     /* Decision Brief */
-    .brief{max-width:80ch;font-size:.92rem}
-    .brief h3{font-size:.8rem;margin:24px 0 8px;border-top:1px solid var(--ink);padding-top:8px}
-    .brief ol,.brief ul{margin:0;padding-left:20px}
-    .brief li{margin:4px 0}
-    .brief .note{color:var(--grey)}
+    .brief{font-size:.9rem;background:var(--blue-pale);border-top:8px solid var(--blue);padding:24px 16px}
+    @media(min-width:768px){.brief{padding:32px}}
+    .brief-status{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;padding:2px 8px;margin-bottom:16px;border:1px solid var(--blue);color:var(--blue)}
+    .brief-status.settled{background:var(--blue);color:var(--paper)}
+    .brief-status.draft{border-color:var(--red-text);color:var(--red-text)}
+    .brief-verdict{font-size:1.5rem;line-height:1.3;font-weight:700;max-width:48ch}
+    .brief-eo{margin-top:32px;max-width:70ch}
+    .brief-eo h3{font-size:.8rem;margin-bottom:8px}
+    .brief-eo ul{margin:0;padding-left:20px}
+    .brief-eo li{margin:4px 0}
+    .brief-cols{display:grid;grid-template-columns:1fr;gap:16px;margin-top:32px}
+    @media(min-width:900px){.brief-cols{grid-template-columns:1.3fr 1fr 1fr;gap:24px}}
+    .brief-col{padding:16px}
+    .brief-col h3{font-size:.85rem;margin-bottom:8px}
+    .brief-col ol,.brief-col ul{margin:0;padding-left:20px}
+    .brief-col li{margin:8px 0}
+    .brief-col .note{display:block;color:var(--grey)}
+    .brief-col.first{background:var(--paper);border-top:4px solid var(--blue)}
+    .brief-col.first h3{color:var(--blue)}
+    .brief-col.first li::marker{font-weight:700;color:var(--blue)}
+    .brief-col.second{background:var(--paper);border-top:1px solid var(--ink)}
+    .brief-col.third{border-top:1px solid var(--hair)}
+    .brief-col.third .note,.brief-col.third li{color:var(--grey)}
+    .brief-note{margin-top:24px;color:var(--grey)}
 
     /* Dialog */
     dialog{border:1px solid var(--ink);border-top:8px solid var(--blue);padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
@@ -238,11 +257,11 @@
   </header>
 
   <main class="wrap">
-    <p class="tagline">A sounding board for product decisions. Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
-    <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with your Even/Overs. You make the call. Your data stays in this browser.</p>
+    <p class="tagline">A sounding board for product decisions.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
+    <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with your Even/Overs. You make the call.</p>
 
     <div class="steps">
-      <div class="step"><span class="step-no">1</span><h3>Say what matters</h3><p class="muted">Your users' needs, the biggest gaps in your product, your business goals and 3 or 4 Even/Overs.</p></div>
+      <div class="step"><span class="step-no">1</span><h3>Say what matters</h3><p class="muted">Your customers' needs, the biggest gaps in your product, your business goals and 3 or 4 Even/Overs.</p></div>
       <div class="step"><span class="step-no">2</span><h3>Add your bets</h3><p class="muted">Who will do what differently, how big it is compared with your other bets, and what has to be true.</p></div>
       <div class="step"><span class="step-no">3</span><h3>Decide</h3><p class="muted">Siftr groups the bets, challenges weak spots and asks you to settle the close calls. The result is a short Decision Brief.</p></div>
     </div>
@@ -255,7 +274,7 @@
       </div>
       <div id="focusView"></div>
       <form id="focusForm" class="hidden stack" onsubmit="saveFocus(event)">
-        <label class="f"><span>Who are your users?</span><input type="text" data-focus="users" placeholder="e.g. Digital news subscribers"></label>
+        <label class="f"><span>Who are your customers?</span><input type="text" data-focus="users" placeholder="e.g. Digital news subscribers"></label>
         <div class="focus-grid">
           <fieldset class="stack"><legend class="legend">Their core needs (up to 3)</legend>
             <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Keep up without wasting time">
@@ -290,7 +309,7 @@
     <!-- 2. Map -->
     <section aria-labelledby="mapHeading">
       <div class="sec-head"><h2 id="mapHeading"><span class="no">2</span>Trade-off map</h2></div>
-      <p class="sec-intro">Impact against effort. Impact is sized against your other bets, not in pounds. Select a bet to edit it.</p>
+      <p class="sec-intro">Impact against effort.<br>Impact is sized against your other bets, not in pounds. Select a bet to edit it.</p>
       <div id="sizeWarning"></div>
       <div id="map" class="map"></div>
       <div class="key" aria-label="Key">
@@ -304,14 +323,14 @@
     <!-- 3. Bets -->
     <section aria-labelledby="betsHeading">
       <div class="sec-head"><h2 id="betsHeading"><span class="no">3</span>Your bets, with challenges</h2></div>
-      <p class="sec-intro">Each bet sits in a group for a reason you can repeat. Within a group, put them in the order you would do them.</p>
+      <p class="sec-intro">Each bet sits in a group for a reason you can repeat.<br>Siftr does not rank within a group: settling the close calls in step 4 sets the order.</p>
       <div id="bets"></div>
     </section>
 
     <!-- 4. Close calls -->
     <section aria-labelledby="ccHeading">
       <div class="sec-head"><h2 id="ccHeading"><span class="no">4</span>Settle the close calls</h2></div>
-      <p class="sec-intro">Some bets compete for the same time: they serve the same need, gap or goal, or both are Contenders. For each pair, say which you would do first. Your Even/Overs should decide it.</p>
+      <p class="sec-intro">Some bets compete for the same time: they serve the same need, gap or goal, or sit in the same group. For each pair, say which you would do first. Your Even/Overs should decide it.</p>
       <div id="closeCalls"></div>
     </section>
 
@@ -377,7 +396,7 @@
           <label class="f"><span>Guardrail</span><input type="text" id="fGuardrail" placeholder="e.g. Push opt-outs must stay under 1% a week"><span class="hint">The measure that must not get worse. It tells you when to stop.</span></label>
         </fieldset>
 
-        <label class="f group-label"><span>Next step: cheapest test or thin slice</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
+        <label class="f group-label"><span>Next step: cheapest test or leanest way to validate it</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
       </div>
       <div class="dlg-foot">
         <button type="button" id="deleteBtn" class="btn quiet" onclick="deleteBet()">Delete</button>
@@ -440,7 +459,7 @@
 
     const GROUPS = [
       { id: 'quick', name: 'Quick wins', rule: 'Medium or Large impact, small effort', advice: 'Do these soon. Check nothing is hiding in the effort.' },
-      { id: 'big', name: 'Big bets', rule: 'Large impact, medium or large effort', advice: 'Worth it if what has to be true is true. Find the thin slice that tests it.' },
+      { id: 'big', name: 'Big bets', rule: 'Large impact, medium or large effort', advice: 'Worth it if what has to be true is true. Find the leanest way to validate it.' },
       { id: 'contender', name: 'Contenders', rule: 'Medium impact, medium or large effort', advice: 'These compete with each other for the same time. Settle them as close calls below.' },
       { id: 'fill', name: 'Fill-ins', rule: 'Small impact, small effort', advice: 'Fine for spare capacity. Do not let them crowd out bigger bets.' },
       { id: 'hard', name: 'Hard to justify', rule: 'Small impact, medium or large effort', advice: 'Why now? Shrink it or park it.' }
@@ -570,7 +589,7 @@
       if (effortSize(b.effort) === 'large') why.push(`${b.effort} effort`);
       if (b.oneWay && untested) why.push('hard to undo');
       const joined = why.join(', ').replace(/, ([^,]*)$/, ' and $1');
-      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test or thin slice?`, a: b.test });
+      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test or leanest way to validate it?`, a: b.test });
       if (b.highRisk) list.push({ id: 'guard', q: 'High risk. What would make you stop?', a: b.guardrail });
       const g = groupOf(b);
       if (g === 'hard') list.push({ id: 'why-now', q: 'Small impact for this much effort. Why now, and could it be smaller?' });
@@ -627,7 +646,7 @@
         }).join('') : '<li class="muted">None yet</li>'}</ul></div>`;
       };
       const needs = slots.length
-        ? `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Users:</span> ${esc(focus.users)}</p>` : ''}
+        ? `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Customers:</span> ${esc(focus.users)}</p>` : ''}
           <div class="focus-grid">${col('Needs', ['n1', 'n2', 'n3'])}${col('Gaps', ['g1', 'g2', 'g3'])}${col('Goals', ['b1', 'b2', 'b3'])}</div>`
         : '<p class="sec-intro">Optional, but it is how Siftr knows which bets compete. Without it, every bet still needs to say which customers will do what differently.</p>';
       const eoPart = `<h3 class="legend" style="margin-top:24px">Your Even/Overs</h3>
@@ -728,8 +747,6 @@
                 ${open.length ? `<div class="challenges"><h4>Siftr asks</h4><ul>${open.map(c => `<li>${esc(c.q)}<button type="button" class="link" onclick="dismiss('${b.id}','${c.id}')">Dismiss</button></li>`).join('')}</ul></div>` : ''}
                 ${done.length ? `<details class="answered"><summary>${done.length} question${done.length === 1 ? '' : 's'} answered</summary><ul>${done.map(c => `<li>${esc(c.q)} <b>${esc(c.a)}</b></li>`).join('')}</ul></details>` : ''}
                 <div class="bet-tools">
-                  <button type="button" class="btn quiet" onclick="move('${b.id}',-1)" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} up">Up</button>
-                  <button type="button" class="btn quiet" onclick="move('${b.id}',1)" ${i === items.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} down">Down</button>
                   <button type="button" class="btn" onclick="openBet('${b.id}')">Edit</button>
                 </div>
               </div>
@@ -748,7 +765,7 @@
       html += pile('Must do', 'Required work, listed by deadline and not compared with the rest.',
         p('must').sort((a, b) => (a.mustDeadline || '9999').localeCompare(b.mustDeadline || '9999')),
         b => `<dl class="facts"><div><dt>Why</dt><dd>${esc(b.mustReason)}</dd></div><div><dt>Deadline</dt><dd>${b.mustDeadline ? esc(formatDate(b.mustDeadline)) : 'None given'}</dd></div></dl>`);
-      html += pile('Find out first', 'Not yet understood well enough to compare. Answer what is missing, and it moves onto the map.',
+      html += pile('Find out first', 'Not yet understood well enough to compare.<br>Answer what is missing, and it moves onto the map.',
         p('find'),
         b => `<p class="placement" style="color:var(--red-text)">Missing: ${unknowns(b).join(', ')}.</p>${betFacts(b)}${betFlags(b)}`);
       html += pile('Parked', 'These serve none of your needs, gaps or goals. Bring one back by linking it.',
@@ -760,16 +777,6 @@
     function dismiss(id, cid) {
       const b = bets.find(x => x.id === id);
       b.dismissed = [...(b.dismissed || []), cid];
-      render();
-    }
-
-    function move(id, dir) {
-      const b = bets.find(x => x.id === id);
-      const peers = compareBets().filter(x => groupOf(x) === groupOf(b));
-      const i = peers.findIndex(x => x.id === id), j = i + dir;
-      if (j < 0 || j >= peers.length) return;
-      [b.order, peers[j].order] = [peers[j].order, b.order];
-      if (b.order === peers[j].order) b.order += dir;
       render();
     }
 
@@ -786,6 +793,7 @@
           const contenders = groupOf(a) === 'contender' && groupOf(b) === 'contender';
           if (sameLink) out.push({ a, b, why: `Both serve ${linkLabel(linkOf(a))}.` });
           else if (contenders) out.push({ a, b, why: 'Both are Contenders: medium impact for real effort.' });
+          else if (groupOf(a) === groupOf(b)) out.push({ a, b, why: `Both are in ${GROUPS.find(g => g.id === groupOf(a)).name}.` });
         }
       }
       return out.slice(0, 4);
@@ -937,14 +945,22 @@
     function renderBrief() {
       if (!bets.length) { $('brief').innerHTML = '<p class="muted">Add bets to build a brief.</p>'; return; }
       const m = briefModel(), eos = evenOvers();
-      let h = eos.length ? `<h3>Your Even/Overs</h3><ul>${eos.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul>` : '';
-      BRIEF_PARTS.forEach(([k, title]) => {
-        h += `<h3>${title} (${m[k].length})</h3>${m[k].length
-          ? `<ul>${m[k].map(x => `<li><b>${esc(x.b.name)}</b> <span class="note">${esc(x.note)}</span></li>`).join('')}</ul>`
-          : '<p class="muted">Nothing here.</p>'}`;
-      });
       const left = suggestions().length;
-      if (left) h += `<p class="muted" style="margin-top:16px">${left} close call${left === 1 ? '' : 's'} not settled yet.</p>`;
+      const parts = [[m.doFirst.length, `Do ${m.doFirst.length} first.`], [m.test.length, `Test ${m.test.length} before committing.`], [m.later.length, `Leave ${m.later.length} for later.`]]
+        .filter(x => x[0]).map(x => x[1]);
+      let h = left
+        ? `<span class="brief-status draft">Draft: ${left} close call${left === 1 ? '' : 's'} still open</span>`
+        : `<span class="brief-status settled">Settled</span>`;
+      h += `<p class="brief-verdict">${parts.join(' ')}</p>`;
+      h += '<div class="brief-cols">';
+      BRIEF_PARTS.forEach(([k, title], i) => {
+        const tag = i === 0 ? 'ol' : 'ul';
+        h += `<div class="brief-col ${['first', 'second', 'third'][i]}"><h3>${title} (${m[k].length})</h3>${m[k].length
+          ? `<${tag}>${m[k].map(x => `<li><b>${esc(x.b.name)}</b> <span class="note">${esc(x.note)}</span></li>`).join('')}</${tag}>`
+          : '<p class="muted">Nothing here.</p>'}</div>`;
+      });
+      h += '</div>';
+      if (eos.length) h += `<div class="brief-eo"><h3>Your Even/Overs</h3><ul>${eos.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul></div>`;
       $('brief').innerHTML = h;
     }
 
@@ -956,7 +972,7 @@
         md += `## ${title}\n\n${m[k].length ? m[k].map(x => `- **${x.b.name}**. ${x.note}`).join('\n') : 'Nothing here.'}\n\n`;
       });
       if (m.calls.length) md += `## Close calls\n\n${m.calls.map(d => `- **${d.w.name}** before ${d.l.name}${d.reason ? `. ${d.reason}` : ''}${d.by ? ` (Decided by: ${d.by})` : ''}`).join('\n')}\n\n`;
-      if (focusSlots().length) md += `## What matters\n\n${focus.users ? `Users: ${focus.users}\n\n` : ''}${focusSlots().map(k => `- ${linkLabel(k)}`).join('\n')}\n\n`;
+      if (focusSlots().length) md += `## What matters\n\n${focus.users ? `Customers: ${focus.users}\n\n` : ''}${focusSlots().map(k => `- ${linkLabel(k)}`).join('\n')}\n\n`;
       md += `## Detail\n\n`;
       bets.forEach(b => {
         const where = pileOf(b) === 'compare' ? groupById(groupOf(b)).name.replace(/s$/, '') : { must: 'Must do', find: 'Find out first', park: 'Parked' }[pileOf(b)];

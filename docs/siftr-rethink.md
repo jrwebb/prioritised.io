@@ -49,7 +49,7 @@ Effort counts as small (XS, S), medium (M) or large (L, XL).
 
 Every placement is one sentence the PM can repeat, e.g. "Big bet: Large impact, L effort, analogous evidence."
 
-Within a group, the team sets the order by dragging. Siftr does not rank.
+Within a group, the order comes only from settled close calls, each with a reason. There are no Up and Down buttons. Siftr does not rank.
 
 ## Challenges
 Two or three questions under each initiative, from simple rules. Examples:
@@ -69,7 +69,7 @@ Challenges can be dismissed, and the brief records whether each was answered.
 
 ## Even/Overs and close calls
 - **Even/Overs** are the team's 3 or 4 strategic trade-offs, written in step 1 next to what matters, e.g. "Keeping the subscribers we have even over winning new ones". Guidance sits behind "Help me with some Even/Overs" (copy in `docs/copy/siftr-even-overs.md`).
-- **Close calls** are pairs of bets that compete: the same need, gap or goal, or both Contenders. Siftr shows one at a time and asks "Which would you do first?"
+- **Close calls** are pairs of bets that compete: the same need, gap or goal, or the same group. Siftr shows one at a time and asks "Which would you do first?"
 - The team picks, chooses which Even/Over decides it (or none), and edits a draft reason, e.g. "We favour ideas with evidence behind them even over bold new formats: it carries less risk, even though it is more work (L against M)."
 - A settled close call puts the first bet above the other within its group. It can be undone.
 
