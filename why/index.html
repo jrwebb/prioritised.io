@@ -37,12 +37,12 @@ section.hero,section.intro{counter-increment:none}
 .hero .wrap>*{grid-column:1/-1}
 .hero h1{max-width:14ch}
 
-/* Headings fade and rise into place as they scroll into view */
+/* Headings and the big grey numbers fade and rise into place on scroll (not h3s) */
 :root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
-.js .reveal{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
+.js .reveal,.js section .wrap::before{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
 .js .hero .reveal{transition-delay:.25s}
-.js .reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+.js .reveal.in,.js section .wrap.in::before{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .reveal,.js section .wrap::before{opacity:1;transform:none;transition:none}}
 
 /* Sections */
 section{counter-increment:section}
@@ -180,14 +180,18 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 <footer><div class="wrap">Prioritised.io</div></footer>
 <script>
 (function(){
-  var heads=document.querySelectorAll('h1,h2,.steps h3');
-  if(!('IntersectionObserver' in window)){return;}
+  if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
   var io=new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        var wrap=e.target.closest('section .wrap');
+        if(wrap){wrap.classList.add('in');}
+        io.unobserve(e.target);
+      }
     });
   },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
-  heads.forEach(function(h){h.classList.add('reveal');io.observe(h);});
+  document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
 })();
 </script>
 </body>
