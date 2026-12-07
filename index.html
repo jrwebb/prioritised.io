@@ -16,8 +16,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Inter'
 header{border-top:8px solid var(--blue);border-bottom:1px solid var(--ink)}
 header .wrap{align-items:center;padding-top:16px;padding-bottom:16px}
 header a{text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-weight:700;font-size:.8rem}
-header a:first-child{grid-column:1/7;font-size:1rem}
-header a:last-child{grid-column:7/-1;justify-self:end}
+header .wrap>a:first-child{grid-column:1/7;font-size:1rem}
+header .wrap>nav{grid-column:7/-1;justify-self:end;display:flex;gap:32px}
 section{counter-increment:section}
 section .wrap{padding-top:96px;padding-bottom:96px;border-bottom:1px solid var(--ink)}
 section .wrap::before{content:counter(section,decimal-leading-zero);grid-column:1/4;grid-row:1/span 20;font-size:clamp(5rem,11vw,9rem);font-weight:700;line-height:.8;color:var(--faded);font-variant-numeric:tabular-nums}
@@ -58,6 +58,9 @@ details p{max-width:62ch;margin:16px 0 0}
 .closing p{max-width:56ch;margin-bottom:32px}
 footer .wrap{padding-top:32px;padding-bottom:48px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
 @media(max-width:800px){
+header .wrap>nav{gap:16px}
+header .wrap>nav a{white-space:nowrap;letter-spacing:.1em;font-size:.72rem}
+header .wrap>a:first-child{font-size:.9rem;letter-spacing:.12em}
 .wrap>*,section .wrap::before{grid-column:1/-1}
 section .wrap::before{grid-row:auto;margin-bottom:24px;font-size:4.5rem}
 section .wrap{padding-top:48px;padding-bottom:56px}
@@ -66,7 +69,7 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">Prioritised</a><a href="siftr/">Open Siftr</a></div></header>
+<header><div class="wrap"><a href="/">Prioritised</a><nav><a href="why/">Why Siftr</a><a href="siftr/">Open Siftr</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Product judgement in the age of fast code</p>
