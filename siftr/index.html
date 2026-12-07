@@ -232,7 +232,11 @@
     @media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
     .group-label{border-top:1px solid var(--hair);padding-top:12px}
     .radios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .radios label{display:flex;gap:8px;align-items:center;border:1px solid #8c8c8c;padding:8px 10px;font-size:.9rem}
+    .radios label{display:flex;gap:8px;align-items:flex-start;border:1px solid #8c8c8c;padding:8px 10px;font-size:.9rem}
+    .radios label>span{display:block}
+    .radios label>input{margin-top:3px}
+    .radios .def{display:block;font-size:.78rem;color:var(--grey);margin-top:2px}
+    @media(max-width:639px){.radios{grid-template-columns:1fr}}
     .radios label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
     .guide{font-size:.95rem;max-width:70ch}
     .guide ol{margin:0;padding-left:20px}
@@ -389,11 +393,11 @@
         <fieldset class="group-label">
           <legend class="legend">Impact, compared with your other bets</legend>
           <div class="radios">
-            <label><input type="radio" name="fImpact" value="S">Small</label>
-            <label><input type="radio" name="fImpact" value="M" checked>Medium</label>
-            <label><input type="radio" name="fImpact" value="L">Large</label>
+            <label><input type="radio" name="fImpact" value="S"><span><b>Small</b><span class="def">Moves the measure for a few customers.</span></span></label>
+            <label><input type="radio" name="fImpact" value="M" checked><span><b>Medium</b><span class="def">Moves it for a meaningful group of customers.</span></span></label>
+            <label><input type="radio" name="fImpact" value="L"><span><b>Large</b><span class="def">Moves it for most customers, or changes how they use the product.</span></span></label>
           </div>
-          <span class="hint">Large is for your biggest few. Not sure? Pick Medium.</span>
+          <span class="hint">Judge it by the measure above, against your other bets. Large is for your biggest few. Not sure? Pick Medium.</span>
           <label class="f" style="margin-top:12px"><span>What has to be true?</span><input type="text" id="fTrue" placeholder="e.g. At least 1 in 6 people cancelling would pause instead"><span class="hint">The assumption that makes this worth it. It becomes what you test.</span></label>
         </fieldset>
 
