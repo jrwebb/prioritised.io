@@ -99,8 +99,10 @@ The homepage (`docs/copy/home.md`) talks about pick-lists, value bands and score
 - The draft reason for a close call names both sides, e.g. "Because it carries less risk, even though it is more work (L against M)."
 - Up to 100 bets, as in the alpha.
 
+## CSV import
+The beta imports from the menu. It matches column headers to the new fields (link, customers, behaviour, impact, evidence, effort and so on), lets the PM change any match, and previews every row before importing. Blank or unreadable values get a visible default, never a silent guess: impact and effort become Medium and M, evidence becomes gut feel, and a link that matches nothing in step 1 is left unlinked (shown in red). Imported bets that lack customers or behaviour land in Find out first, as they would if added by hand. Rows with no name, duplicates and anything over 100 are skipped, and the preview says why. A template can be downloaded. The alpha's score columns are not read.
+
 ## Not in the mock-up yet
-- CSV import.
 - Group markers in `design.md` (the beta uses blue and pale blue squares for evidence, red rings for risk, and a pale blue Quick wins area).
 
 ## Open questions

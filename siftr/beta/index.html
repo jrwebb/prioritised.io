@@ -208,6 +208,19 @@
     .brief-col.third .note,.brief-col.third li{color:var(--grey)}
     .brief-note{margin-top:24px;color:var(--grey)}
 
+    /* CSV import */
+    .imp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    .dlg-body>*{min-width:0}
+    input[type=file]{max-width:100%}
+    @media(min-width:640px){.imp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+    .imp-scroll{overflow-x:auto;border:1px solid var(--hair)}
+    .imp-table{border-collapse:collapse;width:100%;font-size:.8rem;min-width:620px}
+    .imp-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+    .imp-table td{padding:8px;border-top:1px solid var(--hair);vertical-align:top}
+    .imp-table tr.skip td{color:var(--grey)}
+    .imp-red{color:var(--red-text)}
+    .imp-grey{color:var(--grey)}
+
     /* Dialog */
     dialog{border:1px solid var(--ink);border-top:8px solid var(--blue);padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
     dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -248,6 +261,7 @@
             <a href="../../">Prioritised home</a>
             <a href="../">Siftr alpha (scored version)</a>
             <button type="button" onclick="toggleMenu(false); copyBrief()">Copy Decision Brief</button>
+            <button type="button" onclick="toggleMenu(false); openImport()">Import CSV</button>
             <button type="button" onclick="toggleMenu(false); loadExamples()">Load the examples</button>
             <button type="button" class="danger" onclick="toggleMenu(false); clearAll()">Clear everything</button>
           </nav>
@@ -406,6 +420,41 @@
         </div>
       </div>
     </form>
+  </dialog>
+
+  <!-- Import bets from a CSV file -->
+  <dialog id="importDialog" aria-labelledby="importHeading">
+    <div class="dlg-head">
+      <h2 id="importHeading">Import bets from CSV</h2>
+      <button type="button" class="btn quiet" onclick="closeImport()" aria-label="Close">Close</button>
+    </div>
+    <div class="dlg-body">
+      <p class="muted">Bring in a list from a spreadsheet or backlog export. Your file stays in this browser. Link each bet to a need, gap or goal using the wording from step 1, or write Must do.</p>
+      <div>
+        <button type="button" class="btn" onclick="downloadTemplate()">Download CSV template</button>
+      </div>
+      <div class="imp-grid">
+        <label class="f"><span>Choose a .csv file</span><input type="file" id="impFile" accept=".csv,text/csv" onchange="importFile(event)"></label>
+        <label class="f"><span>Or paste CSV</span><textarea id="impText" rows="3" oninput="importText(this.value)" placeholder="Name,Why do it,Impact,Effort&#10;Pause subscription,Gap 1,Large,S"></textarea></label>
+      </div>
+      <div id="impMapWrap" class="hidden">
+        <h3 style="font-size:.85rem;margin-bottom:8px">Match your columns</h3>
+        <div id="impMap" class="imp-grid"></div>
+      </div>
+      <div id="impPreviewWrap" class="hidden">
+        <h3 style="font-size:.85rem;margin-bottom:8px">Preview</h3>
+        <p id="impSummary" style="margin-bottom:8px"></p>
+        <div class="imp-scroll"><table class="imp-table"><thead><tr><th>Name</th><th>Why do it</th><th>Impact</th><th>Effort</th><th>Evidence</th><th>Notes</th></tr></thead><tbody id="impBody"></tbody></table></div>
+        <label class="relies" style="margin-top:12px"><input type="checkbox" id="impReplace" onchange="buildImport()"> Replace my current bets (step 1 and your Even/Overs stay)</label>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <span></span>
+      <div class="actions">
+        <button type="button" class="btn" onclick="closeImport()">Cancel</button>
+        <button type="button" id="impGo" class="btn solid" onclick="confirmImport()" disabled>Import bets</button>
+      </div>
+    </div>
   </dialog>
 
   <!-- Editorial guidance: docs/copy/siftr-even-overs.md -->
@@ -1069,6 +1118,197 @@
       closeBet();
       toast('Deleted');
       render();
+    }
+
+    // CSV IMPORT
+    const IMPORT_FIELDS = [
+      { key: 'name', label: 'Name *', aliases: ['name', 'title', 'bet', 'initiative', 'feature', 'idea', 'project', 'epic name', 'summary'] },
+      { key: 'link', label: 'Why do it', aliases: ['why do it', 'linked to', 'link', 'serves', 'need gap or goal', 'need', 'goal', 'gap', 'objective', 'okr', 'theme'] },
+      { key: 'customers', label: 'Which customers', aliases: ['which customers', 'customers', 'who', 'audience', 'segment', 'target customers'] },
+      { key: 'behaviour', label: 'Behaviour change', aliases: ['behaviour change', 'behaviour', 'behavior change', 'behavior', 'will', 'hypothesis'] },
+      { key: 'measure', label: 'Measure', aliases: ['measure', 'metric', 'success metric', 'behaviour measure'] },
+      { key: 'impact', label: 'Impact', aliases: ['impact', 'size of impact', 'value', 'benefit'] },
+      { key: 'mustBeTrue', label: 'What has to be true', aliases: ['what has to be true', 'has to be true', 'assumption', 'key assumption'] },
+      { key: 'evidence', label: 'Evidence', aliases: ['evidence', 'confidence', 'proof'] },
+      { key: 'effort', label: 'Effort', aliases: ['effort', 'size', 't-shirt', 'sizing', 'estimate', 'complexity'] },
+      { key: 'oneWay', label: 'Hard to undo', aliases: ['hard to undo', 'one way door', 'one-way door', 'irreversible', 'reversibility'] },
+      { key: 'highRisk', label: 'High risk', aliases: ['high risk', 'risk', 'risky'] },
+      { key: 'guardrail', label: 'Guardrail', aliases: ['guardrail', 'counter metric', 'counter-metric', 'protect'] },
+      { key: 'test', label: 'Next step', aliases: ['next step', 'test', 'experiment', 'validation', 'cheapest test'] },
+      { key: 'mustReason', label: 'Why it is a must', aliases: ['why it is a must', 'must reason', 'reason'] },
+      { key: 'mustDeadline', label: 'Deadline', aliases: ['deadline', 'due', 'due date', 'date'] }
+    ];
+    const TEMPLATE_HEADERS = ['Name', 'Why do it', 'Which customers', 'Behaviour change', 'Measure', 'Impact', 'What has to be true', 'Evidence', 'Effort', 'Hard to undo', 'High risk', 'Guardrail', 'Next step', 'Why it is a must', 'Deadline'];
+    const TEMPLATE_ROWS = [
+      ['1-Click Subscription Pause', 'Gap 1', 'Subscribers about to cancel', 'Pause instead of cancelling', 'Cancellations a month', 'Large', 'At least 1 in 6 people cancelling would pause instead', 'qualitative', 'S', 'no', 'no', '', 'Fake-door button in the cancellation flow for 2 weeks', '', ''],
+      ['New payments regulation', 'Must do', '', '', '', 'Medium', '', 'tested', 'M', 'no', 'no', '', '', 'Required by the regulator', '2027-03-31']
+    ];
+    let imp = { headers: [], rows: [], map: {}, records: [] };
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = '', quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (quoted) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') quoted = false;
+          else cell += ch;
+        } else if (ch === '"') quoted = true;
+        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+        else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim()); rows.push(row); row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows.filter(r => r.some(c => c.length));
+    }
+    const plain = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+    function openImport() {
+      imp = { headers: [], rows: [], map: {}, records: [] };
+      $('impFile').value = '';
+      $('impText').value = '';
+      $('impMapWrap').classList.add('hidden');
+      $('impPreviewWrap').classList.add('hidden');
+      $('impReplace').checked = false;
+      $('impGo').disabled = true;
+      $('importDialog').showModal();
+    }
+    function closeImport() { $('importDialog').close(); }
+
+    function importFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { $('impText').value = ''; importText(String(reader.result || '').replace(/^﻿/, '')); };
+      reader.readAsText(f);
+    }
+    function importText(text) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) {
+        imp.headers = []; imp.rows = [];
+        $('impMapWrap').classList.add('hidden');
+        $('impPreviewWrap').classList.add('hidden');
+        $('impGo').disabled = true;
+        return;
+      }
+      imp.headers = rows[0];
+      imp.rows = rows.slice(1);
+      const used = new Set();
+      imp.map = {};
+      IMPORT_FIELDS.forEach(f => {
+        const hit = imp.headers.findIndex((h, i) => !used.has(i) && f.aliases.map(plain).includes(plain(h)));
+        imp.map[f.key] = hit;
+        if (hit >= 0) used.add(hit);
+      });
+      renderImportMap();
+      buildImport();
+    }
+    function renderImportMap() {
+      $('impMap').innerHTML = IMPORT_FIELDS.map(f => `<label class="f"><span>${f.label}</span>
+        <select onchange="setImportMap('${f.key}', this.value)"><option value="-1">Not in my file</option>${imp.headers.map((h, i) => `<option value="${i}" ${imp.map[f.key] === i ? 'selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('')}</select></label>`).join('');
+      $('impMapWrap').classList.remove('hidden');
+    }
+    function setImportMap(key, idx) { imp.map[key] = Number(idx); buildImport(); }
+
+    // Readers for each value. Anything we cannot read gets a default and a note, never a silent guess.
+    const readImpact = t => { const v = plain(t); return { s: 'S', small: 'S', low: 'S', m: 'M', medium: 'M', med: 'M', l: 'L', large: 'L', high: 'L', big: 'L' }[v] || null; };
+    const readEffort = t => { const v = plain(t); return { xs: 'XS', 'extra small': 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', 'extra large': 'XL' }[v] || null; };
+    function readEvidence(t) {
+      const v = plain(t);
+      if (!v) return null;
+      if (/tested|experiment|a b|data/.test(v)) return 'tested';
+      if (/analog/.test(v)) return 'analogous';
+      if (/qual|interview|research|survey|ticket/.test(v)) return 'qual';
+      if (/gut|hunch|guess|opinion/.test(v)) return 'gut';
+      return null;
+    }
+    const readYes = t => /^(y|yes|true|1|x)$/.test(plain(t));
+    function readDate(t) {
+      const v = String(t || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+      const m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+    }
+    function readLink(t) {
+      const v = plain(t);
+      if (!v) return { link: '' };
+      if (/^(must|must do|mandatory|compliance|legal)$/.test(v)) return { link: 'must' };
+      if (/^(none|park|parked|serves none)$/.test(v)) return { link: 'none' };
+      const code = v.match(/^(need|gap|goal|n|g|b) ?([1-3])$/);
+      if (code) {
+        const key = { need: 'n', gap: 'g', goal: 'b' }[code[1]] || code[1];
+        if (focus[key + code[2]]) return { link: key + code[2] };
+      }
+      const slots = focusSlots();
+      const hit = slots.find(k => plain(focus[k]) === v) || slots.find(k => v.length >= 4 && (plain(focus[k]).includes(v) || v.includes(plain(focus[k]))));
+      return hit ? { link: hit } : { link: '', note: { red: true, t: 'Not matched to anything in step 1, so it is not linked' } };
+    }
+
+    function buildImport() {
+      const have = new Set($('impReplace').checked ? [] : bets.map(b => plain(b.name)));
+      let room = MAX_BETS - ($('impReplace').checked ? 0 : bets.length);
+      const seen = new Set(have);
+      imp.records = imp.rows.map((row, n) => {
+        const cell = k => imp.map[k] >= 0 ? (row[imp.map[k]] || '').trim() : '';
+        const notes = [];
+        const name = cell('name');
+        if (!name) return { skip: 'No name', n };
+        if (seen.has(plain(name))) return { name, skip: 'Already in your list', n };
+        if (room <= 0) return { name, skip: `Over the limit of ${MAX_BETS}`, n };
+        const lk = readLink(cell('link'));
+        if (lk.note) notes.push(lk.note);
+        let impact = readImpact(cell('impact'));
+        if (!impact) { impact = 'M'; notes.push({ t: 'Impact set to Medium' }); }
+        let effort = readEffort(cell('effort'));
+        if (!effort) { effort = 'M'; notes.push({ t: 'Effort set to M' }); }
+        let evidence = readEvidence(cell('evidence'));
+        if (!evidence) { evidence = 'gut'; notes.push({ t: 'Evidence set to gut feel' }); }
+        seen.add(plain(name)); room--;
+        return { n, name, notes, rec: {
+          id: 'b' + Date.now() + '_' + n, name, link: lk.link,
+          mustReason: cell('mustReason'), mustDeadline: readDate(cell('mustDeadline')),
+          customers: cell('customers'), behaviour: cell('behaviour'), measure: cell('measure'),
+          impact, mustBeTrue: cell('mustBeTrue'), evidence, effort,
+          oneWay: readYes(cell('oneWay')), highRisk: readYes(cell('highRisk')),
+          guardrail: cell('guardrail'), test: cell('test'), order: 0, dismissed: []
+        } };
+      });
+      const ok = imp.records.filter(r => r.rec), skipped = imp.records.length - ok.length;
+      $('impSummary').innerHTML = `<b>${ok.length}</b> bet${ok.length === 1 ? '' : 's'} will be imported${skipped ? `, <span class="imp-red">${skipped} skipped</span>` : ''}. ${ok.length ? 'Bets without a link, customers or behaviour go to Find out first.' : ''}`;
+      $('impBody').innerHTML = imp.records.slice(0, 100).map(r => {
+        if (!r.rec) return `<tr class="skip"><td>${esc(r.name || '(blank)')}</td><td colspan="4"></td><td class="imp-red">Skipped: ${esc(r.skip)}</td></tr>`;
+        const x = r.rec, link = x.link === 'must' ? 'Must do' : x.link === 'none' ? 'Serves none' : x.link ? linkLabel(x.link) : 'Not linked';
+        return `<tr><td>${esc(x.name)}</td><td>${esc(link)}</td><td>${IMPACT[x.impact]}</td><td>${x.effort}</td><td>${EVIDENCE_SHORT[x.evidence]}</td><td>${r.notes.map(t => `<span class="${t.red ? 'imp-red' : 'imp-grey'}">${esc(t.t)}</span>`).join('<br>')}</td></tr>`;
+      }).join('');
+      $('impPreviewWrap').classList.remove('hidden');
+      $('impGo').disabled = !ok.length;
+    }
+
+    function confirmImport() {
+      const ok = imp.records.filter(r => r.rec).map(r => r.rec);
+      if (!ok.length) return;
+      if ($('impReplace').checked) {
+        if (bets.length && !confirm(`Replace your ${bets.length} current bet${bets.length === 1 ? '' : 's'}? Their close calls will be removed too.`)) return;
+        bets = []; eo = { decided: [], skipped: [] };
+      }
+      let order = Math.max(0, ...bets.map(b => b.order || 0));
+      ok.forEach(b => { b.order = ++order; bets.push(b); });
+      closeImport();
+      toast(`Imported ${ok.length} bet${ok.length === 1 ? '' : 's'}`);
+      render();
+    }
+
+    function downloadTemplate() {
+      const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+      const csv = [TEMPLATE_HEADERS, ...TEMPLATE_ROWS].map(r => r.map(q).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'siftr-beta-template.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function loadExamples() {
