@@ -5,6 +5,7 @@ Tools for product managers. Siftr is the first.
 - `index.html`: homepage (leads with Siftr)
 - `siftr/index.html`: the Siftr tool
 - `siftr/alpha/index.html`: the earlier scored version, kept unlinked
+- `spottr/`: built output of Spottr (source in the jrwebb/spottr repo; rebuild there with `npm run build` and copy `dist/` here)
 - `docs/`: copy, design notes, roadmap
 
 ## Stack
