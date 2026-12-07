@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siftr: Product Trade-Off &amp; Prioritisation Matrix</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Swiss theme: every Tailwind palette resolves to neutral greys; accent colours are applied in CSS
+    const neutral = {50:'#fafafa',100:'#f2f2f2',200:'#dddddd',300:'#c4c4c4',400:'#8c8c8c',500:'#555555',600:'#444444',700:'#222222',800:'#111111',900:'#000000',950:'#000000'};
+    const square = {none:'0',sm:'0',DEFAULT:'0',md:'0',lg:'0',xl:'0','2xl':'0','3xl':'0',full:'0'};
+    const face = ['Inter', 'Helvetica', 'Arial', 'sans-serif'];
+    tailwind.config = {
+      theme: {
+        borderRadius: square,
+        boxShadow: {none:'none',xs:'none',sm:'none',DEFAULT:'none',md:'none',lg:'none',xl:'none'},
+        fontFamily: { sans: face, mono: face },
+        extend: {
+          colors: { slate: neutral, emerald: neutral, indigo: neutral, amber: neutral, rose: neutral, purple: neutral },
+          fontWeight: { medium:'400', semibold:'700' },
+          letterSpacing: { tight:'0.1em', wide:'0.1em', wider:'0.12em' }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    @font-face{font-family:'Inter';src:url('../../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+    :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--blue-tint:#C9DFF4;--red:#ff0000;--red-text:#D00000}
+    body{font-family:'Inter',Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+    h1,h2,h3,h4,th{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+    :focus-visible{outline:2px solid var(--blue)!important;outline-offset:2px}
+
+    /* Panels are divided by rules, not boxed */
+    .wire-box{background:var(--paper);border-top:1px solid var(--ink)}
+    .fixed>.wire-box{border:1px solid var(--ink)}
+
+    .wire-btn{border:1px solid var(--ink)!important;background:var(--paper);color:var(--ink);text-transform:uppercase;letter-spacing:.1em;font-size:.75rem!important;font-weight:700!important}
+    .wire-btn:hover{background:#f2f2f2}
+    .wire-btn.btn-solid{background:var(--ink);color:var(--paper)}
+    .wire-btn.btn-solid:hover{background:#333}
+
+    input,select,textarea{border:1px solid #8c8c8c!important;border-radius:0!important;background-color:var(--paper)!important;color:var(--ink)!important}
+    input:focus,select:focus,textarea:focus{border-color:var(--ink)!important}
+    input[type=checkbox]{accent-color:var(--ink)}
+
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-track{background:#f2f2f2}
+    ::-webkit-scrollbar-thumb{background:#8c8c8c}
+
+    /* Global Fixed-Position Tooltip Portal */
+    #global-tooltip{position:fixed;z-index:99999;pointer-events:none;max-width:310px;background:var(--ink);color:var(--paper);border-top:4px solid var(--blue);padding:.7rem .9rem;font-size:.82rem;line-height:1.5;opacity:0;transition:opacity .12s ease}
+    #global-tooltip.visible{opacity:1}
+
+    /* Masthead */
+    .app-header{background:var(--paper);border-top:8px solid var(--blue);border-bottom:1px solid var(--ink)}
+    .crumbs{display:flex;align-items:baseline;gap:12px;text-transform:uppercase;letter-spacing:.16em;font-size:1rem}
+    .crumbs a{font-weight:400;text-underline-offset:4px}
+    .crumbs a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+    .crumbs h1{font-size:1rem;font-weight:700;letter-spacing:.16em}
+    .menu-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+    .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:16px;height:2px;background:var(--ink)}
+    .menu-btn span{position:relative}
+    .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+    .menu-btn span::before{top:-5px}
+    .menu-btn span::after{top:5px}
+    .app-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:260px;background:var(--paper);border:1px solid var(--ink);border-top:4px solid var(--blue)}
+    .app-menu>*{display:block;width:100%;padding:14px 16px;text-align:left;text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;font-weight:700}
+    .app-menu>*+*{border-top:1px solid var(--hair)}
+    .app-menu>*:hover{background:#f2f2f2}
+    .app-menu .menu-danger{border-top:1px solid var(--ink)}
+    .tagline{font-size:1.05rem;max-width:62ch}
+
+    /* The four steps */
+    .step{border-top:4px solid var(--ink);padding-top:12px}
+    .step-no{display:block;font-size:4.5rem;line-height:1;font-weight:700;color:var(--blue);margin-bottom:12px}
+    .step-title{font-size:.875rem;font-weight:700;line-height:1.4;margin-bottom:8px}
+    @media (min-width:1024px){.step-title{min-height:2.8em}}
+    @media (max-width:1023px){header.app-header{position:static}}
+
+    /* Tabs: uppercase text with a red indicator rule */
+    .tab-bar{border-bottom:1px solid var(--ink)}
+    .tab-btn{background:transparent!important;color:var(--grey)!important;border:0!important;border-bottom:4px solid transparent!important;padding-left:0!important;padding-right:0!important;margin-right:24px;text-transform:uppercase;letter-spacing:.1em;font-size:.75rem!important;text-align:left;white-space:normal!important}
+    .tab-btn[aria-selected="true"]{color:var(--ink)!important;border-bottom-color:var(--blue)!important}
+    #tabMatrix,#tabVisualMap,#tabDecisionBrief{margin-top:0!important}
+    #tabMatrix>.wire-box,#tabDecisionBrief>.wire-box{border-top:0}
+    #tabVisualMap .wire-box{border-top:0}
+    #tabVisualMap{padding-top:8px}
+
+    /* Verdict markers: square plus the word */
+    .verdict{border:0!important;background:transparent!important;color:var(--ink)!important;padding-left:0!important;padding-right:0!important;justify-content:flex-start!important;display:inline-flex;align-items:center;gap:8px}
+    .verdict::before,.key{content:"";display:inline-block;width:10px;height:10px;flex:none;border:1px solid var(--ink);background:var(--ink)}
+    .verdict-build{color:var(--blue)!important}
+    .verdict-build::before,.key.verdict-build{background:var(--blue);border-color:var(--blue)}
+    .verdict-test::before,.key.verdict-test{background:var(--blue-tint);border-color:var(--blue)}
+    .verdict-defer::before,.key.verdict-defer{background:#b3b3b3;border-color:#b3b3b3}
+    .verdict-no,.legend-no{color:var(--red-text)!important}
+    .verdict-no::before,.key.verdict-no{background:var(--paper);border-color:var(--red-text)}
+
+    /* "To check" notes from CSV import: red means caution */
+    .check-note{color:var(--red-text)!important}
+    .blank-note{color:var(--grey)!important}
+    .wire-btn.review-btn{color:var(--red-text)!important;border-color:var(--red-text)!important}
+    .wire-btn.review-btn[aria-pressed="true"]{background:var(--red-text)!important;color:var(--paper)!important}
+
+    /* Blue highlights: tags, values, summary figures and the priority statement */
+    .tag-label,.value-accent{color:var(--blue)!important}
+    #kpiTopName,#kpiTotalAnnualValue,#kpiBuildNowCount,#kpiPrototypeCount{color:var(--blue)!important}
+    .priority-box{background:#EFF6FD!important}
+    .priority-box strong,.priority-box>span{color:var(--blue)!important;font-weight:700}
+    .priority-box .even-over{background:var(--blue)!important;color:var(--paper)!important}
+    .rank-top{border-bottom:3px solid var(--blue)}
+    .risk-high{border-left:4px solid var(--red)!important}
+    /* Area badge colour choice has no effect in a one-accent palette */
+    #prefAreasList select{display:none}
+
+    /* Name above each matrix drop-down */
+    #matrixTableBody .field{display:block}
+    #matrixTableBody .field>span{display:block;margin-bottom:2px;font-size:.7rem;line-height:1rem;color:var(--grey)}
+    #matrixTableBody .field>select{display:block;width:100%}
+
+    /* Wide screens: column headings stay below the app header while rows scroll */
+    @media (min-width: 1280px) {
+      #tabMatrix>.wire-box{overflow:visible}
+      #tabMatrix thead th{position:sticky;top:68px;z-index:20;background:var(--paper);box-shadow:inset 0 -1px 0 var(--ink)}
+    }
+
+    /* Below desktop width, each matrix row becomes a stacked card */
+    @media (max-width: 1279px) {
+      #tabMatrix table, #matrixTableBody { display: block; width: 100%; }
+      #tabMatrix thead { display: none; }
+      #matrixTableBody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1rem; row-gap: 0.9rem; padding: 1.5rem 0; }
+      #matrixTableBody td { display: block; padding: 0; min-width: 0; text-align: left; }
+      #matrixTableBody td[colspan] { grid-column: 1 / -1; }
+      #matrixTableBody td:nth-child(1) { grid-column: 1; grid-row: 1; }
+      #matrixTableBody td:nth-child(1) > div { flex-direction: row; align-items: center; }
+      #matrixTableBody td:nth-child(7) { grid-column: 2; grid-row: 1; text-align: right; }
+      #matrixTableBody td:nth-child(2) { grid-column: 1 / -1; }
+      #matrixTableBody .truncate:not(select) { white-space: normal; }
+      #matrixTableBody td:nth-child(n+3):nth-child(-n+6)::before { display: block; margin-bottom: 0.35rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #555555; }
+      #matrixTableBody td:nth-child(3)::before { content: 'Reach & value'; }
+      #matrixTableBody td:nth-child(4)::before { content: 'Engagement / retention & strategy'; }
+      #matrixTableBody td:nth-child(5)::before { content: 'Effort & evidence'; }
+      #matrixTableBody td:nth-child(6)::before { content: 'Door, risk & verdict'; }
+    }
+    @media (max-width: 639px) {
+      #matrixTableBody td:nth-child(n+3):nth-child(-n+6) { grid-column: 1 / -1; }
+    }
+    /* Our own dropdown arrow, so it can sit in from the border */
+    select {
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000000' stroke-width='1.6'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: right 9px center !important;
+      padding-right: 26px !important;
+    }
+    /* Stacked dropdowns in the matrix share one weight and size */
+    #matrixTableBody td:nth-child(n+3) select { font-size: 0.75rem; font-weight: 400 !important; }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-black selection:text-white">
+
+  <!-- Top Masthead -->
+  <header class="app-header sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="crumbs">
+        <a href="../../">Prioritised</a>
+        <span aria-hidden="true">/</span>
+        <h1>Siftr</h1>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="guideToggleBtn" onclick="toggleGuideBanner()" aria-expanded="true" class="wire-btn px-3 py-2">
+          <span id="guideToggleText">Hide Guide</span>
+        </button>
+        <button onclick="openInitiativeModal()" class="wire-btn btn-solid px-3 py-2">Add Initiative</button>
+        <div class="relative">
+          <button type="button" id="menuBtn" onclick="toggleMenu()" aria-expanded="false" aria-controls="appMenu" aria-label="Menu" class="wire-btn menu-btn">
+            <span aria-hidden="true"></span>
+          </button>
+          <nav id="appMenu" class="app-menu hidden" aria-label="Menu">
+            <a href="../../">Prioritised home</a>
+            <button type="button" onclick="toggleMenu(false); openPreferencesModal()">Preferences &amp; Rubrics</button>
+            <button type="button" onclick="toggleMenu(false); openCsvImportModal()">Import CSV</button>
+            <button type="button" class="menu-danger" onclick="toggleMenu(false); clearAllInitiatives()">Clear Table</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <p class="tagline">Make smarter trade-offs. Decide what to build now, what to test first, and what to leave behind.</p>
+
+    <!-- Collapsible Wrapper: "How Siftr Works & Rubric Guide" -->
+    <div id="unifiedGuideWrapper" class="space-y-10">
+      
+      <!-- How Siftr Works & Rubric Guide Panel -->
+      <section id="rubricGuideBanner" class="pt-0">
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">How Siftr scores and de-risks product bets</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Instead of arbitrary 1–10 sliders, Siftr asks which customer behaviour you expect to change, then uses concrete pick-lists, a rough value band and evidence confidence, and checks whether the bet can be reversed or needs a small validation step first. It compares bets and exposes assumptions; it does not forecast revenue.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+            <!-- Card 1 -->
+            <div class="step">
+              <span class="step-no">1</span>
+              <h4 class="step-title">Siftr Composite Score</h4>
+              <p class="text-slate-600 leading-relaxed">
+                Combines <strong>Acquisition Volume</strong>, <strong>Engagement &amp; Retention</strong>, <strong>Strategic Fit</strong>, and a <strong>Value Band</strong> (£ a year), multiplied by <strong>Evidence Confidence</strong> (0.5× to 1.0×), reduced for larger <strong>Delivery Effort</strong> (XS 1.0× to XL 0.75×), and adjusted for <strong>Reversibility</strong> and <strong>Risk</strong>.
+              </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="step">
+              <span class="step-no">2</span>
+              <h4 class="step-title">Reversibility (Doors)</h4>
+              <p class="text-slate-600 leading-relaxed">
+                <strong>Type 2 (Two-Way Door):</strong> Easy to roll back via a feature flag or A/B test. <strong>Type 1 (One-Way Door):</strong> Pricing changes, billing migrations, or public commitments that are costly to undo and require higher evidence first.
+              </p>
+            </div>
+
+            <!-- Card 3: Counter-Metric Guardrail -->
+            <div class="step">
+              <span class="step-no">3</span>
+              <h4 class="step-title">Counter-Metric Guardrail</h4>
+              <p class="text-slate-600 leading-relaxed">
+                The vital customer or commercial metric that <strong>must not degrade</strong> while chasing your primary goal. <em>Examples:</em> lifting trial starts without hurting 30-day renewal, adding alerts without raising opt-outs, or speeding up pages without cutting ad yield.
+              </p>
+            </div>
+
+            <!-- Card 4: Validation / Thin-Slice Step -->
+            <div class="step">
+              <span class="step-no">4</span>
+              <h4 class="step-title">Validation / Thin-Slice Step</h4>
+              <p class="text-slate-600 leading-relaxed">
+                The <strong>smallest, cheapest experiment</strong> to test your riskiest assumption before committing full engineering capacity. <em>Examples:</em> a fake-door button test, interactive Figma prototype, manual concierge trial, or 10% traffic holdout.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="scoringNotice" class="hidden border-t-4 border-[#1F4FBF] py-3 flex flex-wrap items-center justify-between gap-3 text-sm" role="status">
+      <p>Scoring has changed. Money is now a value band, so scores and verdicts may differ. Check any bands converted from your earlier figures. Select "Why?" under a score to see how it is worked out.</p>
+      <button type="button" onclick="dismissScoringNotice()" class="wire-btn px-3 py-2">Dismiss</button>
+    </div>
+
+    <!-- User needs and gaps: sift before scoring -->
+    <section class="wire-box py-4" aria-labelledby="focusHeading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="focusHeading" class="text-base font-semibold">Before you score: what matters?</h2>
+          <p id="focusSummary" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <button type="button" id="focusToggleBtn" onclick="toggleFocus()" aria-controls="focusForm" class="wire-btn px-3 py-2"></button>
+      </div>
+      <div id="focusForm" class="hidden mt-4 space-y-4 text-sm">
+        <label class="block"><span class="block mb-1">Who are your users?</span><input type="text" data-focus="users" placeholder="e.g. Monthly subscribers who read on their phones" class="w-full px-3 py-2"></label>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <fieldset class="space-y-2"><legend class="mb-1">Their core needs (up to 3)</legend>
+            <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Keep up without wasting time" class="w-full px-3 py-2">
+            <input type="text" data-focus="n2" aria-label="Need 2" class="w-full px-3 py-2">
+            <input type="text" data-focus="n3" aria-label="Need 3" class="w-full px-3 py-2">
+          </fieldset>
+          <fieldset class="space-y-2"><legend class="mb-1">Biggest gaps in your product (up to 3)</legend>
+            <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. No way to pause a subscription" class="w-full px-3 py-2">
+            <input type="text" data-focus="g2" aria-label="Gap 2" class="w-full px-3 py-2">
+            <input type="text" data-focus="g3" aria-label="Gap 3" class="w-full px-3 py-2">
+          </fieldset>
+          <fieldset class="space-y-2"><legend class="mb-1">Business goals (up to 3)</legend>
+            <div>
+              <input type="text" data-focus="b1" aria-label="Goal 1" placeholder="e.g. Cut payment processing costs" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b1" aria-label="Goal 1 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+            <div>
+              <input type="text" data-focus="b2" aria-label="Goal 2" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b2" aria-label="Goal 2 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+            <div>
+              <input type="text" data-focus="b3" aria-label="Goal 3" class="w-full px-3 py-2">
+              <label class="flex items-center gap-2 mt-1 text-xs text-slate-600"><input type="checkbox" data-relies="b3" aria-label="Goal 3 relies on customers behaving differently">Relies on customers behaving differently</label>
+            </div>
+          </fieldset>
+        </div>
+        <button type="button" onclick="saveFocus()" class="wire-btn btn-solid px-4 py-2">Save</button>
+      </div>
+    </section>
+
+    <!-- Executive KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- KPI 1: Top Priority -->
+      <div class="wire-box py-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top Recommended Bet</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Highest Siftr Score:</strong> Balances Acquisition, Engagement/Retention, Strategic Fit, and Evidence Confidence against Delivery Effort and Guardrail Risk.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div>
+          <div id="kpiTopName" class="text-base font-semibold text-slate-900 line-clamp-1">None yet</div>
+          <div class="flex items-center gap-2 mt-2">
+            <span id="kpiTopScore" class="text-xs font-mono font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md">Score: 0</span>
+            <span id="kpiTopArea" class="text-xs font-medium text-slate-600 truncate">Acquisition</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Initiatives with no behaviour measure -->
+      <div class="wire-box py-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Missing a Measure</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Behaviour measure:</strong> These have no measure, today's figure and target for the customer behaviour they should change.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiTotalAnnualValue" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span id="kpiBandCheck" class="text-xs text-slate-500"></span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Ready to Build -->
+      <div class="wire-box py-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ready to Build Now</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Build Now Verdict:</strong> High-scoring bets backed by solid evidence (≥0.7× confidence) that can move straight into product delivery.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiBuildNowCount" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">Validated Bets</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Prototype / Test First -->
+      <div class="wire-box py-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Prototype / Test First</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700 focus:outline-none"
+            data-tooltip="<strong>Discovery Gate:</strong> High-potential ideas with low evidence confidence (0.5× Gut Feel) or hard-to-reverse Type 1 doors. Run a thin-slice test before full build.">
+            <i data-lucide="info" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <span id="kpiPrototypeCount" class="text-2xl font-bold text-slate-900 font-mono">0</span>
+          <span class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">De-Risk First</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Navigation Tabs & Product Area / Verdict Filters -->
+    <div class="space-y-4">
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-start gap-2 text-sm">
+        <div class="relative w-full sm:w-56">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Search initiatives..." class="w-full pl-9 pr-3 py-1.5 text-sm focus:outline-none">
+        </div>
+
+        <div class="inline-flex items-center gap-1.5">
+          <select id="filterArea" onchange="handleFilterAreaChange(this)" aria-label="Filter by Product Area" class="px-3 py-1.5 text-sm font-medium focus:outline-none">
+            <!-- Populated dynamically from Preferences -->
+          </select>
+          <button type="button" onclick="openPreferencesModal('areas')" title="Customise Product Areas" class="wire-btn p-2 bg-white hover:bg-slate-50 text-slate-700">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <select id="filterVerdict" onchange="renderAll()" aria-label="Filter by Verdict" class="px-3 py-1.5 text-sm font-medium focus:outline-none">
+          <option value="ALL">All Verdicts</option>
+          <option value="Build Now">Build Now</option>
+          <option value="Prototype / Test First">Prototype / Test First</option>
+          <option value="Defer">Defer</option>
+          <option value="Do Not Do">Do Not Do</option>
+        </select>
+
+        <button type="button" id="filterReviewBtn" onclick="toggleReviewFilter()" aria-pressed="false" class="wire-btn review-btn hidden px-3 py-2"></button>
+        <button type="button" id="markAllBtn" onclick="markAllShownChecked()" class="wire-btn hidden px-3 py-2"></button>
+      </div>
+
+      <!-- 3 Streamlined Folder Tabs -->
+      <div class="tab-bar">
+        <nav class="flex items-center flex-wrap gap-1.5" aria-label="Siftr Views">
+          <button onclick="switchTab('tabMatrix')" id="btnTabMatrix" aria-selected="true" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-800 bg-slate-800 text-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="table-2" class="w-4 h-4 text-amber-300 tab-icon"></i>
+            <span>1. Prioritisation Matrix</span>
+          </button>
+
+          <button onclick="switchTab('tabVisualMap')" id="btnTabVisualMap" aria-selected="false" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="scatter-chart" class="w-4 h-4 text-slate-600 tab-icon"></i>
+            <span>2. Visual Trade-Off Map &amp; Head-to-Head</span>
+          </button>
+
+          <button onclick="switchTab('tabDecisionBrief')" id="btnTabDecisionBrief" aria-selected="false" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 text-slate-700 hover:bg-white flex items-center gap-2 transition whitespace-nowrap">
+            <i data-lucide="file-text" class="w-4 h-4 text-slate-600 tab-icon"></i>
+            <span>3. Decision Brief &amp; Trade-Off Log</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PRIORITISATION MATRIX (Zero Horizontal Scroll Layout)        -->
+    <!-- =================================================================== -->
+    <section id="tabMatrix" class="space-y-4">
+      <div class="wire-box overflow-hidden">
+        
+        <!-- Table Subheader & Sort Controls -->
+        <div class="py-4 border-b border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Ranked Product Initiatives</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Adjust pick-lists inline or click any initiative title or guardrail tag to edit details.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="sortSelector" class="text-sm font-medium text-slate-700">Sort by:</label>
+            <select id="sortSelector" onchange="renderMatrixTable()" class="text-sm font-medium px-3 py-1.5 focus:outline-none">
+              <option value="score_desc">Siftr Priority Score (Highest First)</option>
+              <option value="cltv_desc">Value Band (Highest First)</option>
+              <option value="effort_asc">Smallest Effort First (XS → XL)</option>
+              <option value="confidence_desc">Highest Evidence Confidence</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Compact 7-Column Full-Width Table -->
+        <div class="w-full overflow-x-auto xl:overflow-x-visible">
+          <table class="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr class="text-xs font-bold uppercase tracking-wide border-b border-black">
+                <th class="py-3 pr-2 w-[74px] text-left">
+                  <div class="inline-flex items-center justify-center gap-1">
+                    <span>Score</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Siftr Priority Score (0–100):</strong> Weighted impact and value band, scaled by Evidence Confidence, reduced for larger Delivery Effort and adjusted for Reversibility and Guardrail Risk.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-3 w-auto">
+                  Initiative, Area &amp; Hypothesis
+                </th>
+
+                <th class="py-3 px-2.5 w-[210px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Reach &amp; Value</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Acquisition &amp; Value:</strong> New customer reach, and the band of value a year you expect.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[180px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Eng / Ret &amp; Strategy</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Habit &amp; Strategic Fit (0–5):</strong><br>• <strong>Top:</strong> Engagement &amp; Retention lift.<br>• <strong>Bottom:</strong> Alignment to company goals.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[170px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Effort &amp; Evidence</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Delivery Size &amp; Proof:</strong><br>• <strong>Effort:</strong> T-shirt size (XS to XL).<br>• <strong>Evidence:</strong> 0.5× Gut Feel up to 1.0× Validated A/B Test.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 px-2.5 w-[185px]">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Door, Risk &amp; Verdict</span>
+                    <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                      data-tooltip="<strong>Reversibility &amp; Action Gate:</strong><br>• <strong>Type 2:</strong> Easy two-way door.<br>• <strong>Type 1:</strong> Hard-to-reverse decision.<br>• <strong>Verdict:</strong> Build Now, Prototype First, Defer, or Do Not Do.">
+                      <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </th>
+
+                <th class="py-3 pl-1 pr-3 w-[76px] text-right">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-slate-200 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="pileSection" class="space-y-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: VISUAL TRADE-OFF MAP & HEAD-TO-HEAD COMPARISON               -->
+    <!-- =================================================================== -->
+    <section id="tabVisualMap" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: 2x2 Quadrant Bubble Chart -->
+        <div class="lg:col-span-7 wire-box py-5 flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-base font-semibold text-slate-900">2×2 Customer &amp; Strategic Impact vs. Effort &amp; Risk</h3>
+                <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                  data-tooltip="<strong>How to read this map:</strong> Top-Left = High-Impact Quick Wins. Top-Right = Major Strategic Bets. Bubble size shows the value band.">
+                  <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-0.5">Bubble size = value band</p>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[360px] mt-4">
+            <canvas id="tradeOffChart"></canvas>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-200 flex flex-wrap items-center gap-5 text-xs font-medium text-slate-700">
+            <span class="flex items-center gap-2"><span class="key verdict-build"></span> Build Now</span>
+            <span class="flex items-center gap-2"><span class="key verdict-test"></span> Prototype / Test First</span>
+            <span class="flex items-center gap-2"><span class="key verdict-defer"></span> Defer</span>
+            <span class="flex items-center gap-2"><span class="key verdict-no"></span> <span class="legend-no">Do Not Do</span></span>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Head-to-Head Trade-Off Comparison -->
+        <div class="lg:col-span-5 wire-box py-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-semibold text-slate-900">Head-to-Head Trade-Off</h3>
+              </div>
+              <button type="button" class="text-slate-500 hover:text-slate-900 focus:outline-none"
+                data-tooltip="<strong>Direct Comparison:</strong> Compare any two competing bets side by side to inspect differences in value band, delivery effort, evidence quality, and guardrail risk.">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5 mt-4">
+              <div>
+                <label for="compareA" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Contender A</label>
+                <select id="compareA" onchange="renderHeadToHead()" class="w-full px-3 py-2 text-sm font-medium focus:outline-none"></select>
+              </div>
+              <div>
+                <label for="compareB" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Contender B</label>
+                <select id="compareB" onchange="renderHeadToHead()" class="w-full px-3 py-2 text-sm font-medium focus:outline-none"></select>
+              </div>
+            </div>
+
+            <div id="headToHeadOutput" class="mt-4 space-y-3.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DECISION BRIEF & TRADE-OFF LOG                               -->
+    <!-- =================================================================== -->
+    <section id="tabDecisionBrief" class="hidden space-y-6">
+      <div class="wire-box py-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+              <span>Product Prioritisation &amp; Trade-Off Decision Brief</span>
+            </h3>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Executive summary with "Even-Over" trade-off statements, counter-metric guardrails, and thin-slice validation plans.
+            </p>
+          </div>
+
+          <button onclick="copyMarkdownBrief()" class="wire-btn inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold btn-solid">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Markdown Brief</span>
+          </button>
+        </div>
+
+        <div id="decisionBriefBody" class="mt-5 space-y-6 text-sm text-slate-800 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ADD / EDIT INITIATIVE MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="initiativeModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-800 text-white flex items-center justify-center">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="modalHeading" class="text-base font-semibold text-slate-900">Add Product Initiative</h3>
+            <p class="text-sm text-slate-600">Say what should change, how sure you are, and what must not break</p>
+          </div>
+        </div>
+        <button onclick="closeInitiativeModal()" class="text-slate-500 hover:text-slate-800 p-1.5 border border-slate-300 rounded-lg bg-white hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="initiativeForm" onsubmit="saveInitiativeForm(event)" class="px-6 py-5 overflow-y-auto space-y-4 text-sm bg-white">
+        <input type="hidden" id="editItemId" value="">
+
+        <!-- Row 1: Title & Product Area -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+          <div class="sm:col-span-7">
+            <label for="fieldName" class="block font-medium text-slate-800 mb-1">Initiative Name *</label>
+            <input type="text" id="fieldName" required placeholder="e.g. Dynamic Soft Registration & Propensity Metering" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+
+          <div class="sm:col-span-5">
+            <div class="flex items-center justify-between mb-1">
+              <label for="fieldArea" class="block font-medium text-slate-800">Product Area</label>
+              <button type="button" onclick="closeInitiativeModal(); openPreferencesModal('areas');" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                + Manage Areas
+              </button>
+            </div>
+            <select id="fieldArea" class="w-full px-3 py-2 focus:outline-none">
+              <!-- Populated from Preferences -->
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNeed" class="block font-medium text-slate-800 mb-1">Why Do It?</label>
+          <select id="fieldNeed" onchange="showMustFields()" class="w-full px-3 py-2"></select>
+          <div id="mustFields" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-4 mt-3">
+            <div class="sm:col-span-8">
+              <label for="fieldMustReason" class="block font-medium text-slate-800 mb-1">Why It Is a Must</label>
+              <input type="text" id="fieldMustReason" placeholder="e.g. Legal, security or contractual requirement" class="w-full px-3 py-2">
+            </div>
+            <div class="sm:col-span-4">
+              <label for="fieldMustDeadline" class="block font-medium text-slate-800 mb-1">Deadline</label>
+              <input type="date" id="fieldMustDeadline" class="w-full px-3 py-2">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Mandatory Impact Hypothesis -->
+        <div>
+          <label for="fieldHypothesis" class="block font-medium text-slate-800 mb-1"><span id="hypothesisLabel"></span> <span id="hypothesisHint" class="font-normal text-slate-500"></span></label>
+          <input type="text" id="fieldHypothesis" required placeholder="e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher." class="w-full px-3 py-2 focus:outline-none">
+        </div>
+
+        <!-- Behaviour change: what should customers do differently? -->
+        <fieldset class="border-t border-slate-200 pt-3">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600" id="behaviourLegend">Behaviour change</legend>
+          <p id="behaviourHint" class="text-xs text-slate-500 mb-2">Optional, but initiatives without a measure, today's figure and a target are flagged.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div class="sm:col-span-6">
+              <label for="fieldCustomers" class="block font-medium text-slate-800 mb-1">Which Customers</label>
+              <input type="text" id="fieldCustomers" placeholder="e.g. Subscribers about to cancel" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="fieldBehaviour" class="block font-medium text-slate-800 mb-1">What They Will Do Differently</label>
+              <input type="text" id="fieldBehaviour" placeholder="e.g. Pause instead of leaving" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="fieldMeasure" class="block font-medium text-slate-800 mb-1">Measure</label>
+              <input type="text" id="fieldMeasure" placeholder="e.g. Save rate" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="fieldMeasureToday" class="block font-medium text-slate-800 mb-1">Today</label>
+              <input type="text" id="fieldMeasureToday" placeholder="e.g. 0%" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="fieldMeasureTarget" class="block font-medium text-slate-800 mb-1">Target</label>
+              <input type="text" id="fieldMeasureTarget" placeholder="e.g. 18%" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Anchored Rubric Section -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">Anchored Scoring Rubrics (Pick-Lists)</h4>
+            <button type="button" onclick="closeInitiativeModal(); openPreferencesModal();" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+              Customise pick-list values →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- Acquisition Impact -->
+            <div>
+              <label for="fieldAcq" class="block font-medium text-slate-800 mb-1">Acquisition Volume</label>
+              <select id="fieldAcq" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+                <!-- Populated from Preferences -->
+              </select>
+            </div>
+
+            <!-- Engagement & Retention Impact -->
+            <div>
+              <label for="fieldEngRet" class="block font-medium text-slate-800 mb-1">Engagement &amp; Retention</label>
+              <select id="fieldEngRet" class="w-full px-2.5 py-2 focus:outline-none">
+                <!-- Populated from Preferences -->
+              </select>
+            </div>
+
+            <!-- Strategic Alignment -->
+            <div>
+              <label for="fieldStrategy" class="block font-medium text-slate-800 mb-1">Strategic Fit</label>
+              <select id="fieldStrategy" class="w-full px-2.5 py-2 focus:outline-none">
+                <option value="0">0: Off-strategy / Distraction</option>
+                <option value="1">1: Tangential</option>
+                <option value="2">2: Supports secondary OKR</option>
+                <option value="3">3: Clear team goal</option>
+                <option value="4" selected>4: Key annual priority</option>
+                <option value="5">5: Top company strategic pillar</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Value band, its assumption, and an optional helper -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
+            <div class="sm:col-span-5">
+              <label for="fieldValueBand" class="block font-medium text-slate-800 mb-1">Value a Year</label>
+              <select id="fieldValueBand" class="w-full px-2.5 py-2 focus:outline-none"></select>
+              <p class="text-xs text-slate-500 mt-1">Not estimated scores as under £50k.</p>
+            </div>
+            <div class="sm:col-span-7">
+              <label for="fieldValueAssumption" class="block font-medium text-slate-800 mb-1">Assumption Behind the Band</label>
+              <input type="text" id="fieldValueAssumption" placeholder="e.g. 450 saves a month on Core Monthly" class="w-full px-3 py-2 focus:outline-none">
+            </div>
+          </div>
+
+          <fieldset class="border-t border-slate-200 pt-3">
+            <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600">Optional: help me pick a band</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-2">
+              <div class="sm:col-span-5">
+                <label for="fieldCltvTier" class="block font-medium text-slate-800 mb-1">Subscriber Tier (CLTV £)</label>
+                <select id="fieldCltvTier" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+                  <!-- Populated from Preferences -->
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label for="fieldMonthlyStarts" class="block font-medium text-slate-800 mb-1">Starts / Saves a Month</label>
+                <input type="number" id="fieldMonthlyStarts" min="0" max="100000" step="10" value="0" oninput="recalculateModalPreview()" class="w-full px-3 py-2 font-mono focus:outline-none">
+              </div>
+              <div class="sm:col-span-4 flex flex-col justify-end gap-1">
+                <span class="text-xs text-slate-600">Suggests: <strong id="modalBandSuggestion" aria-live="polite">Not estimated</strong></span>
+                <button type="button" id="useSuggestionBtn" onclick="useSuggestedBand()" class="wire-btn px-3 py-2 text-xs font-semibold">Use suggestion</button>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Delivery Effort, Confidence, Reversibility & Guardrail Risk -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label for="fieldEffort" class="block font-medium text-slate-800 mb-1">Delivery Effort</label>
+            <select id="fieldEffort" class="w-full px-2.5 py-2 focus:outline-none">
+              <!-- Populated from Preferences -->
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldConfidence" class="block font-medium text-slate-800 mb-1">Evidence Confidence</label>
+            <select id="fieldConfidence" onchange="recalculateModalPreview()" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="0.5">0.5× Gut Feel / Hypothesis</option>
+              <option value="0.7">0.7× Qualitative Research</option>
+              <option value="0.85" selected>0.85× Analogous Test / Data</option>
+              <option value="1">1.0× Validated A/B Test</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldDoor" class="block font-medium text-slate-800 mb-1">Reversibility (Door)</label>
+            <select id="fieldDoor" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="Type 2" selected>Type 2: Easy Two-Way Door</option>
+              <option value="Type 1">Type 1: Hard-to-Reverse Door</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldRisk" class="block font-medium text-slate-800 mb-1">Guardrail Risk</label>
+            <select id="fieldRisk" class="w-full px-2.5 py-2 focus:outline-none">
+              <option value="Low" selected>Low Risk</option>
+              <option value="Moderate">Moderate Risk</option>
+              <option value="High">High Risk (Churn/UX/Trust)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Counter-Metric Guardrail & Validation / Thin-Slice Step -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldGuardrail" class="block font-medium text-slate-800 mb-0.5">Counter-Metric Guardrail</label>
+            <p class="text-xs text-slate-500 mb-1.5">Metric that must NOT degrade while chasing upside.</p>
+            <input type="text" id="fieldGuardrail" placeholder="e.g. 30-day renewal rate must not drop by >1.5%" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="fieldValidation" class="block font-medium text-slate-800 mb-0.5">Validation / Thin-Slice Step</label>
+            <p class="text-xs text-slate-500 mb-1.5">Cheapest experiment to test assumptions before full build.</p>
+            <input type="text" id="fieldValidation" placeholder="e.g. Run a 2-week fake-door test or 10% holdout" class="w-full px-3 py-2 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeInitiativeModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="wire-btn px-5 py-2 font-semibold btn-solid">Save to Matrix</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CSV IMPORT & SMART COLUMN MAPPING MODAL                               -->
+  <!-- ===================================================================== -->
+  <div id="csvImportModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-black flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-black text-white flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Import Initiatives from CSV</h3>
+            <p class="text-xs text-slate-500">Upload a file or paste spreadsheet rows. Siftr auto-detects headers and normalises rubrics</p>
+          </div>
+        </div>
+        <button onclick="closeCsvImportModal()" class="p-1.5 border border-black hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 overflow-y-auto space-y-5 text-sm bg-white">
+        
+        <!-- Step 1: Template Download & Upload / Paste -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-semibold text-slate-900 block">1. Upload CSV File or Paste Raw CSV</span>
+              <span class="text-xs text-slate-600">Works with exports from Google Sheets, Excel, Notion, Linear, or Jira.</span>
+            </div>
+            <button type="button" onclick="downloadCsvTemplate()" class="wire-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Download CSV Template</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+            <div class="sm:col-span-4">
+              <label class="flex flex-col items-start justify-center h-28 border border-dashed border-slate-400 rounded-lg bg-white cursor-pointer p-3 text-left hover:bg-indigo-50/40 hover:border-indigo-400 transition">
+                <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-600 mb-1"></i>
+                <span class="font-semibold text-xs text-slate-800">Choose .CSV file</span>
+                <span id="csvFileNameLabel" class="text-xs text-slate-500 mt-0.5 truncate max-w-full">or paste text on the right</span>
+                <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="handleCsvFileUpload(event)" class="hidden">
+              </label>
+            </div>
+
+            <div class="sm:col-span-8">
+              <textarea id="csvRawTextarea" rows="4" oninput="parseCsvInput(this.value)" placeholder="Paste CSV headers and rows here, e.g.&#10;Title,Hypothesis,Measure,Today,Target,Value Band,Acquisition,Engagement,Strategic Fit,Effort,Confidence&#10;Newsletter Referral Rewards,A free month per 3 referrals lifts organic starts,Referred starts a month,40,120,3,3,2,4,S,0.85" class="w-full h-28 p-2.5 font-mono text-xs focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Interactive Column Mapping -->
+        <div id="csvMappingSection" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Smart Column Mapping (Adjust if needed)</h4>
+            <span id="csvDetectedBadge" class="text-xs font-mono font-medium text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-md">0 columns detected</span>
+          </div>
+          <div id="csvMappingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 3: Live Preview & Validation -->
+        <div id="csvPreviewSection" class="hidden space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Preview &amp; Validation Check</h4>
+            <div id="csvValidationSummary" class="text-xs font-medium"></div>
+          </div>
+
+          <div class="border border-slate-300 rounded-lg overflow-x-auto max-h-56">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase border-b border-slate-300 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3">Initiative</th>
+                  <th class="py-2 px-3">Area</th>
+                  <th class="py-2 px-3">Acq / Eng / Strat</th>
+                  <th class="py-2 px-3">Value a Year</th>
+                  <th class="py-2 px-3">Effort &amp; Conf.</th>
+                  <th class="py-2 px-3">Guardrail</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody" class="divide-y divide-slate-200 bg-white">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <label class="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
+          <input type="checkbox" id="csvReplaceExisting" onchange="if (parsedCsvRows.length) rebuildCsvPreview()">
+          <span>Replace existing initiatives in table (leave unchecked to append)</span>
+        </label>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeCsvImportModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-white hover:bg-slate-100">Cancel</button>
+          <button type="button" id="csvConfirmImportBtn" onclick="confirmCsvImport()" disabled class="wire-btn px-5 py-2 font-semibold btn-solid disabled:opacity-40 disabled:cursor-not-allowed">
+            Import Valid Rows
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PREFERENCES & RUBRICS CUSTOMISER MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="preferencesModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="wire-box w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-black flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-black text-white flex items-center justify-center">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Preferences &amp; Pick-List Rubrics</h3>
+            <p class="text-xs text-slate-500">Tailor pick-lists, product areas, effort sizing and the tiers used to suggest value bands</p>
+          </div>
+        </div>
+        <button onclick="closePreferencesModal()" class="p-1.5 border border-black hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-5 overflow-y-auto space-y-6 text-sm bg-white">
+        
+        <!-- Industry Quick-Switch Presets -->
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-semibold text-slate-900 block">Quick-Load Subscription Industry Template</span>
+            <span class="text-xs text-slate-600">Switch pick-list values to match your business model, or edit any row below directly.</span>
+          </div>
+          <div class="flex items-center flex-wrap gap-2">
+            <button type="button" onclick="applyIndustryPreset('publishing', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Digital Publishing &amp; News
+            </button>
+            <button type="button" onclick="applyIndustryPreset('fitness', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Consumer Fitness / App
+            </button>
+            <button type="button" onclick="applyIndustryPreset('saas', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              B2B / Prosumer SaaS
+            </button>
+            <button type="button" onclick="applyIndustryPreset('marketplace', false)" class="wire-btn px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-800">
+              Two-Sided Marketplace App
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- 1. Subscriber Tiers & CLTV (£) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">1. Value Helper: Tiers &amp; CLTV (£)</h4>
+              <button type="button" onclick="addPrefCltvRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Tier</button>
+            </div>
+            <div id="prefCltvList" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+
+          </div>
+
+          <!-- 2. Acquisition Volume Buckets (Levels 0-5) -->
+          <div class="space-y-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">2. Acquisition Volume (Levels 0–5)</h4>
+            <p class="text-xs text-slate-500">New customers a month. Set where each level ends and Siftr writes the labels.</p>
+            <div id="prefAcqList" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Engagement & Retention Pick-List Labels (Levels 0-5) -->
+          <div class="space-y-2.5 pt-4 border-t border-slate-200 lg:col-span-2">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">3. Engagement &amp; Retention Pick-List Descriptions (Levels 0–5)</h4>
+            <div id="prefEngRetList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 4. Product Areas / Squads -->
+          <div id="prefAreasSection" class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">4. Product Areas / Squads</h4>
+              <button type="button" onclick="addPrefAreaRow()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">+ Add Area</button>
+            </div>
+            <p class="text-xs text-slate-500">Add, rename, or remove Product Areas used across the matrix and filters.</p>
+            <div id="prefAreasList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 5. Effort T-Shirt Sizing Labels -->
+          <div class="space-y-2.5">
+            <h4 class="font-semibold uppercase tracking-wider text-slate-700 text-xs">5. Delivery Effort T-Shirt Sizing</h4>
+            <div id="prefEffortList" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <button type="button" onclick="applyIndustryPreset('publishing', true)" class="wire-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Rubrics &amp; Sample Data to Defaults</span>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closePreferencesModal()" class="wire-btn px-4 py-2 font-medium text-slate-700 bg-white hover:bg-slate-100">Cancel</button>
+          <button type="button" onclick="savePreferences()" class="wire-btn px-5 py-2 font-semibold btn-solid">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score breakdown -->
+  <div id="scoreModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4" onclick="if (event.target === this) closeScoreModal()">
+    <div class="wire-box w-full max-w-lg max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+      <div class="px-6 py-4 border-b border-black flex items-start justify-between gap-3">
+        <div>
+          <h3 id="scoreModalTitle" class="text-base font-semibold">Score breakdown</h3>
+          <p id="scoreModalName" class="text-sm text-slate-600"></p>
+        </div>
+        <button type="button" id="scoreModalClose" onclick="closeScoreModal()" aria-label="Close" class="p-1.5 border border-black hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="scoreModalBody" class="px-6 py-4 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden bg-black text-white px-4 py-3 border-l-4 border-l-[#1F4FBF] flex items-center gap-2.5 text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Updated</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong class="text-slate-700">Siftr</strong>: Product Trade-Off &amp; Prioritisation Matrix</p>
+      <span class="font-mono">Prioritised.io</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. GLOBAL FIXED-POSITION TOOLTIP PORTAL (Never clipped by overflow or sticky headers)
+    (function setupGlobalTooltipPortal() {
+      const portal = document.createElement('div');
+      portal.id = 'global-tooltip';
+      portal.setAttribute('role', 'tooltip');
+      document.body.appendChild(portal);
+
+      let activeTrigger = null;
+
+      function positionTooltip(triggerEl) {
+        const text = triggerEl.getAttribute('data-tooltip');
+        if (!text) return;
+
+        portal.innerHTML = text;
+        portal.classList.add('visible');
+
+        const rect = triggerEl.getBoundingClientRect();
+        const tipRect = portal.getBoundingClientRect();
+        const padding = 10;
+
+        let top = rect.top - tipRect.height - 8;
+        let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+
+        if (top < padding) {
+          top = rect.bottom + 8;
+        }
+        if (top + tipRect.height > window.innerHeight - padding) {
+          top = Math.max(padding, window.innerHeight - tipRect.height - padding);
+        }
+        if (left < padding) {
+          left = padding;
+        } else if (left + tipRect.width > window.innerWidth - padding) {
+          left = window.innerWidth - tipRect.width - padding;
+        }
+
+        portal.style.top = `${Math.round(top)}px`;
+        portal.style.left = `${Math.round(left)}px`;
+      }
+
+      function hideTooltip() {
+        activeTrigger = null;
+        portal.classList.remove('visible');
+      }
+
+      document.addEventListener('mouseover', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          activeTrigger = trigger;
+          positionTooltip(trigger);
+        }
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger && (!e.relatedTarget || !trigger.contains(e.relatedTarget))) {
+          hideTooltip();
+        }
+      });
+
+      document.addEventListener('focusin', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          activeTrigger = trigger;
+          positionTooltip(trigger);
+        }
+      });
+
+      document.addEventListener('focusout', (e) => {
+        const trigger = e.target.closest('[data-tooltip]');
+        if (trigger) {
+          hideTooltip();
+        }
+      });
+
+      window.addEventListener('scroll', () => {
+        if (activeTrigger) positionTooltip(activeTrigger);
+      }, true);
+
+      window.addEventListener('resize', () => {
+        if (activeTrigger) positionTooltip(activeTrigger);
+      });
+    })();
+
+    // 2. SOFT, SCANNABLE AREA BADGE STYLES & INDUSTRY RUBRIC TEMPLATES
+    const AREA_COLOR_THEMES = {
+      indigo:  { label: 'Indigo Tint',  badge: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      sage:    { label: 'Emerald Tint', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      sand:    { label: 'Amber Tint',   badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      coral:   { label: 'Rose Tint',    badge: 'bg-rose-50 text-rose-800 border-rose-200' },
+      plum:    { label: 'Violet Tint',  badge: 'bg-purple-50 text-purple-800 border-purple-200' }
+    };
+
+    const INDUSTRY_TEMPLATES = {
+      publishing: {
+        label: 'Digital Publishing & News',
+        areas: [
+          { name: 'Acquisition', color: 'indigo' },
+          { name: 'Engagement', color: 'plum' },
+          { name: 'Retention', color: 'sage' },
+          { name: 'Core Experience', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'tier_core_m', name: 'Core Monthly (£14.99/mo · ~17mo Tenure)', cltv: 251 },
+          { id: 'tier_annual', name: 'Annual Digital (£119/yr · ~2yr Tenure)', cltv: 238 },
+          { id: 'tier_bundle', name: 'All-Access Bundle (£220/yr · ~1.8yr Tenure)', cltv: 400 },
+          { id: 'tier_trial',  name: 'Free Trial Cohort (~33% Paid Conversion)', cltv: 82 },
+          { id: 'tier_intro',  name: '12-Week Intro (£3 Offer · ~16% Step-Up)', cltv: 41 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 starts/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (100–300/mo)', defaultStarts: 200, upTo: 300 },
+          { level: 2, label: '2: Low (300–500/mo)', defaultStarts: 400, upTo: 500 },
+          { level: 3, label: '3: Medium (500–700/mo)', defaultStarts: 600, upTo: 700 },
+          { level: 4, label: '4: High (700–900/mo)', defaultStarts: 800, upTo: 900 },
+          { level: 5, label: '5: Very High (900+/mo)', defaultStarts: 1000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None (No habit/churn shift)' },
+          { level: 1, label: '1: Very Low (Minor UX polish)' },
+          { level: 2, label: '2: Low (Modest repeat visit lift)' },
+          { level: 3, label: '3: Medium (+5–10% active days)' },
+          { level: 4, label: '4: High (Material churn reduction)' },
+          { level: 5, label: '5: Very High (Core daily habit)' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Sprint)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Sprints)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (5–8 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (9+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      fitness: {
+        label: 'Consumer Fitness & Membership App',
+        areas: [
+          { name: 'Trial Acquisition', color: 'indigo' },
+          { name: 'Habit & Streaks', color: 'plum' },
+          { name: 'Annual Renewal', color: 'sage' },
+          { name: 'Social & Clubs', color: 'coral' }
+        ],
+        cltvTiers: [
+          { id: 'fit_annual', name: 'Annual Plan (£65/yr · ~2.5yr Tenure)', cltv: 165 },
+          { id: 'fit_family', name: 'Family / Duo (£99/yr · ~2.6yr Tenure)', cltv: 260 },
+          { id: 'fit_monthly', name: 'Monthly Plan (£8.99/mo · ~13mo Tenure)', cltv: 118 },
+          { id: 'fit_trial',  name: '30-Day Trial Cohort (~33% Conversion)', cltv: 54 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 trials/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (500–1.5k/mo)', defaultStarts: 1000, upTo: 1500 },
+          { level: 2, label: '2: Low (1.5k–3k/mo)', defaultStarts: 2200, upTo: 3000 },
+          { level: 3, label: '3: Medium (3k–6k/mo)', defaultStarts: 4500, upTo: 6000 },
+          { level: 4, label: '4: High (6k–10k/mo)', defaultStarts: 8000, upTo: 10000 },
+          { level: 5, label: '5: Very High (10k+/mo)', defaultStarts: 12000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None' },
+          { level: 1, label: '1: Cosmetic polish' },
+          { level: 2, label: '2: +1 workout logged/mo' },
+          { level: 3, label: '3: +10% 60-day streak retention' },
+          { level: 4, label: '4: Cuts voluntary churn by >12%' },
+          { level: 5, label: '5: Core weekly habit loop' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Week)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Weeks)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Weeks)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (6–8 Weeks)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (1 Quarter+)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      saas: {
+        label: 'B2B / Prosumer Subscription SaaS',
+        areas: [
+          { name: 'Self-Serve Growth', color: 'indigo' },
+          { name: 'Team Expansion', color: 'plum' },
+          { name: 'Retention & Billing', color: 'sage' },
+          { name: 'Core Workflow', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'saas_pro',  name: 'Pro Solo (£24/mo · ~28mo Tenure)', cltv: 680 },
+          { id: 'saas_team', name: 'Team Plan (5 Seats · ~2.5yr Tenure)', cltv: 2400 },
+          { id: 'saas_biz',  name: 'Business Annual (£1,800/yr · ~2.9yr Tenure)', cltv: 5200 },
+          { id: 'saas_free', name: 'Freemium Cohort (~13% Paid Upgrade)', cltv: 310 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 workspaces/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (10–30/mo)', defaultStarts: 20, upTo: 30 },
+          { level: 2, label: '2: Low (30–75/mo)', defaultStarts: 50, upTo: 75 },
+          { level: 3, label: '3: Medium (75–150/mo)', defaultStarts: 110, upTo: 150 },
+          { level: 4, label: '4: High (150–300/mo)', defaultStarts: 220, upTo: 300 },
+          { level: 5, label: '5: Very High (300+/mo)', defaultStarts: 380 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None' },
+          { level: 1, label: '1: Minor UI improvement' },
+          { level: 2, label: '2: Reduces setup friction' },
+          { level: 3, label: '3: +10% weekly active seats' },
+          { level: 4, label: '4: Cuts logo churn by >15%' },
+          { level: 5, label: '5: Mission-critical workflow' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (2–3 Days)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1 Sprint)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (2–3 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (4–6 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (7+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      },
+      marketplace: {
+        label: 'Two-Sided Marketplace App (Member & Partner Network)',
+        areas: [
+          { name: 'Member Acquisition & ID', color: 'indigo' },
+          { name: 'Member Redemption & App', color: 'plum' },
+          { name: 'Member Renewal', color: 'sage' },
+          { name: 'National Brand Partners', color: 'coral' },
+          { name: 'Independent High Street', color: 'sand' }
+        ],
+        cltvTiers: [
+          { id: 'mkt_member_2yr', name: 'Standard Member (£4.99 Fee + Affiliate + Renewal)', cltv: 38 },
+          { id: 'mkt_member_vip', name: 'High-Frequency Member (Retail + Travel Yield)', cltv: 85 },
+          { id: 'mkt_indie_sell', name: 'Independent Store Partner (£175/yr Listing)', cltv: 420 },
+          { id: 'mkt_brand_sell', name: 'National Brand Account (£1.6k/yr + CPA)', cltv: 4800 }
+        ],
+        acqBuckets: [
+          { level: 0, label: '0: None (0 starts/partners/mo)', defaultStarts: 0 },
+          { level: 1, label: '1: Very Low (250–1k members or 10 partners)', defaultStarts: 600, upTo: 1000 },
+          { level: 2, label: '2: Low (1k–3k members or 30 partners)', defaultStarts: 2000, upTo: 3000 },
+          { level: 3, label: '3: Medium (3k–8k members or 75 partners)', defaultStarts: 5500, upTo: 8000 },
+          { level: 4, label: '4: High (8k–20k members or 150 partners)', defaultStarts: 14000, upTo: 20000 },
+          { level: 5, label: '5: Very High (20k+ members or 300+ partners)', defaultStarts: 25000 }
+        ],
+        engRetBuckets: [
+          { level: 0, label: '0: None (No redemption/partner shift)' },
+          { level: 1, label: '1: Very Low (Minor app/portal polish)' },
+          { level: 2, label: '2: Low (+5% offer browse-to-code click)' },
+          { level: 3, label: '3: Medium (+12% monthly code redemptions)' },
+          { level: 4, label: '4: High (Material 2-yr renewal / brand retention)' },
+          { level: 5, label: '5: Very High (Core daily wallet & high-street habit)' }
+        ],
+        effortSizes: [
+          { code: 'XS', label: 'XS (<1 Sprint)', weight: 1.0, numeric: 1 },
+          { code: 'S',  label: 'S (1–2 Sprints)', weight: 1.4, numeric: 2 },
+          { code: 'M',  label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 },
+          { code: 'L',  label: 'L (5–8 Sprints)', weight: 2.8, numeric: 7 },
+          { code: 'XL', label: 'XL (9+ Sprints)', weight: 3.8, numeric: 10 }
+        ]
+      }
+    };
+
+    // Default concrete publishing examples
+    const DEFAULT_INITIATIVES = [
+      {
+        id: 'init_101',
+        name: 'Dynamic Soft Registration & Propensity Metering',
+        area: 'Acquisition',
+        hypothesis: 'Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher.',
+        acq: 4,
+        engRet: 3,
+        strategy: 5,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 820,
+        effort: 'M',
+        confidence: 0.85,
+        door: 'Type 2',
+        risk: 'Moderate',
+        guardrail: 'Anonymous bounce rate must not rise by more than 2.5%',
+        validation: 'Run a 2-week 10% traffic A/B test on UK desktop and mobile web'
+      },
+      {
+        id: 'init_102',
+        customers: 'Subscribers about to cancel',
+        behaviour: 'Pause instead of leaving',
+        measure: 'Save rate',
+        measureToday: '0%',
+        measureTarget: '18%',
+        name: '1-Click Subscription Pause & Frequency Downgrade',
+        area: 'Retention',
+        hypothesis: 'Offering a 1-to-3 month pause option inside the cancellation flow saves 18% of voluntary churners.',
+        acq: 2,
+        engRet: 5,
+        strategy: 4,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 450,
+        effort: 'S',
+        confidence: 1.0,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'At least 65% of paused subscribers must reactivate automatically',
+        validation: 'Validated via peer benchmark; ship directly to cancellation flow with cohort tracking'
+      },
+      {
+        id: 'init_103',
+        name: 'Morning Audio Briefing & Offline Commuter Mode',
+        area: 'Engagement',
+        hypothesis: 'A 10-minute narrated morning digest downloaded at 6am increases weekly active days among rail commuters.',
+        acq: 1,
+        engRet: 4,
+        strategy: 4,
+        cltvTierId: 'tier_annual',
+        monthlyStarts: 220,
+        effort: 'L',
+        confidence: 0.5,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'Daily audio production must take <40 mins per morning shift',
+        validation: 'Embed an audio player inside the flagship morning newsletter for 2 weeks'
+      },
+      {
+        id: 'init_104',
+        customers: 'Mobile visitors at checkout',
+        behaviour: 'Complete payment',
+        measure: 'Payment completion',
+        measureToday: '41%',
+        measureTarget: '58%',
+        name: 'Apple Pay & Google Pay 1-Tap Checkout',
+        area: 'Acquisition',
+        hypothesis: 'Eliminating 7-field card forms on mobile checkout lifts payment completion from 41% to 58%.',
+        acq: 5,
+        engRet: 1,
+        strategy: 5,
+        cltvTierId: 'tier_annual',
+        monthlyStarts: 950,
+        effort: 'S',
+        confidence: 1.0,
+        door: 'Type 2',
+        risk: 'Low',
+        guardrail: 'Zero increase in failed renewal webhooks across intro and full-price billing',
+        validation: 'Proven checkout pattern; release behind a 20% progressive rollout'
+      },
+      {
+        id: 'init_105',
+        name: 'Topic-Specific Alerts & Live Event Updates',
+        area: 'Engagement',
+        hypothesis: 'Allowing subscribers to follow specific beats (Westminster, Premier League) drives repeat same-day sessions without alert fatigue.',
+        acq: 2,
+        engRet: 4,
+        strategy: 4,
+        cltvTierId: 'tier_core_m',
+        monthlyStarts: 320,
+        effort: 'M',
+        confidence: 0.7,
+        door: 'Type 2',
+        risk: 'Moderate',
+        guardrail: 'Weekly push notification opt-out rate must remain under 1.0%',
+        validation: 'Test manual topic segments in existing messaging CRM for 3 weeks'
+      },
+      {
+        id: 'init_106',
+        name: 'Bespoke Multi-Year Corporate & University Licensing Portal',
+        area: 'Core Experience',
+        hypothesis: 'Self-serve domain licensing unlocks institutional B2B subscriptions across UK universities and law firms.',
+        acq: 2,
+        engRet: 2,
+        strategy: 3,
+        cltvTierId: 'tier_bundle',
+        monthlyStarts: 500,
+        effort: 'XL',
+        confidence: 0.5,
+        door: 'Type 1',
+        risk: 'High',
+        guardrail: 'Do not build custom invoicing engine until 10 institutional LOIs are signed',
+        validation: 'Launch a B2B enquiry landing page with manual concierge onboarding first'
+      }
+    ];
+
+    const RISK_PENALTIES = {
+      'Low': 1.0,
+      'Moderate': 0.88,
+      'High': 0.72
+    };
+
+    // Maximum base points for each factor (total 100)
+    const SCORE_WEIGHTS = { money: 25, acq: 15, engRet: 35, strategy: 25 };
+    // Value a year, as a band. 0 means not estimated and scores the same as band 1.
+    const VALUE_BANDS = [
+      { band: 1, label: 'Under £50k', from: 0, points: 4 },
+      { band: 2, label: '£50k to under £250k', from: 50000, points: 8 },
+      { band: 3, label: '£250k to under £500k', from: 250000, points: 13 },
+      { band: 4, label: '£500k to under £1m', from: 500000, points: 17 },
+      { band: 5, label: '£1m to under £5m', from: 1000000, points: 21 },
+      { band: 6, label: '£5m and over', from: 5000000, points: 25 }
+    ];
+    const NOT_ESTIMATED_NOTE = 'Value not estimated: scored as under £50k';
+    const CONVERTED_NOTE = 'Check: band converted from your earlier figure';
+    const BACKUP_KEY = 'siftr_backup_before_bands';
+    const BEHAVIOUR_FIELDS = ['customers', 'behaviour', 'measure', 'measureToday', 'measureTarget'];
+    const NO_MEASURE_NOTE = 'Behaviour measure missing';
+
+    // A measure counts once it has a name, today's figure and a target
+    function hasMeasure(it) {
+      return [it.measure, it.measureToday, it.measureTarget].every(v => String(v || '').trim());
+    }
+    // Plain text: callers escape it where it goes into the page
+    function behaviourText(it) {
+      const who = [it.customers, it.behaviour].map(v => String(v || '').trim()).filter(Boolean).join(': ');
+      const move = hasMeasure(it) ? `${it.measure} from ${it.measureToday} to ${it.measureTarget}` : NO_MEASURE_NOTE;
+      return who ? `${who.replace(/[.\s]+$/, '')}. ${move}` : move;
+    }
+
+    function bandForValue(value) {
+      if (!(value > 0)) return 0;
+      return VALUE_BANDS.filter(b => value >= b.from).pop().band;
+    }
+    function bandLabel(band) {
+      const found = VALUE_BANDS.find(b => b.band === band);
+      return found ? found.label : 'Not estimated';
+    }
+    function suggestedBand(tierId, monthlyStarts) {
+      return bandForValue((resolveCltvTier(tierId).cltv || 0) * (monthlyStarts || 0) * 12);
+    }
+    function bandOptions(selected) {
+      return [{ band: 0, label: 'Not estimated' }, ...VALUE_BANDS]
+        .map(b => `<option value="${b.band}" ${selected === b.band ? 'selected' : ''}>${b.label}</option>`).join('');
+    }
+    const THRESHOLDS = { build: 52, defer: 34, test: 35 };
+    // Larger work scores a little lower, but can still reach Build Now
+    const EFFORT_FACTORS = { XS: 1.0, S: 0.95, M: 0.90, L: 0.82, XL: 0.75 };
+    const SCORING_NOTICE_KEY = 'siftr_scoring_v4';
+
+
+    const LEVEL_NAMES = ['None', 'Very Low', 'Low', 'Medium', 'High', 'Very High'];
+
+    // Ranges for preferences saved before levels had an upper end
+    function ensureAcqRanges(p) {
+      const levels = p.acqBuckets.slice(1, 5);
+      if (levels.every(b => b.upTo > 0)) return;
+      const tpl = Object.values(INDUSTRY_TEMPLATES).find(t => t.label === p.label);
+      const untouched = tpl && tpl.acqBuckets.every((b, i) => p.acqBuckets[i] && p.acqBuckets[i].label === b.label);
+      const written = levels.map(b => upperEndFromLabel(b.label));
+      const useWritten = acqRangesValid(written);
+      levels.forEach((b, i) => {
+        const next = p.acqBuckets[i + 2];
+        if (untouched) b.upTo = tpl.acqBuckets[i + 1].upTo;
+        else b.upTo = useWritten ? written[i] : Math.round((b.defaultStarts + next.defaultStarts) / 2);
+      });
+    }
+
+    function shortCount(n) {
+      return n >= 1000 ? `${Number((n / 1000).toFixed(2))}k` : String(n);
+    }
+
+    function acqRangeText(ends, level) {
+      if (level === 1) return `up to ${shortCount(ends[0])}`;
+      if (level === 5) return `${shortCount(ends[3])}+`;
+      return `${shortCount(ends[level - 2])}–${shortCount(ends[level - 1])}`;
+    }
+
+    // Write labels and default numbers from the four range ends
+    function applyAcqRanges(buckets, ends) {
+      for (let level = 1; level <= 5; level++) {
+        const b = buckets[level];
+        b.label = `${level}: ${LEVEL_NAMES[level]} (${acqRangeText(ends, level)}/mo)`;
+        if (level < 5) {
+          b.upTo = ends[level - 1];
+          b.defaultStarts = Math.round(((level === 1 ? 0 : ends[level - 2]) + ends[level - 1]) / 2);
+        } else {
+          b.defaultStarts = ends[3] + Math.round((ends[3] - ends[2]) / 2);
+        }
+      }
+    }
+
+    function acqRangesValid(ends) {
+      return ends.every((n, i) => n > (i === 0 ? 0 : ends[i - 1]));
+    }
+
+    function acqLevelFor(starts) {
+      if (starts <= 0) return 0;
+      const index = prefs.acqBuckets.slice(1, 5).findIndex(b => starts <= b.upTo);
+      return index === -1 ? 5 : index + 1;
+    }
+
+    // Acquisition is the team's choice; only fill in values that are missing
+    function fillMissingAcqValues() {
+      initiatives.forEach(item => {
+        if (!Number.isFinite(item.monthlyStarts)) {
+          const bucket = prefs.acqBuckets.find(b => b.level === item.acq);
+          item.monthlyStarts = bucket ? bucket.defaultStarts : 0;
+        }
+        if (!Number.isFinite(item.acq)) item.acq = acqLevelFor(item.monthlyStarts);
+        if (!Number.isInteger(item.valueBand)) item.valueBand = suggestedBand(item.cltvTierId, item.monthlyStarts);
+      });
+    }
+
+    // Upper end written in a label such as "2: Low (300–500/mo)"
+    function upperEndFromLabel(label) {
+      const match = String(label).match(/(?:[–-]|up to )\s*([\d.,]+)\s*(k?)/i);
+      if (!match) return 0;
+      return Math.round(parseFloat(match[1].replace(/,/g, '')) * (match[2] ? 1000 : 1));
+    }
+
+    let prefs = null;
+    let initiatives = [];
+    let bubbleChart = null;
+    let draftPrefs = null;
+
+    // 3. INITIALISATION & LOCAL STORAGE PERSISTENCE
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      showScoringNotice();
+      syncAllDropdownOptions();
+      initTradeOffChart();
+      renderAll();
+      lucide.createIcons();
+    });
+
+    function loadStateFromStorage() {
+      try {
+        const savedPrefs = localStorage.getItem('siftr_prefs_v1');
+        const savedItems = localStorage.getItem('siftr_items_v1');
+        prefs = savedPrefs ? JSON.parse(savedPrefs) : JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
+        // Tidy labels saved before the switch from dashes to colons
+        [prefs.acqBuckets, prefs.engRetBuckets].forEach(list => (list || []).forEach(b => {
+          b.label = String(b.label).replace(/^(\d+)\s*\u2014\s*/, '$1: ');
+        }));
+        const validThemes = Object.keys(AREA_COLOR_THEMES);
+        if (prefs.areas) {
+          prefs.areas = prefs.areas.map((item, i) => {
+            if (typeof item === 'string') {
+              return { name: item, color: validThemes[i % validThemes.length] };
+            }
+            if (!validThemes.includes(item.color)) {
+              return { ...item, color: validThemes[i % validThemes.length] };
+            }
+            return item;
+          });
+        }
+        initiatives = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+        ensureAcqRanges(prefs);
+        if (savedItems && initiatives.some(i => !Number.isInteger(i.valueBand))) {
+          if (!localStorage.getItem(BACKUP_KEY)) {
+            localStorage.setItem(BACKUP_KEY, JSON.stringify({ items: savedItems, prefs: savedPrefs }));
+          }
+          initiatives.forEach(item => {
+            if (Number.isInteger(item.valueBand)) return;
+            item.valueBand = suggestedBand(item.cltvTierId, item.monthlyStarts);
+            item.bandCheck = item.valueBand > 0;
+          });
+        }
+      } catch (e) {
+        prefs = JSON.parse(JSON.stringify(INDUSTRY_TEMPLATES.publishing));
+        initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+      }
+    }
+
+    // Tell returning users, once, that their scores may have moved
+    function showScoringNotice() {
+      try {
+        if (localStorage.getItem(SCORING_NOTICE_KEY)) return;
+        if (localStorage.getItem('siftr_items_v1')) {
+          document.getElementById('scoringNotice').classList.remove('hidden');
+        } else {
+          localStorage.setItem(SCORING_NOTICE_KEY, '1');
+        }
+      } catch (e) {
+        // Storage unavailable: nothing saved, so nothing has changed
+      }
+    }
+
+    function dismissScoringNotice() {
+      document.getElementById('scoringNotice').classList.add('hidden');
+      try { localStorage.setItem(SCORING_NOTICE_KEY, '1'); } catch (e) {}
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('siftr_prefs_v1', JSON.stringify(prefs));
+        localStorage.setItem('siftr_items_v1', JSON.stringify(initiatives));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getAreaNames() {
+      return prefs.areas.map(a => typeof a === 'string' ? a : a.name);
+    }
+
+    function resolveAreaBadgeClass(areaName) {
+      const found = prefs.areas.find(a => (typeof a === 'string' ? a : a.name) === areaName);
+      const colorKey = found && found.color ? found.color : 'indigo';
+      return (AREA_COLOR_THEMES[colorKey] || AREA_COLOR_THEMES.indigo).badge;
+    }
+
+    function syncAllDropdownOptions() {
+      const areaNames = getAreaNames();
+
+      const filterArea = document.getElementById('filterArea');
+      const prevFilter = filterArea.value;
+      filterArea.innerHTML = `<option value="ALL">All Product Areas</option>` +
+        areaNames.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('') +
+        `<option value="__MANAGE__">+ Manage Product Areas...</option>`;
+      if (areaNames.includes(prevFilter)) {
+        filterArea.value = prevFilter;
+      } else {
+        filterArea.value = 'ALL';
+      }
+
+      document.getElementById('fieldArea').innerHTML = areaNames
+        .map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+
+      document.getElementById('fieldAcq').innerHTML = prefs.acqBuckets
+        .map(b => `<option value="${b.level}">${escapeHtml(b.label)}</option>`).join('');
+
+      document.getElementById('fieldEngRet').innerHTML = prefs.engRetBuckets
+        .map(b => `<option value="${b.level}">${escapeHtml(b.label)}</option>`).join('');
+
+      document.getElementById('fieldCltvTier').innerHTML = prefs.cltvTiers
+        .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (£${t.cltv.toLocaleString('en-GB')} CLTV)</option>`).join('');
+
+      document.getElementById('fieldEffort').innerHTML = prefs.effortSizes
+        .map(e => `<option value="${escapeHtml(e.code)}">${escapeHtml(e.label)}</option>`).join('');
+    }
+
+    function handleFilterAreaChange(selectEl) {
+      if (selectEl.value === '__MANAGE__') {
+        selectEl.value = 'ALL';
+        renderAll();
+        openPreferencesModal('areas');
+        return;
+      }
+      renderAll();
+    }
+
+    // 4. CORE SCORING ENGINE
+    function resolveCltvTier(tierId) {
+      return prefs.cltvTiers.find(t => t.id === tierId) || prefs.cltvTiers[0] || { id: 'default', name: 'Standard', cltv: 200 };
+    }
+
+    function resolveEffortObj(code) {
+      return prefs.effortSizes.find(e => e.code === code) || prefs.effortSizes[2] || { code: 'M', label: 'M (3–4 Sprints)', weight: 2.0, numeric: 4 };
+    }
+
+    function scoreInitiative(item) {
+      const tierObj = resolveCltvTier(item.cltvTierId);
+      const effortObj = resolveEffortObj(item.effort);
+
+      const valueBand = Number.isInteger(item.valueBand) ? item.valueBand : suggestedBand(item.cltvTierId, item.monthlyStarts);
+
+      // Confidence applies once, to the whole base score
+      const points = {
+        money: VALUE_BANDS[Math.max(1, valueBand) - 1].points,
+        acq: SCORE_WEIGHTS.acq * (item.acq || 0) / 5,
+        engRet: SCORE_WEIGHTS.engRet * (item.engRet || 0) / 5,
+        strategy: SCORE_WEIGHTS.strategy * (item.strategy || 0) / 5
+      };
+      const baseScore = points.money + points.acq + points.engRet + points.strategy;
+
+      const confidence = item.confidence || 0.7;
+      const effortFactor = EFFORT_FACTORS[effortObj.code] || EFFORT_FACTORS.M;
+      const riskMultiplier = RISK_PENALTIES[item.risk] || 1.0;
+      const doorFactor = item.door === 'Type 1' ? 0.92 : 1.0;
+
+      const rawScore = baseScore * confidence * effortFactor * riskMultiplier * doorFactor;
+      const finalScore = Math.max(4, Math.min(99, Math.round(rawScore)));
+
+      // Scannable Verdict Badges with Soft Semantic Shading
+      let verdict = 'Build Now';
+      let badgeClass = 'verdict verdict-build';
+      let badgeIcon = 'rocket';
+      let dotColor = '#1F4FBF';
+
+      if ((item.confidence <= 0.5 || (item.door === 'Type 1' && item.confidence < 0.85)) && finalScore >= THRESHOLDS.test) {
+        verdict = 'Prototype / Test First';
+        badgeClass = 'verdict verdict-test';
+        badgeIcon = 'flask-conical';
+        dotColor = '#C9DFF4';
+      } else if (finalScore >= THRESHOLDS.build) {
+        verdict = 'Build Now';
+        badgeClass = 'verdict verdict-build';
+        badgeIcon = 'rocket';
+        dotColor = '#1F4FBF';
+      } else if (finalScore >= THRESHOLDS.defer) {
+        verdict = 'Defer';
+        badgeClass = 'verdict verdict-defer';
+        badgeIcon = 'clock';
+        dotColor = '#b3b3b3';
+      } else {
+        verdict = 'Do Not Do';
+        badgeClass = 'verdict verdict-no';
+        badgeIcon = 'x-circle';
+        dotColor = '#ffffff';
+      }
+
+      return {
+        ...item,
+        tierObj,
+        effortObj,
+        valueBand,
+        valueLabel: bandLabel(valueBand),
+        points,
+        baseScore,
+        multipliers: { confidence, effort: effortFactor, risk: riskMultiplier, door: doorFactor },
+        rawScore,
+        score: finalScore,
+        verdict,
+        badgeClass,
+        badgeIcon,
+        dotColor
+      };
+    }
+
+    function formatGBP(amount) {
+      if (amount >= 1000000) {
+        return '£' + (amount / 1000000).toFixed(2) + 'm';
+      } else if (amount >= 1000) {
+        return '£' + Math.round(amount / 1000) + 'k';
+      }
+      return '£' + Math.round(amount);
+    }
+
+    // Score breakdown: shared by the dialog and the Decision Brief
+    function breakdownRows(it) {
+      const m = it.multipliers;
+      const pts = (n, max) => `${n.toFixed(1)} of ${max}`;
+      return {
+        factors: [
+          ['Value', (it.valueBand ? `${it.valueLabel} a year` : NOT_ESTIMATED_NOTE) + (it.valueAssumption ? `. Assumption: ${it.valueAssumption}` : ''), pts(it.points.money, SCORE_WEIGHTS.money)],
+          ['Acquisition', `Level ${it.acq || 0} of 5`, pts(it.points.acq, SCORE_WEIGHTS.acq)],
+          ['Engagement and retention', `Level ${it.engRet || 0} of 5`, pts(it.points.engRet, SCORE_WEIGHTS.engRet)],
+          ['Strategic fit', `Level ${it.strategy || 0} of 5`, pts(it.points.strategy, SCORE_WEIGHTS.strategy)]
+        ],
+        adjustments: [
+          ['Evidence confidence', '', `× ${m.confidence}`],
+          ['Delivery effort', it.effortObj.label, `× ${m.effort.toFixed(2)}`],
+          ['Guardrail risk', it.risk || 'Low', `× ${m.risk}`],
+          ['Reversibility', it.door || 'Type 2', `× ${m.door}`]
+        ]
+      };
+    }
+
+    function verdictReason(it) {
+      const gap = n => `${n} ${n === 1 ? 'point' : 'points'}`;
+      const gated = it.multipliers.confidence <= 0.5 || (it.door === 'Type 1' && it.multipliers.confidence < 0.85);
+      if (it.verdict === 'Prototype / Test First') {
+        const why = it.multipliers.confidence <= 0.5 ? 'evidence is gut feel' : 'it is hard to reverse and not yet proven enough';
+        return `Held at Prototype / Test First because ${why}. It scores ${THRESHOLDS.test} or more, so it is worth testing.`;
+      }
+      if (it.verdict === 'Build Now') {
+        return `Build Now needs ${THRESHOLDS.build}. This is ${gap(it.score - THRESHOLDS.build)} above it.`;
+      }
+      const next = it.verdict === 'Defer'
+        ? `${gap(THRESHOLDS.build - it.score)} short of Build Now (${THRESHOLDS.build}), and ${gap(it.score - THRESHOLDS.defer)} above the Defer line (${THRESHOLDS.defer}).`
+        : `${gap(THRESHOLDS.defer - it.score)} short of Defer (${THRESHOLDS.defer}).`;
+      return gated ? `${next} At ${THRESHOLDS.test} or more it would be Prototype / Test First.` : next;
+    }
+
+    function limitNote(it) {
+      const rounded = Math.round(it.rawScore);
+      return rounded === it.score ? '' : `Scores are kept between 4 and 99, so ${rounded} shows as ${it.score}.`;
+    }
+
+    function breakdownSummary(it) {
+      const p = it.points, m = it.multipliers;
+      return `Value ${p.money.toFixed(1)} + Acquisition ${p.acq.toFixed(1)} + Engagement and retention ${p.engRet.toFixed(1)} + Strategic fit ${p.strategy.toFixed(1)} = ${it.baseScore.toFixed(1)}; × ${m.confidence} confidence × ${m.effort.toFixed(2)} effort × ${m.risk} risk × ${m.door} reversibility = ${it.score}`;
+    }
+
+    function openScoreModal(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      const it = scoreInitiative(item);
+      const row = ([label, detail, value]) => `
+        <div class="flex items-baseline justify-between gap-4 py-2 border-t border-slate-200">
+          <div><span class="block">${label}</span><span class="block text-xs text-slate-500">${escapeHtml(detail)}</span></div>
+          <span class="shrink-0">${value}</span>
+        </div>`;
+      const rows = breakdownRows(it);
+      document.getElementById('scoreModalName').textContent = it.name;
+      document.getElementById('scoreModalBody').innerHTML = `
+        ${rows.factors.map(row).join('')}
+        <div class="flex justify-between py-2 border-t border-black font-bold"><span>Base score</span><span>${it.baseScore.toFixed(1)} of 100</span></div>
+        ${rows.adjustments.map(row).join('')}
+        <div class="flex justify-between py-2 border-t border-black font-bold text-base"><span>Siftr score</span><span class="value-accent">${it.score}</span></div>
+        <p class="pt-2"><span class="verdict ${it.badgeClass}">${it.verdict}</span></p>
+        <p class="pt-2">${verdictReason(it)}</p>
+        ${limitNote(it) ? `<p class="pt-2 text-xs text-slate-500">${limitNote(it)}</p>` : ''}
+      `;
+      document.getElementById('scoreModal').classList.remove('hidden');
+      document.getElementById('scoreModalClose').focus();
+    }
+
+    function closeScoreModal() {
+      document.getElementById('scoreModal').classList.add('hidden');
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeScoreModal();
+    });
+
+    // USER NEEDS AND GAPS
+    // Held apart from preferences so that loading an industry template leaves them alone
+    const FOCUS_KEY = 'siftr_focus_v1';
+    const FOCUS_SLOTS = { n1: 'Need 1', n2: 'Need 2', n3: 'Need 3', g1: 'Gap 1', g2: 'Gap 2', g3: 'Gap 3', b1: 'Goal 1', b2: 'Goal 2', b3: 'Goal 3' };
+    let focus = {};
+    try { focus = JSON.parse(localStorage.getItem(FOCUS_KEY)) || {}; } catch (e) {}
+    let focusOpen = false;
+
+    const focusSlots = () => Object.keys(FOCUS_SLOTS).filter(k => focus[k]);
+
+    // Goals count as relying on customer behaviour unless unticked
+    const reliesOnCustomers = slot => !(focus.noBehaviour || []).includes(slot);
+
+    // '' means not linked (including a link to a need since removed)
+    function linkOf(item) {
+      if (item.need === 'must') return 'must';
+      if (!focusSlots().length) return '';
+      return item.need === 'none' || focus[item.need] ? item.need : '';
+    }
+
+    function unknowns(item) {
+      const link = linkOf(item);
+      if (link === 'must') return item.mustReason ? [] : ['why it is a must'];
+      const list = [];
+      const goal = link.startsWith('b');
+      if (!goal || reliesOnCustomers(link)) {
+        if (!item.customers) list.push('which customers');
+        if (!item.behaviour) list.push('what they will do differently');
+      }
+      if (goal && !hasMeasure(item)) list.push('which measure moves, from what to what');
+      if (item.confidence <= 0.5) list.push('evidence beyond gut feel');
+      return list;
+    }
+
+    // Unlinked initiatives are still compared, so nothing is parked by default
+    function pileOf(item) {
+      const link = linkOf(item);
+      if (link === 'none') return 'park';
+      if (link && unknowns(item).length) return 'find';
+      return link === 'must' ? 'must' : 'compare';
+    }
+
+    function needOptions(selected) {
+      return `<option value="">Not linked</option>` +
+        focusSlots().map(k => `<option value="${k}" ${selected === k ? 'selected' : ''}>${FOCUS_SLOTS[k]}: ${escapeHtml(focus[k])}</option>`).join('') +
+        (focusSlots().length ? `<option value="none" ${selected === 'none' ? 'selected' : ''}>Serves none of these</option>` : '') +
+        `<option value="must" ${selected === 'must' ? 'selected' : ''}>Must do: legal, security or contract</option>`;
+    }
+
+    const USER_EXAMPLE = 'e.g. Requiring free account creation on the 3rd visit builds a known-user cohort that converts 2.6× higher.';
+
+    // The form asks the question that suits the reason for doing the work
+    function showMustFields() {
+      const link = document.getElementById('fieldNeed').value;
+      const must = link === 'must';
+      const goal = link.startsWith('b');
+      const behaviourNeeded = !goal || reliesOnCustomers(link);
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      const field = document.getElementById('fieldHypothesis');
+
+      document.getElementById('mustFields').classList.toggle('hidden', !must);
+      field.required = !must;
+      field.placeholder = must ? 'e.g. Update checkout to meet the new card security standard'
+        : goal ? 'e.g. Moving to a cheaper payment provider cuts the fee on every renewal.'
+        : USER_EXAMPLE;
+      set('hypothesisLabel', must ? 'What Needs Doing' : goal ? 'How It Moves the Goal *' : 'Impact Hypothesis / Rationale *');
+      set('hypothesisHint', must ? '(Optional)'
+        : !behaviourNeeded ? '(Required: explain why this moves the measure)'
+        : goal ? '(Required: explain what customers will do that moves the goal)'
+        : '(Required: explain why this changes customer behaviour)');
+      set('behaviourLegend', must || !behaviourNeeded ? 'Measure' : 'Behaviour change');
+      set('behaviourHint', must ? 'Optional for must do work.'
+        : !behaviourNeeded ? 'This goal needs a measure, today\u2019s figure and a target. Customers and behaviour are optional.'
+        : goal ? 'This goal needs customers, behaviour, a measure, today\u2019s figure and a target.'
+        : 'Optional, but initiatives without a measure, today\u2019s figure and a target are flagged.');
+    }
+
+    function mustDetail(item) {
+      const due = item.mustDeadline
+        ? new Date(item.mustDeadline + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        : 'no date given';
+      return { reason: item.mustReason, due };
+    }
+
+    function inlineUpdateNeed(id, select) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      item.need = select.value;
+      renderAll();
+    }
+
+    function toggleFocus() {
+      focusOpen = !focusOpen;
+      document.querySelectorAll('[data-focus]').forEach(el => { el.value = focus[el.dataset.focus] || ''; });
+      document.querySelectorAll('[data-relies]').forEach(el => { el.checked = reliesOnCustomers(el.dataset.relies); });
+      renderFocus();
+    }
+
+    function saveFocus() {
+      document.querySelectorAll('[data-focus]').forEach(el => { focus[el.dataset.focus] = el.value.trim(); });
+      focus.noBehaviour = [...document.querySelectorAll('[data-relies]')].filter(el => !el.checked).map(el => el.dataset.relies);
+      try { localStorage.setItem(FOCUS_KEY, JSON.stringify(focus)); } catch (e) {}
+      focusOpen = false;
+      showToast('Saved');
+      renderAll();
+    }
+
+    function renderFocus() {
+      const set = focusSlots().length;
+      const count = pile => initiatives.filter(i => pileOf(i) === pile).length;
+      const unlinked = initiatives.filter(i => !linkOf(i)).length;
+      const must = count('must');
+      document.getElementById('focusSummary').textContent = set || must || count('find')
+        ? `${count('compare')} to compare (${unlinked} not linked), ${count('find')} to find out, ${count('park')} to park, ${must} must do.`
+        : 'Optional. Name your users\u2019 core needs, product gaps and business goals, then link each initiative to one.';
+      document.getElementById('focusForm').classList.toggle('hidden', !focusOpen);
+      const btn = document.getElementById('focusToggleBtn');
+      btn.textContent = focusOpen ? 'Close' : set ? 'Edit what matters' : 'Add what matters';
+      btn.setAttribute('aria-expanded', String(focusOpen));
+    }
+
+    // The two piles that get no score
+    function renderPiles() {
+      const row = (it, detail) => `
+        <li class="py-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4">
+          <button type="button" onclick="openInitiativeModal('${it.id}')" class="md:col-span-4 text-left font-semibold underline underline-offset-4">${escapeHtml(it.name)}</button>
+          <div class="md:col-span-5">${detail}</div>
+          <select aria-label="Why do ${escapeHtml(it.name)}" onchange="inlineUpdateNeed('${it.id}', this)" class="md:col-span-3 w-full min-w-0 self-start text-xs px-2 py-1">${needOptions(linkOf(it))}</select>
+        </li>`;
+      const block = (title, intro, items, detail) => items.length ? `
+        <section class="step text-sm">
+          <h2 class="step-title" style="min-height:0">${title} (${items.length})</h2>
+          <p class="text-slate-600 mb-3">${intro}</p>
+          <ul>${items.map(it => row(it, detail(it))).join('')}</ul>
+        </section>` : '';
+      const items = getMatching();
+      document.getElementById('pileSection').innerHTML =
+        block('Must do', 'Required work, listed by deadline and not scored.',
+          items.filter(i => pileOf(i) === 'must').sort((a, b) => (a.mustDeadline || '9999').localeCompare(b.mustDeadline || '9999')),
+          i => `<p><strong>Deadline:</strong> ${mustDetail(i).due}</p><p><strong>Why:</strong> ${escapeHtml(mustDetail(i).reason)}</p>`) +
+        block('Find out first', 'These are not yet understood well enough to score or list as a must do.',
+          items.filter(i => pileOf(i) === 'find'),
+          i => `<p><strong>Missing:</strong> ${unknowns(i).join(', ')}</p><p><strong>Next test:</strong> ${i.validation ? escapeHtml(i.validation) : 'Not written yet'}</p>`) +
+        block('Park', 'These serve none of your needs, gaps or business goals.',
+          items.filter(i => pileOf(i) === 'park'),
+          i => escapeHtml(i.hypothesis));
+    }
+
+    // 5. RENDERING PIPELINE
+    // "To check" notes are kept on initiatives imported from CSV until checked or saved in the edit form
+    let reviewOnly = false;
+    const needsReview = item => Array.isArray(item.review) && item.review.length > 0;
+
+    function updateReviewFilter() {
+      const count = initiatives.filter(needsReview).length;
+      if (!count) reviewOnly = false;
+      const btn = document.getElementById('filterReviewBtn');
+      btn.classList.toggle('hidden', !count);
+      btn.setAttribute('aria-pressed', String(reviewOnly));
+      btn.textContent = reviewOnly ? 'Show all initiatives' : `To check (${count})`;
+
+      // Offered only in the filtered view, and only for what search and filters leave on screen
+      const shown = reviewOnly ? getFilteredScored().length : 0;
+      const allBtn = document.getElementById('markAllBtn');
+      allBtn.classList.toggle('hidden', !shown);
+      allBtn.textContent = `Mark all ${shown} shown as checked`;
+    }
+
+    function markAllShownChecked() {
+      const ids = new Set(getFilteredScored().filter(needsReview).map(i => i.id));
+      if (!ids.size) return;
+      const what = `${ids.size} initiative${ids.size === 1 ? '' : 's'}`;
+      if (!confirm(`Mark ${what} as checked? This removes their notes and cannot be undone. Values and scores do not change.`)) return;
+      initiatives.forEach(i => {
+        if (ids.has(i.id)) { delete i.review; delete i.blank; }
+      });
+      reviewOnly = false;
+      showToast(`Marked ${what} as checked`);
+      renderAll();
+    }
+
+    function toggleReviewFilter() {
+      reviewOnly = !reviewOnly;
+      renderAll();
+    }
+
+    function dismissBlankNote(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      delete item.blank;
+      renderAll();
+    }
+
+    function markChecked(id) {
+      const item = initiatives.find(i => i.id === id);
+      if (!item) return;
+      delete item.review;
+      delete item.blank;
+      showToast('Marked as checked');
+      renderAll();
+    }
+
+    // Search and area filters only: used by the unscored piles
+    function getMatching() {
+      const searchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const areaFilter = document.getElementById('filterArea').value;
+      return initiatives
+        .map(scoreInitiative)
+        .filter(item => {
+          const matchSearch = !searchQ ||
+            item.name.toLowerCase().includes(searchQ) ||
+            item.hypothesis.toLowerCase().includes(searchQ) ||
+            (item.guardrail && item.guardrail.toLowerCase().includes(searchQ));
+          const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
+          return matchSearch && matchArea && (!reviewOnly || needsReview(item));
+        });
+    }
+
+    // What gets ranked. The review filter shows every pile so no note is hidden
+    function getFilteredScored() {
+      const verdictFilter = document.getElementById('filterVerdict').value;
+      return getMatching().filter(item =>
+        (verdictFilter === 'ALL' || item.verdict === verdictFilter) && (reviewOnly || pileOf(item) === 'compare'));
+    }
+
+    function renderAll() {
+      fillMissingAcqValues();
+      persistState();
+      updateReviewFilter();
+      updateKPIs();
+      renderMatrixTable();
+      updateTradeOffChart();
+      populateCompareSelectors();
+      renderHeadToHead();
+      renderDecisionBrief();
+      renderFocus();
+      renderPiles();
+      lucide.createIcons();
+    }
+
+    function updateKPIs() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+
+      if (items.length === 0) {
+        document.getElementById('kpiTopName').innerText = 'No initiatives in view';
+        document.getElementById('kpiTopScore').innerText = 'Score: n/a';
+        document.getElementById('kpiTopArea').innerText = 'Add or reset filter';
+        document.getElementById('kpiTotalAnnualValue').innerText = '0';
+        document.getElementById('kpiBandCheck').innerText = '';
+        document.getElementById('kpiBuildNowCount').innerText = '0';
+        document.getElementById('kpiPrototypeCount').innerText = '0';
+        return;
+      }
+
+      const top = items[0];
+      document.getElementById('kpiTopName').innerText = top.name;
+      document.getElementById('kpiTopScore').innerText = `Score: ${top.score}`;
+      document.getElementById('kpiTopArea').innerText = top.area;
+
+      const noMeasure = items.filter(i => !hasMeasure(i)).length;
+      const toCheck = items.filter(i => i.bandCheck).length;
+      const buildNow = items.filter(i => i.verdict === 'Build Now').length;
+      const prototype = items.filter(i => i.verdict === 'Prototype / Test First').length;
+
+      document.getElementById('kpiTotalAnnualValue').innerText = noMeasure;
+      document.getElementById('kpiBandCheck').innerText = toCheck ? `${toCheck} band${toCheck === 1 ? '' : 's'} to check` : '';
+      document.getElementById('kpiBuildNowCount').innerText = buildNow;
+      document.getElementById('kpiPrototypeCount').innerText = prototype;
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById('matrixTableBody');
+      const sortMode = document.getElementById('sortSelector').value;
+      let items = getFilteredScored();
+
+      if (sortMode === 'score_desc') items.sort((a, b) => b.score - a.score);
+      else if (sortMode === 'cltv_desc') items.sort((a, b) => b.valueBand - a.valueBand || b.score - a.score);
+      else if (sortMode === 'effort_asc') items.sort((a, b) => a.effortObj.numeric - b.effortObj.numeric);
+      else if (sortMode === 'confidence_desc') items.sort((a, b) => b.confidence - a.confidence);
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-left text-slate-500 text-sm">
+              No initiatives match your filter, or the table has been cleared. Click <strong>+ Add Initiative</strong> or <strong>Import CSV</strong> to add product bets.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const areaNames = getAreaNames();
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const rankLabel = idx === 0 ? `#1 TOP` : `#${idx + 1}`;
+        const rankClass = idx === 0
+          ? 'rank-top text-xs font-bold'
+          : 'text-xs font-mono font-semibold text-slate-500';
+
+        const areaBadgeClass = resolveAreaBadgeClass(item.area);
+
+        const riskBadgeColor = item.risk === 'High' ? 'risk-high' : '';
+
+        const areaOptions = areaNames.map(a =>
+          `<option value="${escapeHtml(a)}" ${item.area === a ? 'selected' : ''}>${escapeHtml(a)}</option>`
+        ).join('') + `<option value="__MANAGE__">+ Manage Areas...</option>`;
+
+        const acqOptions = prefs.acqBuckets.map(b =>
+          `<option value="${b.level}" ${item.acq === b.level ? 'selected' : ''}>${escapeHtml(b.label)}</option>`
+        ).join('');
+
+        const cltvOptions = prefs.cltvTiers.map(t =>
+          `<option value="${escapeHtml(t.id)}" ${item.cltvTierId === t.id ? 'selected' : ''}>${escapeHtml(t.name.replace(/\s*\(.*\)\s*$/, ''))}: £${t.cltv}</option>`
+        ).join('');
+
+        // Short level names so the closed drop-down is not cut off; full descriptions stay in the Add/Edit form
+        const levelNames = ['None', 'Very Low', 'Low', 'Medium', 'High', 'Very High'];
+        const engRetOptions = prefs.engRetBuckets.map(b =>
+          `<option value="${b.level}" ${item.engRet === b.level ? 'selected' : ''}>${b.level}: ${levelNames[b.level]}</option>`
+        ).join('');
+
+        const effortOptions = prefs.effortSizes.map(e =>
+          `<option value="${escapeHtml(e.code)}" ${item.effort === e.code ? 'selected' : ''}>${escapeHtml(e.label)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition group">
+            <!-- Col 1: Rank + Siftr Score -->
+            <td class="py-4 pr-2 align-top text-left">
+              <div class="flex flex-col items-start gap-1.5">
+                <span class="${rankClass}">${rankLabel}</span>
+                <button type="button" onclick="openScoreModal('${item.id}')" aria-label="Score ${item.score}: show breakdown" class="flex flex-col items-start gap-1">
+                  <span class="inline-flex items-center justify-center w-11 h-8 text-sm font-bold bg-slate-800 text-white">${item.score}</span>
+                  <span class="text-xs underline underline-offset-2 text-slate-600">Why?</span>
+                </button>
+              </div>
+            </td>
+
+            <!-- Col 2: Title, Editable Product Area Pill, Hypothesis, Guardrail & Validation Tags -->
+            <td class="py-4 px-3 align-top">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" class="text-left text-base font-semibold text-slate-900 hover:text-indigo-700 leading-snug">
+                    ${escapeHtml(item.name)}
+                  </button>
+                  <select aria-label="Product Area" onchange="inlineUpdateArea('${item.id}', this)" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border cursor-pointer focus:outline-none ${areaBadgeClass}">
+                    ${areaOptions}
+                  </select>
+                </div>
+
+                ${focusSlots().length || item.need === 'must' ? `<select aria-label="Why do it" onchange="inlineUpdateNeed('${item.id}', this)" class="w-full max-w-sm min-w-0 text-xs px-2 py-1">${needOptions(linkOf(item))}</select>` : ''}
+
+                ${hasMeasure(item) ? `
+                  <p class="text-sm text-slate-900 leading-relaxed"><span class="font-semibold">Behaviour:</span> ${escapeHtml(behaviourText(item))}</p>
+                ` : `
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" class="check-note text-xs underline text-left">${NO_MEASURE_NOTE}: add it</button>
+                `}
+
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  <span class="font-semibold text-slate-800">Hypothesis:</span> ${escapeHtml(item.hypothesis || 'Not written yet')}
+                </p>
+                ${needsReview(item) ? `
+                  <div class="check-note text-xs">
+                    <strong>To check:</strong> ${item.review.map(escapeHtml).join('. ')}.
+                    <button type="button" onclick="markChecked('${item.id}')" class="underline underline-offset-2 font-bold ml-1">Mark as checked</button>
+                  </div>
+                ` : ''}
+                ${item.blank ? `
+                  <div class="blank-note text-xs">
+                    ${escapeHtml(item.blank)}.
+                    ${needsReview(item) ? '' : `<button type="button" onclick="dismissBlankNote('${item.id}')" class="underline underline-offset-2 ml-1">Dismiss</button>`}
+                  </div>
+                ` : ''}
+
+                <!-- Scannable Guardrail & Thin-Slice Validation Metadata -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="openInitiativeModal('${item.id}')" data-tooltip="${escapeHtml(`<strong>Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}`)}" class="inline-flex items-center gap-1.5 text-left text-xs bg-amber-50/70 hover:bg-amber-100/70 text-slate-700 border border-amber-200 rounded-md px-2.5 py-1 max-w-full">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                    <span class="truncate"><strong class="tag-label">Guardrail:</strong> ${escapeHtml(item.guardrail || 'Add guardrail')}</span>
+                  </button>
+
+                  ${item.validation ? `
+                    <button type="button" onclick="openInitiativeModal('${item.id}')" data-tooltip="${escapeHtml(`<strong>Test:</strong> ${escapeHtml(item.validation)}`)}" class="inline-flex items-center gap-1.5 text-left text-xs bg-indigo-50/60 hover:bg-indigo-100/60 text-slate-700 border border-indigo-200 rounded-md px-2.5 py-1 max-w-full">
+                      <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
+                      <span class="truncate"><strong class="tag-label">Test:</strong> ${escapeHtml(item.validation)}</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </td>
+
+            <!-- Col 3: Reach & Value (Acquisition + Value Band) -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <label class="field"><span>Acquisition</span>
+                <select onchange="inlineUpdateAcq('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${acqOptions}
+                </select>
+                </label>
+                <label class="field"><span>Value a year</span>
+                <select onchange="inlineUpdateBand('${item.id}', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  ${bandOptions(item.valueBand)}
+                </select>
+                </label>
+                ${!item.valueBand ? `<span class="check-note block">${NOT_ESTIMATED_NOTE}</span>` : ''}
+                ${item.bandCheck ? `<span class="check-note block">${CONVERTED_NOTE}</span><button type="button" onclick="inlineUpdateBand('${item.id}', ${item.valueBand})" class="underline">Band is right</button>` : ''}
+              </div>
+            </td>
+
+            <!-- Col 4: Engagement & Retention + Strategic Fit -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <label class="field"><span>Engagement</span>
+                <select onchange="inlineUpdateField('${item.id}', 'engRet', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${engRetOptions}
+                </select>
+                </label>
+                <label class="field"><span>Strategic fit</span>
+                <select onchange="inlineUpdateField('${item.id}', 'strategy', parseInt(this.value, 10))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  <option value="0" ${item.strategy === 0 ? 'selected' : ''}>0: Off-strategy</option>
+                  <option value="1" ${item.strategy === 1 ? 'selected' : ''}>1: Tangential</option>
+                  <option value="2" ${item.strategy === 2 ? 'selected' : ''}>2: Secondary OKR</option>
+                  <option value="3" ${item.strategy === 3 ? 'selected' : ''}>3: Team goal</option>
+                  <option value="4" ${item.strategy === 4 ? 'selected' : ''}>4: Annual priority</option>
+                  <option value="5" ${item.strategy === 5 ? 'selected' : ''}>5: Top pillar</option>
+                </select>
+                </label>
+              </div>
+            </td>
+
+            <!-- Col 5: Effort & Evidence Confidence -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5 text-xs">
+                <label class="field"><span>Effort</span>
+                <select onchange="inlineUpdateField('${item.id}', 'effort', this.value)" class="w-full truncate px-2.5 py-1.5 font-medium focus:outline-none">
+                  ${effortOptions}
+                </select>
+                </label>
+                <label class="field"><span>Evidence</span>
+                <select onchange="inlineUpdateField('${item.id}', 'confidence', parseFloat(this.value))" class="w-full truncate px-2.5 py-1.5 text-slate-600 focus:outline-none">
+                  <option value="0.5" ${item.confidence === 0.5 ? 'selected' : ''}>0.5× Gut feel</option>
+                  <option value="0.7" ${item.confidence === 0.7 ? 'selected' : ''}>0.7× Qualitative</option>
+                  <option value="0.85" ${item.confidence === 0.85 ? 'selected' : ''}>0.85× Analogous</option>
+                  <option value="1" ${item.confidence === 1.0 ? 'selected' : ''}>1.0× A/B tested</option>
+                </select>
+                </label>
+              </div>
+            </td>
+
+            <!-- Col 6: Door Type, Risk & Verdict Badge -->
+            <td class="py-4 px-2.5 align-top">
+              <div class="space-y-1.5">
+                <label class="field"><span>Reversibility</span>
+                <select onchange="inlineUpdateField('${item.id}', 'door', this.value)" class="w-full px-2.5 py-1 text-xs font-medium focus:outline-none">
+                  <option value="Type 2" ${item.door === 'Type 2' ? 'selected' : ''}>Type 2: Two-way</option>
+                  <option value="Type 1" ${item.door === 'Type 1' ? 'selected' : ''}>Type 1: One-way</option>
+                </select>
+                </label>
+                <label class="field"><span>Risk</span>
+                <select onchange="inlineUpdateField('${item.id}', 'risk', this.value)" class="w-full px-2.5 py-1 text-xs font-semibold focus:outline-none ${riskBadgeColor}">
+                  <option value="Low" ${item.risk === 'Low' ? 'selected' : ''}>Low Risk</option>
+                  <option value="Moderate" ${item.risk === 'Moderate' ? 'selected' : ''}>Moderate Risk</option>
+                  <option value="High" ${item.risk === 'High' ? 'selected' : ''}>High Risk</option>
+                </select>
+                </label>
+
+                <span class="w-full justify-center inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md border ${item.badgeClass}">
+                  <span class="truncate">${item.verdict}</span>
+                </span>
+              </div>
+            </td>
+
+            <!-- Col 7: Edit / Delete -->
+            <td class="py-4 pl-1 pr-3 align-top text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openInitiativeModal('${item.id}')" title="Edit full details" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="removeInitiative('${item.id}')" title="Delete initiative" class="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 hover:border-rose-200">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inlineUpdateArea(id, selectEl) {
+      if (selectEl.value === '__MANAGE__') {
+        renderAll();
+        openPreferencesModal('areas');
+        return;
+      }
+      inlineUpdateField(id, 'area', selectEl.value);
+    }
+
+    function inlineUpdateBand(id, band) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target.valueBand = band;
+      target.bandCheck = false;
+      renderAll();
+    }
+
+    function inlineUpdateField(id, field, value) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target[field] = value;
+      renderAll();
+    }
+
+    function inlineUpdateAcq(id, level) {
+      const target = initiatives.find(i => i.id === id);
+      if (!target) return;
+      target.acq = level;
+      renderAll();
+    }
+
+    // 6. 2x2 VISUAL TRADE-OFF MAP (CHART.JS)
+    function initTradeOffChart() {
+      const ctx = document.getElementById('tradeOffChart').getContext('2d');
+      Chart.defaults.font.family = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+      // Redraw once the web font has loaded, as canvas text does not update by itself
+      document.fonts.load('12px Inter').then(() => bubbleChart && bubbleChart.update());
+      bubbleChart = new Chart(ctx, {
+        type: 'bubble',
+        data: { datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#000000',
+              titleColor: '#ffffff',
+              bodyColor: '#ffffff',
+              borderColor: '#000000',
+              cornerRadius: 0,
+              displayColors: false,
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                title: (items) => items[0].raw.ref.name,
+                label: (ctx) => {
+                  const r = ctx.raw.ref;
+                  return [
+                    `Verdict: ${r.verdict} (Score: ${r.score}/100)`,
+                    `Value a year: ${r.valueLabel} (${r.confidence}× conf.)`,
+                    `Rubric: Acq ${r.acq}/5 · Eng/Ret ${r.engRet}/5 · Strat ${r.strategy}/5`,
+                    `Delivery: ${r.effortObj.label} · ${r.door} Door · ${r.risk} Risk`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 11,
+              grid: { color: '#dddddd' },
+              ticks: { color: '#555555', font: { size: 12, family: 'Inter' } },
+              title: {
+                display: true,
+                text: 'Delivery Effort & Guardrail Risk (Left = Smaller & Safer)',
+                color: '#000000',
+                font: { size: 12, weight: '600', family: 'Inter' }
+              }
+            },
+            y: {
+              min: 0,
+              max: 11,
+              grid: { color: '#dddddd' },
+              ticks: { color: '#555555', font: { size: 12, family: 'Inter' } },
+              title: {
+                display: true,
+                text: 'Customer & Strategic Impact',
+                color: '#000000',
+                font: { size: 12, weight: '600', family: 'Inter' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTradeOffChart() {
+      if (!bubbleChart) return;
+      const items = getFilteredScored();
+
+      const points = items.map(item => {
+        const riskBoost = item.risk === 'High' ? 2.2 : (item.risk === 'Moderate' ? 1.0 : 0);
+        const xVal = Math.min(10.5, parseFloat((item.effortObj.numeric * 0.8 + riskBoost).toFixed(1)));
+        const yVal = Math.min(10.5, parseFloat((((item.acq + item.engRet + item.strategy) / 15) * 10 * item.confidence + 1.2).toFixed(1)));
+        const radius = 8 + item.valueBand * 3;
+
+        return {
+          x: xVal,
+          y: yVal,
+          r: radius,
+          ref: item,
+          backgroundColor: item.dotColor + 'cc',
+          borderColor: item.dotColor === '#ffffff' ? '#D00000' : (item.dotColor === '#C9DFF4' ? '#1F4FBF' : '#000000'),
+          borderWidth: item.dotColor === '#ffffff' ? 1.5 : 0.75
+        };
+      });
+
+      // Larger bubbles are drawn first; a bubble hidden inside another is darkened so both read clearly
+      points.sort((a, b) => b.r - a.r);
+      const darker = { '#1F4FBF': '#163a8c', '#C9DFF4': '#93bbe6', '#b3b3b3': '#666666', '#ffffff': '#dddddd' };
+      points.forEach((p, i) => {
+        const nested = points.slice(0, i).some(q => Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) < 0.5);
+        if (nested) p.backgroundColor = darker[p.ref.dotColor] || p.backgroundColor;
+      });
+      bubbleChart.data.datasets = [{ data: points, backgroundColor: points.map(p => p.backgroundColor), borderColor: points.map(p => p.borderColor), borderWidth: points.map(p => p.borderWidth) }];
+      bubbleChart.update();
+    }
+
+    // 7. HEAD-TO-HEAD COMPARISON
+    function populateCompareSelectors() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+      const selA = document.getElementById('compareA');
+      const selB = document.getElementById('compareB');
+
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      const html = items.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (Score: ${i.score})</option>`).join('');
+      selA.innerHTML = html;
+      selB.innerHTML = html;
+
+      if (items.some(i => i.id === prevA)) selA.value = prevA;
+      else if (items.length > 0) selA.value = items[0].id;
+
+      if (items.some(i => i.id === prevB)) selB.value = prevB;
+      else if (items.length > 1) selB.value = items[1].id;
+    }
+
+    function renderHeadToHead() {
+      const box = document.getElementById('headToHeadOutput');
+      const items = getFilteredScored();
+      const a = items.find(i => i.id === document.getElementById('compareA').value);
+      const b = items.find(i => i.id === document.getElementById('compareB').value);
+
+      if (!a || !b) {
+        box.innerHTML = `<p class="text-sm text-slate-600">Add at least two initiatives to compare them side by side.</p>`;
+        return;
+      }
+
+      const winner = a.score >= b.score ? a : b;
+      const loser = a.score >= b.score ? b : a;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="p-3.5 rounded-lg ${a.score >= b.score ? 'border-t-4 border-[#1F4FBF]' : 'border-t border-black pt-[17px]'}">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Contender A ${a.score >= b.score ? '· Winner' : ''}</span>
+            <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(a.name)}</div>
+            <div class="mt-2.5 space-y-1 text-xs text-slate-600">
+              <div>Siftr Score: <strong class="font-mono text-slate-900">${a.score}/100</strong></div>
+              <div>Value a year: <strong class="text-indigo-900">${a.valueLabel}</strong></div>
+              <div>Effort: <strong>${escapeHtml(a.effortObj.label)}</strong></div>
+              <div>Evidence: <strong>${a.confidence}×</strong></div>
+              <div>Door / Risk: <strong>${a.door} · ${a.risk}</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-lg ${b.score > a.score ? 'border-t-4 border-[#1F4FBF]' : 'border-t border-black pt-[17px]'}">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Contender B ${b.score > a.score ? '· Winner' : ''}</span>
+            <div class="font-semibold text-slate-900 line-clamp-2 mt-0.5 min-h-[2.6em]">${escapeHtml(b.name)}</div>
+            <div class="mt-2.5 space-y-1 text-xs text-slate-600">
+              <div>Siftr Score: <strong class="font-mono text-slate-900">${b.score}/100</strong></div>
+              <div>Value a year: <strong class="text-indigo-900">${b.valueLabel}</strong></div>
+              <div>Effort: <strong>${escapeHtml(b.effortObj.label)}</strong></div>
+              <div>Evidence: <strong>${b.confidence}×</strong></div>
+              <div>Door / Risk: <strong>${b.door} · ${b.risk}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900 block mb-1">Trade-Off Synthesis:</strong>
+          Prioritising <strong>${escapeHtml(winner.name)}</strong> (value: ${winner.valueLabel}) over <strong>${escapeHtml(loser.name)}</strong> (value: ${loser.valueLabel}) leads by 
+          <span class="font-semibold text-slate-900">${winner.score - loser.score} points</span>. 
+          To de-risk <em>${escapeHtml(loser.name)}</em> without committing full build capacity, run: <span class="font-medium text-slate-900">${escapeHtml(loser.validation || 'a lightweight customer prototype or holdout test')}</span>.
+        </div>
+      `;
+    }
+
+    // 8. DECISION BRIEF & TRADE-OFF LOG
+    function renderDecisionBrief() {
+      const container = document.getElementById('decisionBriefBody');
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+
+      if (items.length < 2) {
+        container.innerHTML = `<p class="text-sm text-slate-600">Add at least two initiatives to generate a trade-off decision brief.</p>`;
+        return;
+      }
+
+      const top = items[0];
+      const runnerUp = items[1];
+      const prototypeItems = items.filter(i => i.verdict === 'Prototype / Test First');
+
+      container.innerHTML = `
+        <!-- Even-Over Statement -->
+        <div class="priority-box rounded-xl border border-indigo-200 p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-800 block mb-1.5">"Even-Over" Priority Statement</span>
+          <p class="text-base text-slate-900 leading-relaxed">
+            "We prioritise <strong class="text-indigo-950">${escapeHtml(top.name)}</strong> (${escapeHtml(top.area)})
+            <span class="even-over inline-block px-2.5 py-0.5 mx-1 rounded-md bg-black text-white text-xs font-semibold uppercase tracking-wide">EVEN OVER</span>
+            <strong>${escapeHtml(runnerUp.name)}</strong> (${escapeHtml(runnerUp.area)}), because it scores <strong>${top.score}</strong> against <strong>${runnerUp.score}</strong>. Value a year: <strong>${top.valueLabel}</strong>, at <strong>${top.confidence}×</strong> evidence confidence with <strong>${escapeHtml(top.effortObj.label)}</strong> effort."
+          </p>
+          <div class="mt-3 pt-3 border-t border-indigo-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
+            <div><strong class="text-slate-900">Counter-Metric Guardrail:</strong> ${escapeHtml(top.guardrail || 'Monitor core subscriber retention and experience metrics')}</div>
+            <div><strong class="text-slate-900">Hypothesis:</strong> ${escapeHtml(top.hypothesis || 'Not written yet')}</div>
+            <div class="sm:col-span-2"><strong class="text-slate-900">Behaviour change:</strong> ${escapeHtml(behaviourText(top))}</div>
+          </div>
+        </div>
+
+        <!-- Guardrails & Validation Log -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Sequencing, Counter-Metric Guardrails &amp; Thin-Slice Validation Plan</h4>
+          <div class="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden bg-white">
+            ${items.map((it, i) => `
+              <div class="p-4 flex flex-col gap-2 text-sm">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono font-semibold text-slate-500">#${i + 1}</span>
+                    <span class="font-semibold text-slate-900">${escapeHtml(it.name)}</span>
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${it.badgeClass}">${it.verdict}</span>
+                  </div>
+                  <p class="text-slate-600 pl-6"><strong class="text-slate-800">Behaviour change:</strong> ${escapeHtml(behaviourText(it))}</p>
+                  <p class="text-slate-600 pl-6"><strong class="text-slate-800">Counter-Metric Guardrail:</strong> ${escapeHtml(it.guardrail || 'No degradation to core subscriber experience')}</p>
+                </div>
+                <div class="pl-6">
+                  <span class="text-xs font-semibold text-slate-800 block">Validation step: ${escapeHtml(it.validation || 'Run lightweight A/B holdout')}</span>
+                  <span class="text-xs font-mono text-slate-500">${it.valueLabel} · ${escapeHtml(it.effortObj.label)}</span>
+                  <span class="text-xs text-slate-500 block">${!it.valueBand ? NOT_ESTIMATED_NOTE : (it.valueAssumption ? `Assumption: ${escapeHtml(it.valueAssumption)}` : 'No value assumption written')}</span>
+                  <span class="text-xs text-slate-500 block">${breakdownSummary(it)}. ${verdictReason(it)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${prototypeItems.length > 0 ? `
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <strong>Discovery Gate Notice:</strong> ${prototypeItems.length} initiative(s) (${prototypeItems.map(p => escapeHtml(p.name)).join(', ')}) are flagged as <strong>Prototype / Test First</strong> due to low evidence confidence (0.5×) or Type 1 irreversibility. Run a thin-slice experiment before committing full engineering capacity.
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // 9. CSV IMPORT & SMART COLUMN MAPPING ENGINE
+    const SIFTR_SCHEMA_FIELDS = [
+      { key: 'name', label: 'Initiative Title *', aliases: ['title', 'initiative', 'initiative name', 'name', 'feature', 'project', 'idea', 'bet', 'summary', 'epic name'] },
+      { key: 'area', label: 'Product Area', aliases: ['product area', 'area', 'squad', 'team', 'stream', 'pillar', 'domain'] },
+      { key: 'hypothesis', label: 'Impact Hypothesis', aliases: ['hypothesis', 'impact hypothesis', 'description', 'rationale', 'impact description', 'notes', 'why', 'summary'] },
+      { key: 'acq', label: 'Acquisition (0–5)', aliases: ['acquisition', 'acq', 'acquisition volume', 'acquisition impact', 'conversion'] },
+      { key: 'customers', label: 'Which Customers', aliases: ['customers', 'target customers', 'which customers', 'audience', 'segment'] },
+      { key: 'behaviour', label: 'Behaviour Change', aliases: ['behaviour change', 'behaviour', 'behavior change', 'behavior'] },
+      { key: 'measure', label: 'Behaviour Measure', aliases: ['measure', 'behaviour measure', 'metric', 'success metric'] },
+      { key: 'measureToday', label: 'Measure Today', aliases: ['today', 'measure today', 'baseline', 'current'] },
+      { key: 'measureTarget', label: 'Measure Target', aliases: ['target', 'measure target', 'goal'] },
+      { key: 'valueBand', label: 'Value a Year (band 1–6 or £)', aliases: ['value band', 'value', 'annual value', 'value a year'] },
+      { key: 'valueAssumption', label: 'Value Assumption', aliases: ['assumption', 'value assumption'] },
+      { key: 'cltvTier', label: 'CLTV Tier / Cohort', aliases: ['cltv tier', 'subscriber tier', 'tier', 'cohort', 'mix', 'plan', 'cltv'] },
+      { key: 'monthlyStarts', label: 'Monthly Starts / Saves', aliases: ['monthly starts', 'monthly volume', 'monthly', 'volume', 'starts', 'starts/mo', 'saves', 'subscribers'] },
+      { key: 'engRet', label: 'Engagement / Retention (0–5)', aliases: ['engagement', 'retention', 'eng/ret', 'engagement & retention', 'habit', 'churn'] },
+      { key: 'strategy', label: 'Strategic Fit (0–5)', aliases: ['strategic fit', 'strategic alignment', 'strategy', 'alignment', 'okr'] },
+      { key: 'effort', label: 'Effort (XS–XL)', aliases: ['effort', 't-shirt', 'size', 'sizing', 'delivery effort', 'complexity', 'estimate'] },
+      { key: 'confidence', label: 'Confidence (0.5–1.0)', aliases: ['confidence', 'evidence', 'evidence confidence', 'proof', 'certainty'] },
+      { key: 'door', label: 'Reversibility Door', aliases: ['door', 'reversibility', 'door type'] },
+      { key: 'risk', label: 'Guardrail Risk', aliases: ['risk', 'guardrail risk', 'downside'] },
+      { key: 'guardrail', label: 'Counter-Metric Guardrail', aliases: ['guardrail', 'counter-metric', 'counter metric', 'counter-metric guardrail', 'protect'] },
+      { key: 'validation', label: 'Validation / Thin-Slice', aliases: ['validation', 'thin-slice', 'thin slice', 'next test', 'test', 'experiment', 'spike'] }
+    ];
+
+    let parsedCsvHeaders = [];
+    let parsedCsvRows = [];
+    let csvColumnMapping = {};
+    let mappedPreviewRecords = [];
+
+    function openCsvImportModal() {
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvFileNameLabel').innerText = 'or paste text on the right';
+      document.getElementById('csvRawTextarea').value = '';
+      document.getElementById('csvMappingSection').classList.add('hidden');
+      document.getElementById('csvPreviewSection').classList.add('hidden');
+      document.getElementById('csvConfirmImportBtn').disabled = true;
+      parsedCsvHeaders = [];
+      parsedCsvRows = [];
+      csvColumnMapping = {};
+      mappedPreviewRecords = [];
+      document.getElementById('csvImportModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCsvImportModal() {
+      document.getElementById('csvImportModal').classList.add('hidden');
+    }
+
+    function downloadCsvTemplate() {
+      const headers = [
+        'Title', 'Product Area', 'Hypothesis', 'Customers', 'Behaviour Change', 'Measure', 'Today', 'Target', 'Acquisition', 'Value Band', 'Value Assumption', 'CLTV Tier',
+        'Monthly Starts', 'Engagement', 'Strategic Fit', 'Effort',
+        'Confidence', 'Door', 'Risk', 'Guardrail', 'Validation'
+      ];
+      const sampleRows = [
+        [
+          'Newsletter Referral Rewards',
+          'Acquisition',
+          'Offering subscribers 1 free month per 3 referred friends drives high-intent organic starts',
+          'Current subscribers', 'Invite friends', 'Referred starts a month', '40', '120',
+          '3',
+          '3',
+          'Referral starts on the core monthly plan',
+          prefs.cltvTiers[0] ? prefs.cltvTiers[0].name : 'Core Monthly Digital',
+          '550',
+          '2',
+          '4',
+          'S',
+          '0.85',
+          'Type 2',
+          'Low',
+          'Referral fraud and duplicate accounts must remain under 2%',
+          'Run a 2-week manual cohort test on our flagship morning newsletter'
+        ],
+        [
+          'Annual Plan Auto-Renewal Reminder & Gift Pass',
+          'Retention',
+          'Sending a value recap plus a shareable 14-day guest pass 21 days before renewal lifts retention by 4%',
+          'Annual subscribers near renewal', 'Renew', 'Annual renewal rate', '62%', '66%',
+          '1',
+          '2',
+          'Fewer lapses at annual renewal',
+          prefs.cltvTiers[1] ? prefs.cltvTiers[1].name : 'Annual Digital Sub',
+          '240',
+          '4',
+          '4',
+          'XS',
+          '0.7',
+          'Type 2',
+          'Low',
+          'Must not increase early pre-renewal cancellations',
+          'A/B test value-recap email template on next 2,000 renewing subscribers'
+        ]
+      ];
+
+      const csvLines = [
+        headers.join(','),
+        ...sampleRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      ];
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'siftr-import-template.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded siftr-import-template.csv');
+    }
+
+    function handleCsvFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('csvFileNameLabel').innerText = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result || '';
+        document.getElementById('csvRawTextarea').value = content;
+        parseCsvInput(content);
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCsvText(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentCell = '';
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const nextCh = text[i + 1];
+
+        if (insideQuotes) {
+          if (ch === '"' && nextCh === '"') {
+            currentCell += '"';
+            i++;
+          } else if (ch === '"') {
+            insideQuotes = false;
+          } else {
+            currentCell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            insideQuotes = true;
+          } else if (ch === ',') {
+            currentRow.push(currentCell.trim());
+            currentCell = '';
+          } else if (ch === '\r' && nextCh === '\n') {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            currentRow.push(currentCell.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentCell = '';
+          } else {
+            currentCell += ch;
+          }
+        }
+      }
+
+      if (currentCell.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentCell.trim());
+        rows.push(currentRow);
+      }
+
+      return rows.filter(r => r.some(cell => cell.length > 0));
+    }
+
+    function parseCsvInput(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) {
+        document.getElementById('csvMappingSection').classList.add('hidden');
+        document.getElementById('csvPreviewSection').classList.add('hidden');
+        document.getElementById('csvConfirmImportBtn').disabled = true;
+        return;
+      }
+
+      const matrix = parseCsvText(trimmed);
+      if (matrix.length < 2) {
+        document.getElementById('csvMappingSection').classList.add('hidden');
+        document.getElementById('csvPreviewSection').classList.remove('hidden');
+        document.getElementById('csvValidationSummary').innerHTML = `<span class=" font-bold">Please include a header row and at least one data row.</span>`;
+        document.getElementById('csvPreviewBody').innerHTML = '';
+        document.getElementById('csvConfirmImportBtn').disabled = true;
+        return;
+      }
+
+      parsedCsvHeaders = matrix[0];
+      parsedCsvRows = matrix.slice(1);
+
+      csvColumnMapping = mapCsvHeaders(parsedCsvHeaders);
+
+      renderCsvMappingControls();
+      rebuildCsvPreview();
+    }
+
+    function renderCsvMappingControls() {
+      const section = document.getElementById('csvMappingSection');
+      const grid = document.getElementById('csvMappingGrid');
+      const badge = document.getElementById('csvDetectedBadge');
+
+      section.classList.remove('hidden');
+      badge.innerText = `${parsedCsvHeaders.length} CSV columns · ${parsedCsvRows.length} row(s)`;
+
+      const headerOptions = (selectedIdx) => {
+        let html = `<option value="-1" ${selectedIdx === -1 ? 'selected' : ''}>Not mapped (use default)</option>`;
+        parsedCsvHeaders.forEach((h, idx) => {
+          html += `<option value="${idx}" ${selectedIdx === idx ? 'selected' : ''}>Col ${idx + 1}: ${escapeHtml(h)}</option>`;
+        });
+        return html;
+      };
+
+      grid.innerHTML = SIFTR_SCHEMA_FIELDS.map(f => `
+        <div class="bg-white border border-slate-200 rounded-md p-2.5 flex flex-col gap-1">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-700">${escapeHtml(f.label)}</label>
+          <select onchange="updateCsvColumnMap('${f.key}', parseInt(this.value, 10))" class="w-full px-2.5 py-1.5 text-xs font-medium focus:outline-none">
+            ${headerOptions(csvColumnMapping[f.key])}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    // Exact headings are matched first, then whole words. Each column is used once.
+    function mapCsvHeaders(headers) {
+      const clean = text => String(text).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const names = headers.map(clean);
+      const exactOnly = ['name', 'bet', 'plan', 'why', 'test', 'mix', 'summary', 'customers', 'behaviour', 'behavior', 'measure', 'metric', 'today', 'current', 'target', 'goal', 'segment', 'value'];
+      const mapping = {};
+      const used = new Set();
+      const claim = (field, matches) => {
+        if (mapping[field.key] >= 0) return;
+        for (const alias of field.aliases.map(clean)) {
+          const idx = names.findIndex((h, i) => !used.has(i) && matches(h, alias));
+          if (idx >= 0) {
+            mapping[field.key] = idx;
+            used.add(idx);
+            return;
+          }
+        }
+      };
+      SIFTR_SCHEMA_FIELDS.forEach(f => { mapping[f.key] = -1; });
+      SIFTR_SCHEMA_FIELDS.forEach(f => claim(f, (h, alias) => h === alias));
+      SIFTR_SCHEMA_FIELDS.forEach(f => claim(f, (h, alias) => !exactOnly.includes(alias) && ` ${h} `.includes(` ${alias} `)));
+      return mapping;
+    }
+
+    function updateCsvColumnMap(schemaKey, colIdx) {
+      csvColumnMapping[schemaKey] = colIdx;
+      rebuildCsvPreview();
+    }
+
+    // Each normaliser returns the value used and, if it had to guess, why
+    // (issue is 'missing', 'unread' or 'adjusted')
+    function normaliseScoreBucket(rawVal, fallback = 3) {
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: fallback, issue: 'missing' };
+      const num = str.match(/^(\d+(?:\.\d+)?)\s*(?:$|[:(-]|\/\s*5$)/);
+      if (num) {
+        const n = parseFloat(num[1]);
+        const val = Math.min(5, Math.round(n));
+        return { val, issue: val === n ? null : 'adjusted' };
+      }
+      const words = [['very high', 5], ['very low', 1], ['high', 4], ['medium', 3], ['med', 3], ['low', 2], ['none', 0]];
+      const word = words.find(([w]) => str === w);
+      return word ? { val: word[1], issue: null } : { val: fallback, issue: 'unread' };
+    }
+
+    // Reads "1,200", "~500", "2k", "300-500" (midpoint) and "900+"
+    function parseVolume(rawVal) {
+      let str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: null, issue: 'missing' };
+      str = str.replace(/^(~|c\.|ca\.|approx\.?|about)\s*/, '').replace(/\s*(\/\s*mo(nth)?|a month|per month|pm)$/, '');
+      const one = '(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)\\s*([km])?';
+      const match = str.match(new RegExp(`^${one}(?:\\s*(?:-|–|to)\\s*${one})?\\s*(\\+)?$`));
+      // "1.200" could mean one point two or twelve hundred, so it is not guessed
+      if (!match || /\d\.\d{3}(?!\d)/.test(str)) return { val: null, issue: 'unread' };
+      const scale = { k: 1000, m: 1000000 };
+      const toNumber = (digits, unit) => parseFloat(digits.replace(/,/g, '')) * (scale[unit] || 1);
+      const [, a, aUnit, b, bUnit, plus] = match;
+      if (b === undefined) return { val: Math.round(toNumber(a, aUnit)), issue: plus ? 'adjusted' : null };
+      // In "2-3k" the k applies to both ends
+      const low = toNumber(a, aUnit || (parseFloat(a) <= parseFloat(b) ? bUnit : undefined));
+      const high = toNumber(b, bUnit);
+      if (high < low) return { val: null, issue: 'unread' };
+      return { val: Math.round((low + high) / 2), issue: 'adjusted' };
+    }
+
+    function normaliseEffortCode(rawVal) {
+      const clean = String(rawVal || '').trim().toUpperCase();
+      if (!clean) return { code: 'M', issue: 'missing' };
+      const validCodes = prefs.effortSizes.map(e => e.code.toUpperCase());
+      const prefix = clean.split(/[\s(:-]/)[0];
+      if (validCodes.includes(prefix)) return { code: prefix, issue: null };
+      const words = { 'EXTRA SMALL': 'XS', 'SMALL': 'S', 'MEDIUM': 'M', 'LARGE': 'L', 'EXTRA LARGE': 'XL' };
+      return words[clean] ? { code: words[clean], issue: null } : { code: 'M', issue: 'unread' };
+    }
+
+    function normaliseConfidence(rawVal) {
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { val: 0.7, issue: 'missing' };
+      const num = str.match(/^(\d+(?:\.\d+)?)\s*(%|×|x)?(?:$|\s)/);
+      if (num) {
+        const n = parseFloat(num[1]);
+        const ratio = num[2] === '%' || n > 1 ? n / 100 : n;
+        if (ratio < 0.5 || ratio > 1) return { val: 0.7, issue: 'unread' };
+        const val = [0.5, 0.7, 0.85, 1.0].reduce((prev, curr) => Math.abs(curr - ratio) < Math.abs(prev - ratio) ? curr : prev);
+        return { val, issue: val === ratio ? null : 'adjusted' };
+      }
+      if (str.includes('a/b') || str.startsWith('valid')) return { val: 1.0, issue: null };
+      if (str.includes('analog') || str === 'data') return { val: 0.85, issue: null };
+      if (str.includes('qual') || str.includes('research')) return { val: 0.7, issue: null };
+      if (str.includes('gut') || str === 'low') return { val: 0.5, issue: null };
+      return { val: 0.7, issue: 'unread' };
+    }
+
+    function normaliseCltvTier(rawVal) {
+      const defaultTier = prefs.cltvTiers[0];
+      const str = String(rawVal || '').trim().toLowerCase();
+      if (!str) return { tier: defaultTier, issue: 'missing' };
+      const found = prefs.cltvTiers.find(t =>
+        t.id.toLowerCase() === str ||
+        t.name.toLowerCase().includes(str) ||
+        str.includes(t.name.toLowerCase())
+      );
+      return found ? { tier: found, issue: null } : { tier: defaultTier, issue: 'unread' };
+    }
+
+    function normaliseProductArea(rawVal) {
+      const validAreas = getAreaNames();
+      if (!rawVal) return { area: validAreas[0], defaulted: true };
+      const str = String(rawVal).trim();
+      const found = validAreas.find(a => a.toLowerCase() === str.toLowerCase());
+      if (found) return { area: found, defaulted: false };
+      return { area: validAreas[0], defaulted: true };
+    }
+
+    // Accepts a band number (1 to 6), a band name, or a figure such as £1.2m
+    function parseValueCell(raw) {
+      const str = String(raw || '').trim().toLowerCase();
+      if (!str || str === 'not estimated') return { band: 0, issue: 'missing' };
+      if (/^[1-6]$/.test(str)) return { band: Number(str), issue: null };
+      const named = VALUE_BANDS.find(b => b.label.toLowerCase() === str);
+      if (named) return { band: named.band, issue: null };
+      const figure = str.replace(/[£,\s]/g, '').match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+      if (figure) {
+        const value = parseFloat(figure[1]) * (figure[2] === 'm' ? 1e6 : figure[2] === 'k' ? 1e3 : 1);
+        if (value >= 1000) return { band: bandForValue(value), issue: 'converted' };
+      }
+      return { band: 0, issue: 'unread' };
+    }
+
+    function rebuildCsvPreview() {
+      const section = document.getElementById('csvPreviewSection');
+      const tbody = document.getElementById('csvPreviewBody');
+      const summary = document.getElementById('csvValidationSummary');
+      const importBtn = document.getElementById('csvConfirmImportBtn');
+
+      section.classList.remove('hidden');
+      mappedPreviewRecords = [];
+      let validCount = 0;
+      let warningCount = 0;
+      let blankCount = 0;
+      let overCount = 0;
+      const replacing = document.getElementById('csvReplaceExisting').checked;
+      const room = Math.max(0, MAX_INITIATIVES - (replacing ? 0 : initiatives.length));
+      let errorCount = 0;
+
+      const getCell = (row, key) => {
+        const idx = csvColumnMapping[key];
+        return (typeof idx === 'number' && idx >= 0 && idx < row.length) ? row[idx] : '';
+      };
+
+      const previewHtml = parsedCsvRows.map((row, rIdx) => {
+        const warnings = [];
+        const missing = [];
+        const rawTitle = getCell(row, 'name');
+        const isMissingTitle = !rawTitle || rawTitle.trim().length === 0;
+
+        const check = (key, label, res, used) => {
+          const raw = String(getCell(row, key)).trim();
+          if (res.issue === 'missing') missing.push(label);
+          else if (res.issue === 'unread') warnings.push(`Could not read ${label} "${raw}", used ${used}`);
+          else if (res.issue === 'adjusted') warnings.push(`Read ${label} "${raw}" as ${used}`);
+        };
+
+        const areaRes = normaliseProductArea(getCell(row, 'area'));
+        if (!getCell(row, 'area')) missing.push('area');
+        else if (areaRes.defaulted) warnings.push(`Unknown area "${getCell(row, 'area')}", used ${areaRes.area}`);
+
+        const acqRes = normaliseScoreBucket(getCell(row, 'acq'), 3);
+        const engRes = normaliseScoreBucket(getCell(row, 'engRet'), 3);
+        check('engRet', 'engagement', engRes, engRes.val);
+        const stratRes = normaliseScoreBucket(getCell(row, 'strategy'), 3);
+        check('strategy', 'strategic fit', stratRes, stratRes.val);
+        const cltvRes = normaliseCltvTier(getCell(row, 'cltvTier'));
+        check('cltvTier', 'CLTV tier', cltvRes, cltvRes.tier.name);
+        const effortRes = normaliseEffortCode(getCell(row, 'effort'));
+        check('effort', 'effort', effortRes, effortRes.code);
+        const confRes = normaliseConfidence(getCell(row, 'confidence'));
+        check('confidence', 'confidence', confRes, `${confRes.val}×`);
+
+        const volume = parseVolume(getCell(row, 'monthlyStarts'));
+        const acqBucket = prefs.acqBuckets.find(b => b.level === acqRes.val);
+        const monthlyStarts = volume.val !== null ? volume.val : acqBucket.defaultStarts;
+        const acqLevel = acqRes.val;
+        check('acq', 'acquisition level', acqRes, acqRes.val);
+        if (volume.val !== null) check('monthlyStarts', 'monthly volume', volume, monthlyStarts);
+        else if (volume.issue === 'unread') warnings.push(`Could not read monthly volume "${getCell(row, 'monthlyStarts')}", used ${monthlyStarts}`);
+        else missing.push('monthly volume');
+
+        const rawDoor = getCell(row, 'door').toLowerCase();
+        const door = rawDoor.includes('1') || rawDoor.includes('one') ? 'Type 1' : 'Type 2';
+        if (!rawDoor) missing.push('door');
+        else if (!/1|2|one|two/.test(rawDoor)) warnings.push(`Could not read door "${getCell(row, 'door')}", used Type 2`);
+
+        const rawRisk = getCell(row, 'risk').toLowerCase();
+        const risk = rawRisk.includes('high') ? 'High' : (rawRisk.includes('mod') || rawRisk.includes('med') ? 'Moderate' : 'Low');
+        if (!rawRisk) missing.push('risk');
+        else if (!/high|mod|med|low/.test(rawRisk)) warnings.push(`Could not read risk "${getCell(row, 'risk')}", used Low`);
+
+        const rawHyp = getCell(row, 'hypothesis');
+        const hypothesis = rawHyp || 'Imported via CSV: review and refine reader behaviour hypothesis.';
+        if (!rawHyp) missing.push('hypothesis');
+        // Blank fields are expected in real spreadsheets, so they are noted but not counted as "to check"
+
+
+        const valueCell = parseValueCell(getCell(row, 'valueBand'));
+        let valueBand = valueCell.band;
+        if (valueCell.issue === 'converted') warnings.push(`Value "${getCell(row, 'valueBand')}" converted to ${bandLabel(valueBand)}`);
+        else if (valueCell.issue === 'unread') warnings.push(`Could not read value "${getCell(row, 'valueBand')}", left as not estimated`);
+        else if (valueCell.issue === 'missing') {
+          // A tier and volume in the file are enough to suggest a band
+          if (String(getCell(row, 'cltvTier')).trim() && !cltvRes.issue && volume.val !== null) {
+            valueBand = suggestedBand(cltvRes.tier.id, volume.val);
+            if (valueBand) warnings.push(`Value band ${bandLabel(valueBand)} worked out from tier and volume`);
+          }
+          if (!valueBand) missing.push('value');
+        }
+        const behaviour = Object.fromEntries(BEHAVIOUR_FIELDS.map(k => [k, String(getCell(row, k)).trim()]));
+        if (!hasMeasure(behaviour)) missing.push('behaviour measure');
+        const blankNote = missing.length ? `Not given, defaults used: ${missing.join(', ')}` : '';
+        const record = {
+          id: 'init_csv_' + Date.now() + '_' + rIdx,
+          name: rawTitle.trim(),
+          area: areaRes.area,
+          hypothesis,
+          acq: acqLevel,
+          engRet: engRes.val,
+          strategy: stratRes.val,
+          ...behaviour,
+          valueBand,
+          valueAssumption: getCell(row, 'valueAssumption'),
+          cltvTierId: cltvRes.tier.id,
+          monthlyStarts,
+          effort: effortRes.code,
+          confidence: confRes.val,
+          door,
+          risk,
+          guardrail: getCell(row, 'guardrail') || 'Monitor core subscriber retention & experience metrics',
+          validation: getCell(row, 'validation') || 'Run lightweight holdout or prototype test'
+        };
+
+        if (warnings.length) record.review = warnings;
+        if (blankNote) record.blank = blankNote;
+
+        let statusBadge = '';
+        if (isMissingTitle) {
+          errorCount++;
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-rose-200 bg-rose-50 text-rose-700 font-semibold">Skipped</span>`;
+        } else if (mappedPreviewRecords.length >= room) {
+          overCount++;
+          statusBadge = `<span class="check-note inline-flex items-center gap-1 px-2 py-0.5 rounded border border-current font-semibold">Over limit</span>`;
+        } else if (warnings.length > 0) {
+          validCount++;
+          warningCount++;
+          if (blankNote) blankCount++;
+          mappedPreviewRecords.push(record);
+          statusBadge = `<span title="${escapeHtml(warnings.join(' · '))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-current check-note font-semibold cursor-help">Check (${warnings.length})</span>`;
+        } else {
+          validCount++;
+          if (blankNote) blankCount++;
+          mappedPreviewRecords.push(record);
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold">Valid</span>`;
+        }
+
+        return `
+          <tr class="${isMissingTitle ? 'opacity-50' : ''}">
+            <td class="py-2 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2 px-3 font-semibold text-slate-900 min-w-[220px]">${escapeHtml(record.name || 'Missing title')}
+              ${!isMissingTitle && warnings.length ? `<span class="check-note block font-normal">${warnings.map(escapeHtml).join('<br>')}</span>` : ''}
+              ${!isMissingTitle && blankNote ? `<span class="blank-note block font-normal">${escapeHtml(blankNote)}</span>` : ''}
+            </td>
+            <td class="py-2 px-3 text-slate-600">${escapeHtml(record.area)}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.acq} / ${record.engRet} / ${record.strategy}</td>
+            <td class="py-2 px-3 text-slate-600">${bandLabel(record.valueBand)}</td>
+            <td class="py-2 px-3 font-mono text-slate-800">${record.effort} · ${record.confidence}×</td>
+            <td class="py-2 px-3 text-slate-600 truncate max-w-[160px]">${escapeHtml(record.guardrail)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = previewHtml;
+
+      summary.innerHTML = `
+        <span class="text-emerald-700 font-semibold">${validCount} ready to import</span>
+        ${warningCount > 0 ? ` · <span class="check-note font-semibold">${warningCount} to check (notes in red stay on each initiative after import)</span>` : ''}
+        ${blankCount > 0 ? ` · <span class="blank-note">${blankCount} with blank fields</span>` : ''}
+        ${errorCount > 0 ? ` · <span class="text-rose-700">${errorCount} skipped (missing title)</span>` : ''}
+        ${overCount > 0 ? `<span class="check-note block font-bold">Siftr holds up to ${MAX_INITIATIVES} initiatives, so ${overCount} will not be imported.${room === 0 ? ' Tick Replace existing initiatives, or remove some first.' : ''}</span>` : ''}
+      `;
+
+      if (csvColumnMapping.name < 0) {
+        summary.innerHTML = '<span class="font-bold verdict-no">No title column found. Choose one under Initiative Title above.</span>';
+      }
+
+      importBtn.disabled = validCount === 0;
+      importBtn.innerText = validCount > 0 ? `Import ${validCount} Initiative${validCount === 1 ? '' : 's'}` : 'Import Valid Rows';
+    }
+
+    function confirmCsvImport() {
+      if (mappedPreviewRecords.length === 0) return;
+      const replace = document.getElementById('csvReplaceExisting').checked;
+      if (replace) {
+        initiatives = [...mappedPreviewRecords];
+      } else {
+        initiatives = [...initiatives, ...mappedPreviewRecords];
+      }
+      closeCsvImportModal();
+      const toCheck = mappedPreviewRecords.filter(r => r.review).length;
+      showToast(`Imported ${mappedPreviewRecords.length} initiative${mappedPreviewRecords.length === 1 ? '' : 's'} from CSV${toCheck ? `, ${toCheck} to check` : ''}`);
+      renderAll();
+    }
+
+    // 10. PREFERENCES & RUBRICS MODAL LOGIC
+    function openPreferencesModal(focusSection = null) {
+      draftPrefs = JSON.parse(JSON.stringify(prefs));
+      renderPreferencesForm();
+      document.getElementById('preferencesModal').classList.remove('hidden');
+      lucide.createIcons();
+
+      if (focusSection === 'areas') {
+        setTimeout(() => {
+          const sec = document.getElementById('prefAreasSection');
+          if (sec) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const firstInput = sec.querySelector('input');
+            if (firstInput) firstInput.focus();
+          }
+        }, 60);
+      }
+    }
+
+    function closePreferencesModal() {
+      document.getElementById('preferencesModal').classList.add('hidden');
+    }
+
+    function renderAcqRanges() {
+      ensureAcqRanges(draftPrefs);
+      const ends = draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo);
+      const row = (level, control) => `
+        <div class="flex items-center justify-between gap-3 text-sm min-h-[34px]">
+          <span>${level}: ${LEVEL_NAMES[level]}</span>${control}
+        </div>`;
+      const input = level => `
+          <label class="flex items-center gap-2 text-slate-600">
+            <span id="acqFrom${level}">${level === 1 ? 'up to' : `${ends[level - 2].toLocaleString('en-GB')} to`}</span>
+            <input type="number" min="1" step="1" value="${ends[level - 1]}" aria-label="Level ${level} goes up to" onchange="updateAcqEnd(${level}, this.value)" class="w-24 px-2.5 py-1.5 text-sm">
+          </label>`;
+      document.getElementById('prefAcqList').innerHTML =
+        row(0, '<span class="text-slate-600">0</span>') +
+        [1, 2, 3, 4].map(level => row(level, input(level))).join('') +
+        row(5, `<span class="text-slate-600" id="acqFrom5">over ${ends[3].toLocaleString('en-GB')}</span>`);
+    }
+
+    function updateAcqEnd(level, value) {
+      const ends = draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo);
+      ends[level - 1] = parseInt(value, 10) || 0;
+      draftPrefs.acqBuckets[level].upTo = ends[level - 1];
+      if (level < 4) document.getElementById(`acqFrom${level + 1}`).textContent = `${ends[level - 1].toLocaleString('en-GB')} to`;
+      else document.getElementById('acqFrom5').textContent = `over ${ends[3].toLocaleString('en-GB')}`;
+      // Labels and defaults are only rewritten once all four ends make sense
+      if (acqRangesValid(ends)) applyAcqRanges(draftPrefs.acqBuckets, ends);
+    }
+
+    function renderPreferencesForm() {
+
+      const cltvBox = document.getElementById('prefCltvList');
+      cltvBox.innerHTML = draftPrefs.cltvTiers.map((t, idx) => `
+        <div class="flex items-center gap-2">
+          <input type="text" value="${escapeHtml(t.name)}" onchange="draftPrefs.cltvTiers[${idx}].name = this.value" placeholder="Tier name" class="flex-1 min-w-0 px-3 py-1.5 text-sm">
+          <div class="relative w-20 shrink-0">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono font-semibold">£</span>
+            <input type="number" min="1" step="1" value="${t.cltv}" onchange="draftPrefs.cltvTiers[${idx}].cltv = parseFloat(this.value) || 0" class="w-full pl-6 pr-2 py-1.5 font-mono text-sm">
+          </div>
+          ${draftPrefs.cltvTiers.length > 1 ? `
+            <button type="button" onclick="removePrefCltvRow(${idx})" class="p-1.5 border border-slate-200 rounded-md hover:bg-rose-50 hover:text-rose-700" title="Remove tier">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+
+      renderAcqRanges();
+
+      const areasBox = document.getElementById('prefAreasList');
+      const colorOptionsHtml = (selectedColor) => Object.entries(AREA_COLOR_THEMES).map(([key, val]) =>
+        `<option value="${key}" ${selectedColor === key ? 'selected' : ''}>${val.label}</option>`
+      ).join('');
+
+      areasBox.innerHTML = draftPrefs.areas.map((areaObj, idx) => {
+        const name = typeof areaObj === 'string' ? areaObj : areaObj.name;
+        const color = areaObj.color || 'indigo';
+        return `
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(name)}" onchange="renameDraftArea(${idx}, this.value)" placeholder="Area name" class="flex-1 px-3 py-1.5 font-medium text-sm">
+            <select onchange="draftPrefs.areas[${idx}].color = this.value" aria-label="Area badge style" class="px-2.5 py-1.5 text-sm">
+              ${colorOptionsHtml(color)}
+            </select>
+            ${draftPrefs.areas.length > 1 ? `
+              <button type="button" onclick="removePrefAreaRow(${idx})" class="p-1.5 border border-slate-200 rounded-md hover:bg-rose-50 hover:text-rose-700" title="Remove Product Area">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const effortBox = document.getElementById('prefEffortList');
+      effortBox.innerHTML = draftPrefs.effortSizes.map((e, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="w-7 shrink-0 text-center font-mono font-bold text-slate-700">${escapeHtml(e.code)}</span>
+          <input type="text" value="${escapeHtml(e.label)}" onchange="draftPrefs.effortSizes[${idx}].label = this.value" class="flex-1 min-w-0 px-3 py-1.5 text-sm">
+        </div>
+      `).join('');
+
+      const engBox = document.getElementById('prefEngRetList');
+      engBox.innerHTML = draftPrefs.engRetBuckets.map((b, idx) => `
+        <input type="text" value="${escapeHtml(b.label)}" onchange="draftPrefs.engRetBuckets[${idx}].label = this.value" class="w-full px-3 py-1.5 text-sm">
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function renameDraftArea(idx, newName) {
+      const clean = newName.trim();
+      if (!clean) return;
+      const oldName = draftPrefs.areas[idx].name;
+      draftPrefs.areas[idx].name = clean;
+      draftPrefs.areas[idx]._renamedFrom = draftPrefs.areas[idx]._renamedFrom || oldName;
+    }
+
+    function addPrefAreaRow() {
+      const colors = Object.keys(AREA_COLOR_THEMES);
+      const nextColor = colors[draftPrefs.areas.length % colors.length];
+      draftPrefs.areas.push({
+        name: `New Product Area ${draftPrefs.areas.length + 1}`,
+        color: nextColor
+      });
+      renderPreferencesForm();
+    }
+
+    function removePrefAreaRow(idx) {
+      if (draftPrefs.areas.length <= 1) return;
+      draftPrefs.areas.splice(idx, 1);
+      renderPreferencesForm();
+    }
+
+    function addPrefCltvRow() {
+      draftPrefs.cltvTiers.push({
+        id: 'tier_' + Date.now(),
+        name: 'New Subscriber Plan',
+        cltv: 180
+      });
+      renderPreferencesForm();
+    }
+
+    function removePrefCltvRow(idx) {
+      draftPrefs.cltvTiers.splice(idx, 1);
+      renderPreferencesForm();
+    }
+
+    function applyIndustryPreset(templateKey, resetInitiativesToo) {
+      const tpl = INDUSTRY_TEMPLATES[templateKey];
+      if (!tpl) return;
+      draftPrefs = JSON.parse(JSON.stringify(tpl));
+
+      if (resetInitiativesToo) {
+        prefs = JSON.parse(JSON.stringify(tpl));
+        initiatives = JSON.parse(JSON.stringify(DEFAULT_INITIATIVES));
+        syncAllDropdownOptions();
+        closePreferencesModal();
+        showToast('Reset rubrics and sample initiatives to defaults');
+        renderAll();
+      } else {
+        renderPreferencesForm();
+        showToast(`Loaded "${tpl.label}" rubric template. Click Save Preferences to apply`);
+      }
+    }
+
+    function savePreferences() {
+      if (!acqRangesValid(draftPrefs.acqBuckets.slice(1, 5).map(b => b.upTo))) {
+        showToast('Each acquisition range must end higher than the one before');
+        return;
+      }
+
+      draftPrefs.areas = draftPrefs.areas
+        .map(a => ({ name: (a.name || '').trim(), color: a.color || 'indigo', _renamedFrom: a._renamedFrom }))
+        .filter(a => a.name.length > 0);
+
+      if (draftPrefs.areas.length === 0) {
+        draftPrefs.areas = [{ name: 'Core Product', color: 'indigo' }];
+      }
+
+      draftPrefs.areas.forEach(a => {
+        if (a._renamedFrom && a._renamedFrom !== a.name) {
+          initiatives.forEach(item => {
+            if (item.area === a._renamedFrom) item.area = a.name;
+          });
+        }
+        delete a._renamedFrom;
+      });
+
+      prefs = JSON.parse(JSON.stringify(draftPrefs));
+      const validAreaNames = getAreaNames();
+
+      initiatives.forEach(item => {
+        if (!validAreaNames.includes(item.area)) {
+          item.area = validAreaNames[0];
+        }
+        if (!prefs.cltvTiers.some(t => t.id === item.cltvTierId) && prefs.cltvTiers[0]) {
+          item.cltvTierId = prefs.cltvTiers[0].id;
+        }
+      });
+
+      syncAllDropdownOptions();
+      closePreferencesModal();
+      showToast('Preferences & rubrics saved');
+      renderAll();
+    }
+
+    // 11. TAB NAVIGATION, ADD/EDIT MODAL & HELPERS
+    function switchTab(tabId) {
+      ['tabMatrix', 'tabVisualMap', 'tabDecisionBrief'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', 'false');
+        btn.classList.remove('bg-slate-800', 'text-white', 'border-slate-800');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-300', 'hover:bg-white');
+        const icon = btn.querySelector('.tab-icon');
+        if (icon) {
+          icon.classList.remove('text-amber-300');
+          icon.classList.add('text-slate-600');
+        }
+      });
+
+      const map = {
+        tabMatrix: 'btnTabMatrix',
+        tabVisualMap: 'btnTabVisualMap',
+        tabDecisionBrief: 'btnTabDecisionBrief'
+      };
+      const active = document.getElementById(map[tabId]);
+      active.setAttribute('aria-selected', 'true');
+      active.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-300', 'hover:bg-white');
+      active.classList.add('bg-slate-800', 'text-white', 'border-slate-800');
+      const activeIcon = active.querySelector('.tab-icon');
+      if (activeIcon) {
+        activeIcon.classList.remove('text-slate-600');
+        activeIcon.classList.add('text-amber-300');
+      }
+
+      if (tabId === 'tabVisualMap') updateTradeOffChart();
+      lucide.createIcons();
+    }
+
+    function toggleMenu(open) {
+      const menu = document.getElementById('appMenu');
+      const show = open === undefined ? menu.classList.contains('hidden') : open;
+      menu.classList.toggle('hidden', !show);
+      document.getElementById('menuBtn').setAttribute('aria-expanded', String(show));
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#appMenu, #menuBtn')) toggleMenu(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('appMenu').classList.contains('hidden')) {
+        toggleMenu(false);
+        document.getElementById('menuBtn').focus();
+      }
+    });
+
+    function toggleGuideBanner() {
+      const wrapper = document.getElementById('unifiedGuideWrapper');
+      const btn = document.getElementById('guideToggleBtn');
+      const isHidden = wrapper.classList.toggle('hidden');
+
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      document.getElementById('guideToggleText').textContent = isHidden ? 'How Siftr Works & Guide' : 'Hide Guide';
+      lucide.createIcons();
+    }
+
+    function formSuggestion() {
+      return suggestedBand(document.getElementById('fieldCltvTier').value, parseFloat(document.getElementById('fieldMonthlyStarts').value) || 0);
+    }
+
+    function recalculateModalPreview() {
+      const band = formSuggestion();
+      document.getElementById('modalBandSuggestion').innerText = bandLabel(band);
+      document.getElementById('useSuggestionBtn').disabled = !band;
+    }
+
+    function useSuggestedBand() {
+      document.getElementById('fieldValueBand').value = formSuggestion();
+    }
+
+    // A healthy constraint: nobody weighs more than this at once
+    const MAX_INITIATIVES = 100;
+
+    function openInitiativeModal(editId = null) {
+      if (!editId && initiatives.length >= MAX_INITIATIVES) {
+        showToast(`Siftr holds up to ${MAX_INITIATIVES} initiatives. Remove one to add another.`);
+        return;
+      }
+      const modal = document.getElementById('initiativeModal');
+      const form = document.getElementById('initiativeForm');
+      syncAllDropdownOptions();
+      document.getElementById('fieldNeed').innerHTML = needOptions('');
+      form.reset();
+
+      if (editId) {
+        const item = initiatives.find(i => i.id === editId);
+        if (item) {
+          document.getElementById('modalHeading').innerText = 'Edit Product Initiative';
+          document.getElementById('editItemId').value = item.id;
+          document.getElementById('fieldName').value = item.name;
+          document.getElementById('fieldArea').value = item.area;
+          document.getElementById('fieldNeed').value = linkOf(item);
+          document.getElementById('fieldMustReason').value = item.mustReason || '';
+          document.getElementById('fieldMustDeadline').value = item.mustDeadline || '';
+          document.getElementById('fieldHypothesis').value = item.hypothesis;
+          document.getElementById('fieldCustomers').value = item.customers || '';
+          document.getElementById('fieldBehaviour').value = item.behaviour || '';
+          document.getElementById('fieldMeasure').value = item.measure || '';
+          document.getElementById('fieldMeasureToday').value = item.measureToday || '';
+          document.getElementById('fieldMeasureTarget').value = item.measureTarget || '';
+          document.getElementById('fieldAcq').value = item.acq;
+          document.getElementById('fieldEngRet').value = item.engRet;
+          document.getElementById('fieldStrategy').value = item.strategy;
+          document.getElementById('fieldCltvTier').value = item.cltvTierId;
+          document.getElementById('fieldMonthlyStarts').value = item.monthlyStarts;
+          document.getElementById('fieldValueBand').innerHTML = bandOptions(item.valueBand);
+          document.getElementById('fieldValueAssumption').value = item.valueAssumption || '';
+          document.getElementById('fieldEffort').value = item.effort;
+          document.getElementById('fieldConfidence').value = item.confidence;
+          document.getElementById('fieldDoor').value = item.door;
+          document.getElementById('fieldRisk').value = item.risk;
+          document.getElementById('fieldGuardrail').value = item.guardrail || '';
+          document.getElementById('fieldValidation').value = item.validation || '';
+        }
+      } else {
+        document.getElementById('modalHeading').innerText = 'Add Product Initiative';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('fieldCustomers').value = '';
+        document.getElementById('fieldBehaviour').value = '';
+        document.getElementById('fieldMeasure').value = '';
+        document.getElementById('fieldMeasureToday').value = '';
+        document.getElementById('fieldMeasureTarget').value = '';
+        document.getElementById('fieldAcq').value = 3;
+        document.getElementById('fieldEngRet').value = 3;
+        document.getElementById('fieldStrategy').value = 4;
+        document.getElementById('fieldEffort').value = 'M';
+        document.getElementById('fieldConfidence').value = 0.85;
+        document.getElementById('fieldMonthlyStarts').value = 0;
+        document.getElementById('fieldValueBand').innerHTML = bandOptions(0);
+        document.getElementById('fieldValueAssumption').value = '';
+      }
+
+      recalculateModalPreview();
+      showMustFields();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInitiativeModal() {
+      document.getElementById('initiativeModal').classList.add('hidden');
+    }
+
+    function saveInitiativeForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value || 'init_' + Date.now();
+
+      const record = {
+        id,
+        name: document.getElementById('fieldName').value.trim(),
+        area: document.getElementById('fieldArea').value,
+        need: document.getElementById('fieldNeed').value,
+        mustReason: document.getElementById('fieldMustReason').value.trim(),
+        mustDeadline: document.getElementById('fieldMustDeadline').value,
+        hypothesis: document.getElementById('fieldHypothesis').value.trim(),
+        customers: document.getElementById('fieldCustomers').value.trim(),
+        behaviour: document.getElementById('fieldBehaviour').value.trim(),
+        measure: document.getElementById('fieldMeasure').value.trim(),
+        measureToday: document.getElementById('fieldMeasureToday').value.trim(),
+        measureTarget: document.getElementById('fieldMeasureTarget').value.trim(),
+        acq: parseInt(document.getElementById('fieldAcq').value, 10),
+        engRet: parseInt(document.getElementById('fieldEngRet').value, 10),
+        strategy: parseInt(document.getElementById('fieldStrategy').value, 10),
+        valueBand: parseInt(document.getElementById('fieldValueBand').value, 10) || 0,
+        valueAssumption: document.getElementById('fieldValueAssumption').value.trim(),
+        cltvTierId: document.getElementById('fieldCltvTier').value,
+        monthlyStarts: parseInt(document.getElementById('fieldMonthlyStarts').value, 10) || 0,
+        effort: document.getElementById('fieldEffort').value,
+        confidence: parseFloat(document.getElementById('fieldConfidence').value),
+        door: document.getElementById('fieldDoor').value,
+        risk: document.getElementById('fieldRisk').value,
+        guardrail: document.getElementById('fieldGuardrail').value.trim(),
+        validation: document.getElementById('fieldValidation').value.trim()
+      };
+
+      const existingIdx = initiatives.findIndex(i => i.id === id);
+      if (existingIdx >= 0) {
+        initiatives[existingIdx] = record;
+        showToast('Initiative updated');
+      } else {
+        initiatives.push(record);
+        showToast('Initiative added to Siftr');
+      }
+
+      closeInitiativeModal();
+      renderAll();
+    }
+
+    function removeInitiative(id) {
+      initiatives = initiatives.filter(i => i.id !== id);
+      showToast('Initiative removed');
+      renderAll();
+    }
+
+    function clearAllInitiatives() {
+      if (!confirm('Remove all initiatives from the table?')) return;
+      initiatives = [];
+      showToast('Table cleared and ready for your initiatives');
+      renderAll();
+    }
+
+    function copyMarkdownBrief() {
+      const items = getFilteredScored().sort((a, b) => b.score - a.score);
+      let md = `# Siftr: Subscription Product Trade-Off & Prioritisation Brief\n\n`;
+
+      if (items.length >= 2) {
+        md += `## 1. "Even-Over" Priority Statement\n`;
+        md += `> We prioritise **${items[0].name}** (${items[0].area}) **EVEN OVER** **${items[1].name}** (${items[1].area}), `;
+        md += `because it scores **${items[0].score}** against **${items[1].score}**. Value a year: **${items[0].valueLabel}**, at **${items[0].confidence}×** confidence.\n\n`;
+      }
+
+      md += `## 2. Ranked Initiatives\n\n`;
+      md += `| Rank | Initiative | Product Area | Value a Year | Effort | Confidence | Score | Verdict |\n`;
+      md += `|:----:|:-----------|:-------------|:----------------:|:------:|:----------:|:-----:|:--------|\n`;
+
+      items.forEach((it, idx) => {
+        md += `| #${idx + 1} | ${it.name} | ${it.area} | ${it.valueLabel} | ${it.effort} | ${it.confidence}× | **${it.score}** | ${it.verdict} |\n`;
+      });
+
+      md += `\n## 3. Hypotheses, Counter-Metric Guardrails & Validation Steps\n\n`;
+      items.forEach(it => {
+        md += `- **${it.name}**: *${it.hypothesis || 'Hypothesis not written yet'}* Behaviour change: ${behaviourText(it)}. Validation step: ${it.validation || 'Lightweight holdout test'}. *(Guardrail: ${it.guardrail || 'Monitor core subscriber metrics'})* Value assumption: ${!it.valueBand ? 'not estimated' : (it.valueAssumption || 'not written')}.\n`;
+      });
+
+      md += `\n## 4. Score Breakdown\n\n`;
+      items.forEach(it => {
+        md += `- **${it.name}**: ${breakdownSummary(it)}. ${verdictReason(it)}\n`;
+      });
+
+      const musts = getMatching().filter(i => pileOf(i) === 'must');
+      if (musts.length) {
+        md += `\n## Must Do (not scored)\n\n`;
+        musts.forEach(it => {
+          md += `- **${it.name}**: ${mustDetail(it).reason}. Deadline: ${mustDetail(it).due}.\n`;
+        });
+      }
+
+      const finding = getMatching().filter(i => pileOf(i) === 'find');
+      if (finding.length) {
+        md += `\n## Find Out First (not scored)\n\n`;
+        finding.forEach(it => {
+          md += `- **${it.name}**: missing ${unknowns(it).join(', ')}. Next test: ${it.validation || 'not written yet'}.\n`;
+        });
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      showToast('Markdown brief copied to clipboard');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastText').innerText = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"'`=\/]/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+        '/': '&#x2F;',
+        '`': '&#x60;',
+        '=': '&#x3D;'
+      }[s]));
+    }
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ Tools for product managers. Siftr is the first.
 ## Layout
 - `index.html`: homepage (leads with Siftr)
 - `siftr/index.html`: the Siftr tool
+- `siftr/alpha/index.html`: the earlier scored version, kept unlinked
 - `docs/`: copy, design notes, roadmap
 
 ## Stack

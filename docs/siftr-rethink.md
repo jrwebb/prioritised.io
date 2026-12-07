@@ -1,6 +1,6 @@
 # Siftr without a score: proposal
 
-Status: mock-up built at `siftr/beta/` on branch `siftr-beta`, not published. The live scored version (`siftr/`) is the alpha, tagged `siftr-alpha`. The beta keeps its data apart from the alpha.
+Status: the rebuilt Siftr is at `siftr/` on branch `siftr-beta`, not yet pushed. The earlier scored version is kept as an unlinked page at `siftr/alpha/`, tagged `siftr-alpha`. The two keep their data apart.
 
 ## Why
 Siftr is now more complicated than RICE. RICE is one formula. Siftr has four factors, four multipliers, six value bands and three thresholds. Each part can be explained, but "why did this score 47 and not 52?" is answered with arithmetic, not a reason.
