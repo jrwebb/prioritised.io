@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Siftr by Prioritised: choose what not to build</title>
-<meta name="description" content="Siftr is a sounding board for product decisions. Say what matters, size your bets against each other, and let Siftr challenge them before you choose.">
+<title>Prioritised: Siftr and Spottr, free tools for product managers</title>
+<meta name="description" content="Two free tools for product managers. Siftr helps you weigh up tricky trade-offs and choose what not to build. Spottr finds the small, unglamorous fixes that quietly chip away at retention.">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:'Inter';src:url('assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-:root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--red:#ff0000;--gutter:24px}
+:root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--violet:#613DC1;--red:#ff0000;--gutter:24px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;color-scheme:light}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Inter',Helvetica,Arial,sans-serif;text-align:left;counter-reset:section}
@@ -42,6 +42,11 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offs
 .card{border-top:1px solid var(--ink);padding-top:16px}
 .card p{margin:0;font-size:.95rem}
 .card.own{border-top:4px solid var(--blue);padding-top:13px}
+.card.own.spottr{border-top-color:var(--violet)}
+.own.spottr .marks span{color:var(--violet)}
+.tools .card p{font-size:1rem}
+.tools .mode{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--grey);margin-bottom:12px}
+.tools .btn{margin-top:24px}
 .marks{list-style:none;padding:0;margin:24px 0 0;font-size:.95rem}
 .marks li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--hair)}
 .marks span{color:var(--red);font-weight:700}
@@ -73,20 +78,28 @@ section .wrap::before{grid-row:auto;margin-bottom:24px;font-size:4.5rem}
 section .wrap{padding-top:48px;padding-bottom:56px}
 .grid,.rows .card{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:560px){
+header .wrap>a:first-child,header .wrap>nav{grid-column:1/-1;justify-self:start}
+header .wrap>nav{margin-top:10px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">Prioritised.io</a><nav><a href="why/">Why Siftr?</a><a href="siftr/">Open Siftr</a></nav></div></header>
+<header><div class="wrap"><a href="/">Prioritised.io</a><nav><a href="why/">Why Siftr?</a><a href="siftr/">Open Siftr</a><a href="spottr/">Open Spottr</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Product judgement in the age of fast code</p>
-<h1>When AI makes building cheap, choosing what not to build becomes everything.</h1>
-<p class="lead">Shipping code used to be the bottleneck. Now any team can put a feature live in an afternoon, which makes it ten times easier to bloat your product and confuse your customers. Siftr is a sounding board for product decisions. Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
-<div class="actions"><a class="btn" href="siftr/">Open Siftr. It’s free</a><a href="#how">See how it works ↓</a></div>
+<h1>When AI makes building cheap, product judgement becomes everything.</h1>
+<p class="lead">Shipping code used to be the bottleneck. Now any team can put a feature live in an afternoon, which makes it ten times easier to bloat your product, and easier still to leave the small things broken. Prioritised makes two free tools for the two kinds of call product managers make: Siftr for the big trade-offs, Spottr for the fixes that never quite make the roadmap.</p>
+<div class="actions"><a class="btn" href="siftr/">Open Siftr</a><a class="btn" href="spottr/">Open Spottr</a><a href="#tools">Which one do I need? ↓</a></div>
 <p class="small">No sign-up required · Import any CSV · Your data stays in your browser</p>
 </div></section>
+<section id="tools" class="tools"><div class="wrap"><h2>Two tools, two modes</h2><div class="grid">
+<article class="card own"><p class="mode">Strategy mode</p><h3>Siftr</h3><p>For when you have to weigh up tricky trade-offs that are hard to reconcile. Size your bets against each other, face the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.</p><ul class="marks"><li><span aria-hidden="true">✓</span>Quarterly or monthly bet-filtering, 6 to 20 bets</li><li><span aria-hidden="true">✓</span>One-way doors, pricing and other calls that are hard to undo</li><li><span aria-hidden="true">✓</span>Aligning leadership on what you won't do</li></ul><a class="btn" href="siftr/">Open Siftr</a></article>
+<article class="card own spottr"><p class="mode">Raising the bar</p><h3>Spottr</h3><p>For the incremental, bar-raising fixes that struggle to get prioritised. Much of this work is humdrum on its own, but left unaddressed it quietly chips away at retention. Spottr ranks your customer feedback by complaints per user who actually used each feature, so you can see what to fix first and show that it's worth doing.</p><ul class="marks"><li><span aria-hidden="true">✓</span>App store reviews, support tickets and survey comments</li><li><span aria-hidden="true">✓</span>A friction matrix you can drop straight into a deck</li><li><span aria-hidden="true">✓</span>Month-by-month trends to prove a fix worked</li></ul><a class="btn" href="spottr/">Open Spottr</a></article>
+</div></div></section>
 <section><div class="wrap"><h2>Code is cheap. Customer attention and trust are not.</h2><div class="prose"><p>AI collapsed the cost of writing software, spinning up prototypes, and shipping pull requests. Yet the real constraints on product growth haven’t budged: customers still have limited cognitive bandwidth, A/B tests still need statistical power, and every unvalidated feature adds noise.</p><p>When building is effortless, the default failure mode isn’t moving too slowly. It’s turning a sharp product into incoherent feature soup.</p></div></div></section>
-<section id="how"><div class="wrap"><h2>Built for high-velocity product teams</h2><div class="grid">
+<section id="how"><div class="wrap"><h2>Siftr: built for high-velocity product teams</h2><div class="grid">
 <article class="card"><h3>RICE FRAMEWORK</h3><p><strong>The flaw:</strong> Multiplying three subjective guesses (Reach × Impact × Confidence) doesn't create objectivity. It just hides wishful thinking behind a decimal point.</p><ul class="marks"><li><span aria-hidden="true">✗</span>Easy to game with inflated scores</li><li><span aria-hidden="true">✗</span>Silent on hidden churn or UX risks</li><li><span aria-hidden="true">✗</span>Built for slow, quarterly planning cycles</li></ul></article>
 <article class="card"><h3>"Just &#x1F6A2; It" AI Speed</h3><p><strong>The flaw:</strong> When building takes hours, teams tend to skimp on prioritisation rigour. You ship a ton of random stuff, clutter the UX, and muddle your data.</p><ul class="marks"><li><span aria-hidden="true">✗</span>Turns your product into feature soup</li><li><span aria-hidden="true">✗</span>Burns weeks of traffic on weak hunches</li><li><span aria-hidden="true">✗</span>No shared record of why you said no</li></ul></article>
 <article class="card"><h3>Impact / Effort 2×2</h3><p><strong>The flaw:</strong> A "High Impact, Low Effort" sticky note looks like a no-brainer, even when it's based on zero proof or risks tanking retention.</p><ul class="marks"><li><span aria-hidden="true">✗</span>Blind to evidence and reversibility</li><li><span aria-hidden="true">✗</span>No record of what you sacrificed</li><li><span aria-hidden="true">✗</span>Breaks down past 10 sticky notes</li></ul></article>
@@ -97,17 +110,24 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 <article class="card"><h3>2. Awkward questions, asked early</h3><p>Even when an AI agent can build a feature in hours, you still pay the cost. Siftr asks each bet what a sharp colleague would: what has to be true, what is the leanest way to validate it, and which guardrail would make you stop. Large bets with thin evidence, and anything hard to undo, are pushed towards a test first.</p></article>
 <article class="card"><h3>3. Even/Overs settle the close calls</h3><p>Strategy is as much about what you deliberately leave behind as what you build. Write 3 or 4 Even/Overs, such as "Keeping the subscribers we have even over winning new ones". When two bets compete, Siftr asks which you would do first, and records which Even/Over decided it and why. The result is a short Decision Brief, so leadership stays aligned long after the meeting ends.</p></article>
 </div></div></section>
+<section class="spottr-section"><div class="wrap"><h2>Three things Spottr does differently</h2><div class="grid rows">
+<article class="card"><h3>1. Rate, not volume</h3><p>Most feedback tools rank problems by how loud they are, so the features everyone uses always win. Spottr divides complaints by the number of people who actually used each feature, so a broken log-in used by 14,000 people can outrank a noisy feature used by 400,000. You weight each theme by business impact to break close calls.</p></article>
+<article class="card"><h3>2. The whole landscape on one chart</h3><p>The friction matrix plots every theme by how many people it reaches against how often they complain. High reach and high friction is where to start. The rest is still there, named, so you can show a room the full picture rather than a top-three list.</p></article>
+<article class="card"><h3>3. Proof that a fix worked</h3><p>Feedback is kept and date-stamped, so each theme has a monthly trend. Fix the log-in bug and you can show complaints per user falling the month after. Spottr tells you when there's too little feedback to rank with confidence, and strips names and emails on upload. Everything stays in your browser.</p></article>
+</div></div></section>
 <section><div class="wrap"><h2>FAQs</h2>
+<details><summary>Siftr or Spottr: which do I need?</summary><p>Siftr is for strategy mode: choosing between competing bets, especially big or hard-to-undo ones. Spottr is for the steady work of raising the bar: finding which small, unglamorous problems are costing you most, and making the case to fix them. Most product managers need both, at different times of the month.</p></details>
 <details><summary>When AI lets us ship working code in hours, why bother prioritising at all?</summary><p>Putting a feature live still consumes user attention, adds UI clutter, creates long-term maintenance drag, and ties up weeks of live traffic while you wait to see if engagement or retention moved. Oh, and then there's the token count. Siftr helps you filter out low-signal noise before it reaches production.</p></details>
 <details><summary>Is this just another AI roadmap generator?</summary><p>No. Plus, aren't roadmaps dead now? Siftr won't outsource your product thinking and spit out generic feature lists you cannot defend. Siftr won't guess your strategy. Instead, it enforces product discipline: a clear customer hypothesis, as honest-as-can-be proof levels, a guardrail metric, and a focused test before you commit live traffic.</p></details>
-<details><summary>Who is Siftr built for?</summary><p>It's intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. You write your own customers, needs, gaps and goals, and Siftr works from those.</p></details>
+<details><summary>Who are they built for?</summary><p>Both are intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. In Siftr you write your own customers, needs, gaps and goals. In Spottr you define your own themes and usage numbers.</p></details>
 <details><summary>How is Siftr different from WSJF or enterprise agile frameworks?</summary><p>Zero bureaucracy. No SAFe here. No release trains, no abstract "cost of delay" points or heavyweight ceremonies. You can import a messy CSV, weigh your competing bets with your crew, and walk out with a clear, defensible Decision Brief.</p></details>
 <details><summary>Can I bring my existing backlog?</summary><p>Yes. Upload any .csv export (up to 100 bets). Siftr matches your columns to its fields, lets you correct any match, and shows a preview before importing. Anything it can't read gets a visible default, never a silent guess.</p></details>
 <details><summary>Where did the scores go?</summary><p>Siftr used to give each bet a score out of 100. We dropped it. A score looks rigorous but can't be defended beyond the arithmetic behind it. Siftr now gives you groups and reasons you can repeat, and leaves the final call to you.</p></details>
-<details><summary>Do I need to create an account or connect my data?</summary><p>No. Siftr runs directly in your browser and saves your bets locally on your device, so your roadmap stays private.</p></details>
+<details><summary>Do I need to create an account or connect my data?</summary><p>No. Both tools run directly in your browser and save everything locally on your device, so your roadmap and your customer feedback stay private.</p></details>
+<details><summary>How much feedback does Spottr need?</summary><p>About 200 pieces of feedback a month works well for 15 to 20 themes. App store reviews alone are often thinner than that, so add support tickets or survey comments, or look across three, six or twelve months. Spottr flags when a theme has too few complaints to rank with confidence.</p></details>
 </div></section>
-<section class="closing"><div class="wrap"><h2>Anyone can ship fast. Great product teams choose wisely.</h2><p>Import your backlog or test-drive Siftr with six pre-loaded subscription examples in 30 seconds.</p><a class="btn" href="siftr/">Launch Siftr →</a></div></section>
-<section><div class="wrap"><h2>More tools coming</h2><div class="prose"><p>Siftr is the first instrument in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.</p></div></div></section>
+<section class="closing"><div class="wrap"><h2>Anyone can ship fast. Great product teams choose wisely.</h2><p>Test-drive Siftr with six pre-loaded subscription examples, or open Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Both take about 30 seconds.</p><div class="actions"><a class="btn" href="siftr/">Launch Siftr →</a><a class="btn" href="spottr/">Launch Spottr →</a></div></div></section>
+<section><div class="wrap"><h2>More tools coming</h2><div class="prose"><p>Siftr and Spottr are the first two instruments in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.</p></div></div></section>
 </main>
 <footer><div class="wrap">Prioritised.io</div></footer>
 <script>
