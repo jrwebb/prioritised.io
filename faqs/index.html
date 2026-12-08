@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQs | Prioritised</title>
+<meta name="description" content="Common questions about Siftr and Spottr, the free prioritisation tools for product managers from Prioritised.">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+@font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--violet:#613DC1;--red:#ff0000;--gutter:24px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Inter',Helvetica,Arial,sans-serif;text-align:left;counter-reset:section}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,48px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-content:start}
+.wrap>*{grid-column:4/-1}
+header{border-top:8px solid var(--blue);border-bottom:1px solid var(--ink)}
+header .wrap{align-items:center;padding-top:16px;padding-bottom:16px}
+header a{text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-weight:700;font-size:.8rem}
+header .wrap>a:first-child{grid-column:1/7;font-size:1rem}
+header .wrap>nav{grid-column:7/-1;justify-self:end;display:flex;gap:32px}
+section{counter-increment:section}
+section .wrap{padding-top:96px;padding-bottom:96px;border-bottom:1px solid var(--ink)}
+section .wrap::before{content:counter(section,decimal-leading-zero);grid-column:1/4;grid-row:1/span 20;font-size:clamp(5rem,11vw,9rem);font-weight:700;line-height:.8;color:var(--faded);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:700;margin:0}
+.caps,#how h3,.tools h3{text-transform:uppercase}
+h1{font-size:clamp(1.85rem,4.4vw,3.5rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:40px;max-width:22ch}
+h2{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.2;letter-spacing:-.01em;margin-bottom:48px;max-width:30ch}
+h3{font-size:1.05rem;line-height:1.4;letter-spacing:0;margin-bottom:16px}
+p{margin:0 0 16px}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.eyebrow{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;margin-bottom:32px}
+.eyebrow::before{content:"";display:block;width:48px;height:4px;background:var(--blue);margin-bottom:16px}
+.lead{max-width:60ch;margin-bottom:40px;font-size:1.15rem}
+.actions{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;justify-self:start;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:16px 24px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:.8rem;text-decoration:none}
+.btn:hover{background:var(--paper);color:var(--ink);text-decoration:none}
+.small{color:var(--grey);font-size:.8rem;margin:40px 0 0}
+.prose{max-width:62ch}
+.grid{display:grid;column-gap:var(--gutter);row-gap:48px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border-top:1px solid var(--ink);padding-top:16px}
+.card p{margin:0;font-size:.95rem}
+.card.own{border-top:4px solid var(--blue);padding-top:13px}
+.card.own.spottr{border-top-color:var(--violet)}
+#how .card.own{background:#EFF6FD;padding:13px 24px 24px}
+.own.spottr .marks span{color:var(--violet)}
+.tools .card p{font-size:1rem}
+.tools .mode{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--grey);margin-bottom:12px}
+.tools .btn{margin-top:24px;align-self:end}
+.tools .grid{grid-template-rows:repeat(5,auto)}
+.tools .grid>article{grid-row:span 5;display:grid;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.tools .grid>article>*{align-self:start}
+.card p,.prose p,.lead{text-wrap:pretty}
+.marks{list-style:none;padding:0;margin:24px 0 0;font-size:.95rem}
+.marks li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--hair)}
+.marks span{color:var(--red);font-weight:700}
+.own .marks span{color:var(--blue)}
+.rows{grid-template-columns:1fr;row-gap:32px}
+.rows .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:var(--gutter)}
+details{border-top:1px solid var(--ink);padding:24px 0}
+details:last-child{padding-bottom:0}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:24px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{max-width:62ch;margin:16px 0 0}
+.closing .wrap{border-bottom:4px solid var(--blue)}
+.closing p{max-width:56ch;margin-bottom:32px}
+footer .wrap{padding-top:32px;padding-bottom:48px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
+/* Headings, copy blocks and the big grey numbers fade and rise into place on scroll */
+:root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
+.js .reveal,.js section .wrap::before{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
+.js .reveal.in,.js section .wrap.in::before{opacity:1;transform:none}
+.js .reveal:not(h1):not(h2){--rise:24px}
+.js .hero .reveal,.js .hero .wrap::before{transition-delay:.25s}
+@media(prefers-reduced-motion:reduce){.js .reveal,.js section .wrap::before{opacity:1;transform:none;transition:none}}
+@media(max-width:800px){
+header .wrap>nav{gap:16px}
+header .wrap>nav a{white-space:nowrap;letter-spacing:.1em;font-size:.72rem}
+header .wrap>a:first-child{font-size:.9rem;letter-spacing:.12em}
+.wrap>*,section .wrap::before{grid-column:1/-1}
+section .wrap::before{grid-row:auto;margin-bottom:24px;font-size:4.5rem}
+section .wrap{padding-top:48px;padding-bottom:56px}
+.grid,.rows .card{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+header .wrap>a:first-child,header .wrap>nav{grid-column:1/-1;justify-self:start}
+header .wrap>nav{margin-top:10px}
+}
+.tools h3,#how h3{letter-spacing:.12em;font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
+.stats p{margin:0;border-top:1px solid var(--ink);padding-top:16px}
+.stats strong{display:block;font-size:clamp(2rem,4vw,3rem);line-height:1;letter-spacing:-.02em;color:var(--violet);margin-bottom:12px}
+.stats cite{display:block;font-style:normal;font-size:.75rem;color:var(--grey);margin-top:8px}
+@media(max-width:800px){.stats{grid-template-columns:minmax(0,1fr)}}
+.dark{background:var(--ink);color:var(--paper)}
+.dark .wrap{border-bottom:0}
+section.dark{counter-increment:none}
+.dark .wrap::before{content:none}
+.dark .stats p{border-top-color:var(--paper)}
+.dark .stats strong{color:#D8CEF0}
+.dark .stats cite{color:#aaa}
+.section-cta{margin-top:48px}
+.faq-cta{margin-top:48px}
+.faq-page .wrap::before{content:none}
+.faq-page details:last-of-type{padding-bottom:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../">Prioritised.io</a><nav><a href="../why/">Why Siftr?</a><a href="./" aria-current="page">FAQs</a><a href="../siftr/">Open Siftr</a><a href="../spottr/">Open Spottr</a></nav></div></header>
+<main>
+<section class="faq-page"><div class="wrap"><p class="eyebrow">Siftr and Spottr</p><h1>FAQs</h1>
+<details><summary>Siftr or Spottr: which do I need?</summary><p>Siftr is for strategy mode: choosing between competing bets, especially big or hard-to-undo ones. Spottr is for the steady work of raising the bar: finding which small, unglamorous problems are costing you most, and making the case to fix them. Most product managers need both, at different times of the month.</p></details>
+<details><summary>When AI lets us ship working code in hours, why bother prioritising at all?</summary><p>Putting a feature live still consumes user attention, adds UI clutter, creates long-term maintenance drag, and ties up weeks of live traffic while you wait to see if engagement or retention moved. Oh, and then there's the token count. Siftr helps you filter out low-signal noise before it reaches production.</p></details>
+<details><summary>Is this just another AI roadmap generator?</summary><p>No. Plus, aren't roadmaps dead now? Siftr won't outsource your product thinking and spit out generic feature lists you cannot defend. Siftr won't guess your strategy. Instead, it enforces product discipline: a clear customer hypothesis, as honest-as-can-be proof levels, a guardrail metric, and a focused test before you commit live traffic.</p></details>
+<details><summary>Who are they built for?</summary><p>Both are intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. In Siftr you write your own customers, needs, gaps and goals. In Spottr you define your own themes and usage numbers.</p></details>
+<details><summary>Can I bring my existing backlog?</summary><p>Yes. Upload any .csv export (up to 100 bets). Siftr matches your columns to its fields, lets you correct any match, and shows a preview before importing. Anything it can't read gets a visible default, never a silent guess.</p></details>
+<details><summary>Do I need to create an account or connect my data?</summary><p>No. Both tools run directly in your browser and save everything locally on your device, so your roadmap and your customer feedback stay private.</p></details>
+<details><summary>Surely AI has already solved this problem?</summary><p>AI feedback tools, such as Amplitude's AI Feedback, cluster feedback into themes automatically. That's a real improvement on manual keyword tagging, and it saves the grunt work of reading thousands of reviews. But they mostly stop at the same point: a list of what people talk about most. Spottr asks the next question. Relative to how many people could have complained, is this actually a big deal?</p><p>A feature used by every subscriber will always generate more complaints than a niche one, AI-clustered or not. Without a usage denominator, "most discussed" and "most damaging" get treated as the same thing, and they often aren't. Spottr adds that normalisation step, plus a business weighting that reflects your strategy, not just complaint volume. It's not a replacement for those tools. It's the layer they're missing.</p></details>
+<details><summary>How much feedback does Spottr need?</summary><p>About 200 pieces of feedback a month works well for 15 to 20 themes. App store reviews alone are often thinner than that, so add support tickets or survey comments, or look across three, six or twelve months. Spottr flags when a theme has too few complaints to rank with confidence.</p></details>
+<div class="actions faq-cta"><a class="btn" href="../siftr/">Open Siftr</a><a class="btn" href="../spottr/">Open Spottr</a></div></div></section>
+</main>
+<footer><div class="wrap">Prioritised.io</div></footer>
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        var wrap=e.target.closest('section .wrap');
+        if(wrap){wrap.classList.add('in');}
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
+  document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
+  var io2=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
+  },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
+  var sel='main .wrap>p,main .wrap>.actions,main .wrap>.section-cta,.prose>p,.grid>article,.stats>p,details';
+  document.querySelectorAll(sel).forEach(function(el){
+    var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
+    var i=sibs.indexOf(el);
+    el.style.transitionDelay=(el.closest('.hero')?0.4:0)+Math.min(i,5)*0.08+'s';
+    el.classList.add('reveal');io2.observe(el);
+  });
+})();
+</script>
+</body>
+</html>
