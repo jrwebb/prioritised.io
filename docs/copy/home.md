@@ -78,7 +78,7 @@ Stat: 32% of customers would stop doing business with a brand they love after ju
 Most feedback tools rank problems by how loud they are, so the features everyone uses always win. Spottr divides complaints by the number of people who actually used each feature, so a broken log-in used by 14,000 people can outrank a noisy feature used by 400,000. You weight each theme by business impact to break close calls.
 
 2. The whole landscape on one chart
-The friction matrix plots every theme by how many people it reaches against how often they complain. High reach and high friction is where to start. The rest is still there, named, so you can show a room the full picture rather than a top-three list.
+The friction matrix plots every theme by how many people it reaches against how often they complain. High reach and high friction is where to start.
 
 3. Proof that a fix worked
 Feedback is kept and date-stamped, so each theme has a monthly trend. Fix the log-in bug and you can show complaints per user falling the month after. Spottr tells you when there's too little feedback to rank with confidence, and strips names and emails on upload. Everything stays in your browser.
