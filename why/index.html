@@ -19,10 +19,10 @@ header .wrap{align-items:center;padding-top:16px;padding-bottom:16px}
 header a{text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-weight:700;font-size:.8rem}
 header .wrap>a:first-child{grid-column:1/7;font-size:1rem}
 header .wrap>nav{grid-column:7/-1;justify-self:end;display:flex;gap:32px}
-h1,h2,h3{font-weight:700;text-transform:uppercase;margin:0}
-h1{font-size:clamp(2.4rem,6.4vw,5.5rem);line-height:1.05;letter-spacing:.06em;margin-bottom:32px}
-h2{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.25;letter-spacing:.12em;margin-bottom:40px;max-width:30ch}
-h3{font-size:.95rem;line-height:1.5;letter-spacing:.12em;margin-bottom:8px}
+h1,h2,h3{font-weight:700;margin:0}
+h1{font-size:clamp(2.4rem,6.4vw,5.5rem);line-height:1.05;letter-spacing:-.03em;margin-bottom:32px}
+h2{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.2;letter-spacing:-.01em;margin-bottom:40px;max-width:30ch}
+h3{font-size:1.05rem;line-height:1.4;letter-spacing:0;margin-bottom:8px}
 p{margin:0 0 16px}
 a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
 a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
@@ -37,11 +37,13 @@ section.hero,section.intro{counter-increment:none}
 .hero .wrap>*{grid-column:1/-1}
 .hero h1{max-width:14ch}
 
-/* Headings and the big grey numbers fade and rise into place on scroll (not h3s) */
+/* Headings, copy blocks and the big grey numbers fade and rise into place on scroll */
 :root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
 .js .reveal,.js section .wrap::before{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
 .js .hero .reveal{transition-delay:.25s}
 .js .reveal.in,.js section .wrap.in::before{opacity:1;transform:none}
+.js .reveal:not(h1):not(h2){--rise:24px}
+.prose p,.sub,.steps p{text-wrap:pretty}
 @media(prefers-reduced-motion:reduce){.js .reveal,.js section .wrap::before{opacity:1;transform:none;transition:none}}
 
 /* Sections */
@@ -109,6 +111,8 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 .cmp td:first-child::before{content:none}
 .when{grid-template-columns:minmax(0,1fr)}
 }
+header{position:sticky;top:0;z-index:20;background:var(--paper)}
+html{scroll-padding-top:96px}
 </style>
 </head>
 <body>
@@ -192,6 +196,16 @@ section .wrap{padding-top:48px;padding-bottom:56px}
     });
   },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
   document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
+  var io2=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
+  },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
+  var sel='section .wrap>p,.prose>p,.steps>li,.cmp-wrap,.when>div';
+  document.querySelectorAll(sel).forEach(function(el){
+    var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
+    var i=sibs.indexOf(el);
+    el.style.transitionDelay=(el.closest('.hero')?0.4:0)+Math.min(i,5)*0.08+'s';
+    el.classList.add('reveal');io2.observe(el);
+  });
 })();
 </script>
 </body>
