@@ -14,7 +14,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 ## Type
 - Inter only, self-hosted in `assets/fonts/`. No monospace or second face. Numbers use tabular figures.
 - Two weights: 400 and 700. Hierarchy comes from weight and size.
-- Headings, labels, tabs and buttons: uppercase, letter-spacing 0.1em to 0.2em.
+- Headings (h1, h2, most h3): sentence case, tight letter-spacing (0 to -0.02em). Uppercase is reserved for tool names, buttons and CTAs, small labels and tabs, and the comparison card titles; letter-spacing 0.1em to 0.2em.
 - Flush left, ragged right. Nothing centred.
 
 ## Colour

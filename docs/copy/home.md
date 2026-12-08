@@ -67,6 +67,12 @@ Even when an AI agent can build a feature in hours, you still pay the cost. Sift
 3. Even/Overs settle the close calls
 Strategy is as much about what you deliberately leave behind as what you build. Write 3 or 4 Even/Overs, such as "Keeping the subscribers we have even over winning new ones". When two bets compete, Siftr asks which you would do first, and records which Even/Over decided it and why. The result is a short Decision Brief, so leadership stays aligned long after the meeting ends.
 
+## Micro-frictions (Spottr)
+Headline: Death by a thousand micro-frictions
+Subscribers rarely cancel over a single catastrophic failure. They leave because of lots of small annoyances. A clunky menu, a log-in that keeps timing out, a slow-loading article, a missing feature. None of these is a crisis on its own, so none of them gets prioritised. Each one takes a small toll on the user's patience, until the service no longer feels worth the hassle and cancelling is a single tap away.
+Stat: 96% of customers who have a high-effort service interaction become more disloyal, compared with 9% of those whose experience is low-effort. Source: Gartner (CEB), The Effortless Experience research
+Stat: 32% of customers would stop doing business with a brand they love after just one bad experience. 59% would walk away after several. Source: PwC, Experience is everything, 2018
+
 ## Three things Spottr does differently
 1. Rate, not volume
 Most feedback tools rank problems by how loud they are, so the features everyone uses always win. Spottr divides complaints by the number of people who actually used each feature, so a broken log-in used by 14,000 people can outrank a noisy feature used by 400,000. You weight each theme by business impact to break close calls.
@@ -101,6 +107,10 @@ A: Siftr used to give each bet a score out of 100. We dropped it. A score looks 
 
 Q: Do I need to create an account or connect my data?
 A: No. Both tools run directly in your browser and save everything locally on your device, so your roadmap and your customer feedback stay private.
+
+Q: Surely AI has already solved this problem?
+A: AI feedback tools, such as Amplitude's AI Feedback, cluster feedback into themes automatically. That's a real improvement on manual keyword tagging, and it saves the grunt work of reading thousands of reviews. But they mostly stop at the same point: a list of what people talk about most. Spottr asks the next question. Relative to how many people could have complained, is this actually a big deal?
+A feature used by every subscriber will always generate more complaints than a niche one, AI-clustered or not. Without a usage denominator, "most discussed" and "most damaging" get treated as the same thing, and they often aren't. Spottr adds that normalisation step, plus a business weighting that reflects your strategy, not just complaint volume. It's not a replacement for those tools. It's the layer they're missing.
 
 Q: How much feedback does Spottr need?
 A: About 200 pieces of feedback a month works well for 15 to 20 themes. App store reviews alone are often thinner than that, so add support tickets or survey comments, or look across three, six or twelve months. Spottr flags when a theme has too few complaints to rank with confidence.

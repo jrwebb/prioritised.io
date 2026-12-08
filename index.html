@@ -22,10 +22,11 @@ header .wrap>nav{grid-column:7/-1;justify-self:end;display:flex;gap:32px}
 section{counter-increment:section}
 section .wrap{padding-top:96px;padding-bottom:96px;border-bottom:1px solid var(--ink)}
 section .wrap::before{content:counter(section,decimal-leading-zero);grid-column:1/4;grid-row:1/span 20;font-size:clamp(5rem,11vw,9rem);font-weight:700;line-height:.8;color:var(--faded);font-variant-numeric:tabular-nums}
-h1,h2,h3{font-weight:700;text-transform:uppercase;margin:0}
-h1{font-size:clamp(1.85rem,4.4vw,3.5rem);line-height:1.15;letter-spacing:.1em;margin-bottom:40px;max-width:22ch}
-h2{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.25;letter-spacing:.12em;margin-bottom:48px;max-width:30ch}
-h3{font-size:.95rem;line-height:1.5;letter-spacing:.12em;margin-bottom:16px}
+h1,h2,h3{font-weight:700;margin:0}
+.caps,#how h3,.tools h3{text-transform:uppercase}
+h1{font-size:clamp(1.85rem,4.4vw,3.5rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:40px;max-width:22ch}
+h2{font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.2;letter-spacing:-.01em;margin-bottom:48px;max-width:30ch}
+h3{font-size:1.05rem;line-height:1.4;letter-spacing:0;margin-bottom:16px}
 p{margin:0 0 16px}
 a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
 a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
@@ -82,6 +83,12 @@ section .wrap{padding-top:48px;padding-bottom:56px}
 header .wrap>a:first-child,header .wrap>nav{grid-column:1/-1;justify-self:start}
 header .wrap>nav{margin-top:10px}
 }
+.tools h3,#how h3{letter-spacing:.12em;font-size:.95rem}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
+.stats p{margin:0;border-top:1px solid var(--ink);padding-top:16px}
+.stats strong{display:block;font-size:clamp(2rem,4vw,3rem);line-height:1;letter-spacing:-.02em;color:var(--violet);margin-bottom:12px}
+.stats cite{display:block;font-style:normal;font-size:.75rem;color:var(--grey);margin-top:8px}
+@media(max-width:800px){.stats{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -110,6 +117,7 @@ header .wrap>nav{margin-top:10px}
 <article class="card"><h3>2. Awkward questions, asked early</h3><p>Even when an AI agent can build a feature in hours, you still pay the cost. Siftr asks each bet what a sharp colleague would: what has to be true, what is the leanest way to validate it, and which guardrail would make you stop. Large bets with thin evidence, and anything hard to undo, are pushed towards a test first.</p></article>
 <article class="card"><h3>3. Even/Overs settle the close calls</h3><p>Strategy is as much about what you deliberately leave behind as what you build. Write 3 or 4 Even/Overs, such as "Keeping the subscribers we have even over winning new ones". When two bets compete, Siftr asks which you would do first, and records which Even/Over decided it and why. The result is a short Decision Brief, so leadership stays aligned long after the meeting ends.</p></article>
 </div></div></section>
+<section class="spottr-section"><div class="wrap"><h2>Death by a thousand micro-frictions</h2><div class="prose"><p>Subscribers rarely cancel over a single catastrophic failure. They leave because of lots of small annoyances. A clunky menu, a log-in that keeps timing out, a slow-loading article, a missing feature. None of these is a crisis on its own, so none of them gets prioritised. Each one takes a small toll on the user's patience, until the service no longer feels worth the hassle and cancelling is a single tap away.</p><div class="stats"><p><strong>96%</strong>of customers who have a high-effort service interaction become more disloyal, compared with 9% of those whose experience is low-effort.<cite>Gartner (CEB), The Effortless Experience research</cite></p><p><strong>32%</strong>of customers would stop doing business with a brand they love after just one bad experience. 59% would walk away after several.<cite>PwC, Experience is everything, 2018</cite></p></div></div></div></section>
 <section class="spottr-section"><div class="wrap"><h2>Three things Spottr does differently</h2><div class="grid rows">
 <article class="card"><h3>1. Rate, not volume</h3><p>Most feedback tools rank problems by how loud they are, so the features everyone uses always win. Spottr divides complaints by the number of people who actually used each feature, so a broken log-in used by 14,000 people can outrank a noisy feature used by 400,000. You weight each theme by business impact to break close calls.</p></article>
 <article class="card"><h3>2. The whole landscape on one chart</h3><p>The friction matrix plots every theme by how many people it reaches against how often they complain. High reach and high friction is where to start. The rest is still there, named, so you can show a room the full picture rather than a top-three list.</p></article>
@@ -124,6 +132,7 @@ header .wrap>nav{margin-top:10px}
 <details><summary>Can I bring my existing backlog?</summary><p>Yes. Upload any .csv export (up to 100 bets). Siftr matches your columns to its fields, lets you correct any match, and shows a preview before importing. Anything it can't read gets a visible default, never a silent guess.</p></details>
 <details><summary>Where did the scores go?</summary><p>Siftr used to give each bet a score out of 100. We dropped it. A score looks rigorous but can't be defended beyond the arithmetic behind it. Siftr now gives you groups and reasons you can repeat, and leaves the final call to you.</p></details>
 <details><summary>Do I need to create an account or connect my data?</summary><p>No. Both tools run directly in your browser and save everything locally on your device, so your roadmap and your customer feedback stay private.</p></details>
+<details><summary>Surely AI has already solved this problem?</summary><p>AI feedback tools, such as Amplitude's AI Feedback, cluster feedback into themes automatically. That's a real improvement on manual keyword tagging, and it saves the grunt work of reading thousands of reviews. But they mostly stop at the same point: a list of what people talk about most. Spottr asks the next question. Relative to how many people could have complained, is this actually a big deal?</p><p>A feature used by every subscriber will always generate more complaints than a niche one, AI-clustered or not. Without a usage denominator, "most discussed" and "most damaging" get treated as the same thing, and they often aren't. Spottr adds that normalisation step, plus a business weighting that reflects your strategy, not just complaint volume. It's not a replacement for those tools. It's the layer they're missing.</p></details>
 <details><summary>How much feedback does Spottr need?</summary><p>About 200 pieces of feedback a month works well for 15 to 20 themes. App store reviews alone are often thinner than that, so add support tickets or survey comments, or look across three, six or twelve months. Spottr flags when a theme has too few complaints to rank with confidence.</p></details>
 </div></section>
 <section class="closing"><div class="wrap"><h2>Anyone can ship fast. Great product teams choose wisely.</h2><p>Test-drive Siftr with six pre-loaded subscription examples, or open Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Both take about 30 seconds.</p><div class="actions"><a class="btn" href="siftr/">Launch Siftr →</a><a class="btn" href="spottr/">Launch Spottr →</a></div></div></section>
