@@ -48,7 +48,11 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offs
 .own.spottr .marks span{color:var(--violet)}
 .tools .card p{font-size:1rem}
 .tools .mode{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--grey);margin-bottom:12px}
-.tools .btn{margin-top:24px}
+.tools .btn{margin-top:24px;align-self:end}
+.tools .grid{grid-template-rows:repeat(5,auto)}
+.tools .grid>article{grid-row:span 5;display:grid;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.tools .grid>article>*{align-self:start}
+.card p,.prose p,.lead{text-wrap:pretty}
 .marks{list-style:none;padding:0;margin:24px 0 0;font-size:.95rem}
 .marks li{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--hair)}
 .marks span{color:var(--red);font-weight:700}
@@ -113,7 +117,7 @@ section.dark{counter-increment:none}
 </div></section>
 <section id="tools" class="tools"><div class="wrap"><h2>Two tools, two modes</h2><div class="grid">
 <article class="card own"><p class="mode">Strategy mode</p><h3>Siftr</h3><p>Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, confront the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.</p><ul class="marks"><li><span aria-hidden="true">✓</span>Quarterly or monthly bet-filtering, 6 to 20 bets</li><li><span aria-hidden="true">✓</span>One-way doors, pricing and other calls that are hard to undo</li><li><span aria-hidden="true">✓</span>Aligning leadership on what you won't do</li></ul><a class="btn" href="siftr/">Open Siftr</a></article>
-<article class="card own spottr"><p class="mode">Raising the bar</p><h3>Spottr</h3><p>Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing you what to fix first, and proving it's worth the sprint.</p><ul class="marks"><li><span aria-hidden="true">✓</span>App store reviews, support tickets and survey comments</li><li><span aria-hidden="true">✓</span>A friction matrix you can drop straight into a deck</li><li><span aria-hidden="true">✓</span>Month-by-month trends to prove a fix worked</li></ul><a class="btn" href="spottr/">Open Spottr</a></article>
+<article class="card own spottr"><p class="mode">Raising the bar</p><h3>Spottr</h3><p>Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it's worth the sprint.</p><ul class="marks"><li><span aria-hidden="true">✓</span>App store reviews, support tickets and survey comments</li><li><span aria-hidden="true">✓</span>A friction matrix you can drop straight into a deck</li><li><span aria-hidden="true">✓</span>Month-by-month trends to prove a fix worked</li></ul><a class="btn" href="spottr/">Open Spottr</a></article>
 </div></div></section>
 <section><div class="wrap"><h2>Code is cheap. Customer attention and trust are not.</h2><div class="prose"><p>AI collapsed the cost of writing software, spinning up prototypes, and shipping pull requests. Yet the real constraints on product growth haven’t budged: customers still have limited cognitive bandwidth, A/B tests still need statistical power, and every unvalidated feature adds noise.</p><p>When building is effortless, the default failure mode isn’t moving too slowly. It’s turning a sharp product into incoherent feature soup.</p></div></div></section>
 <section id="how"><div class="wrap"><h2>Siftr: built for high-velocity product teams</h2><div class="grid">

@@ -17,7 +17,7 @@ Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, c
 Button: Open Siftr
 
 SPOTTR (label: Raising the bar)
-Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing you what to fix first, and proving it's worth the sprint.
+Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it's worth the sprint.
 - App store reviews, support tickets and survey comments
 - A friction matrix you can drop straight into a deck
 - Month-by-month trends to prove a fix worked
