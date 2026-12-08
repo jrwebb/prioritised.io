@@ -10,14 +10,14 @@ Small print: No sign-up required · Import any CSV · Your data stays in your br
 
 ## Two tools, two modes
 SIFTR (label: Strategy mode)
-For when you have to weigh up tricky trade-offs that are hard to reconcile. Size your bets against each other, face the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.
+Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, confront the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.
 - Quarterly or monthly bet-filtering, 6 to 20 bets
 - One-way doors, pricing and other calls that are hard to undo
 - Aligning leadership on what you won't do
 Button: Open Siftr
 
 SPOTTR (label: Raising the bar)
-For the incremental, bar-raising fixes that struggle to get prioritised. Much of this work is humdrum on its own, but left unaddressed it quietly chips away at retention. Spottr ranks your customer feedback by complaints per user who actually used each feature, so you can see what to fix first and show that it's worth doing.
+Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing you what to fix first, and proving it's worth the sprint.
 - App store reviews, support tickets and survey comments
 - A friction matrix you can drop straight into a deck
 - Month-by-month trends to prove a fix worked

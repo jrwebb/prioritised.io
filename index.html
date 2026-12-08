@@ -65,10 +65,11 @@ details p{max-width:62ch;margin:16px 0 0}
 .closing .wrap{border-bottom:4px solid var(--blue)}
 .closing p{max-width:56ch;margin-bottom:32px}
 footer .wrap{padding-top:32px;padding-bottom:48px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
-/* Headings and the big grey numbers fade and rise into place on scroll (not h3s) */
+/* Headings, copy blocks and the big grey numbers fade and rise into place on scroll */
 :root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
 .js .reveal,.js section .wrap::before{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
 .js .reveal.in,.js section .wrap.in::before{opacity:1;transform:none}
+.js .reveal:not(h1):not(h2){--rise:24px}
 .js .hero .reveal,.js .hero .wrap::before{transition-delay:.25s}
 @media(prefers-reduced-motion:reduce){.js .reveal,.js section .wrap::before{opacity:1;transform:none;transition:none}}
 @media(max-width:800px){
@@ -111,8 +112,8 @@ section.dark{counter-increment:none}
 <p class="small">No sign-up required · Import any CSV · Your data stays in your browser</p>
 </div></section>
 <section id="tools" class="tools"><div class="wrap"><h2>Two tools, two modes</h2><div class="grid">
-<article class="card own"><p class="mode">Strategy mode</p><h3>Siftr</h3><p>For when you have to weigh up tricky trade-offs that are hard to reconcile. Size your bets against each other, face the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.</p><ul class="marks"><li><span aria-hidden="true">✓</span>Quarterly or monthly bet-filtering, 6 to 20 bets</li><li><span aria-hidden="true">✓</span>One-way doors, pricing and other calls that are hard to undo</li><li><span aria-hidden="true">✓</span>Aligning leadership on what you won't do</li></ul><a class="btn" href="siftr/">Open Siftr</a></article>
-<article class="card own spottr"><p class="mode">Raising the bar</p><h3>Spottr</h3><p>For the incremental, bar-raising fixes that struggle to get prioritised. Much of this work is humdrum on its own, but left unaddressed it quietly chips away at retention. Spottr ranks your customer feedback by complaints per user who actually used each feature, so you can see what to fix first and show that it's worth doing.</p><ul class="marks"><li><span aria-hidden="true">✓</span>App store reviews, support tickets and survey comments</li><li><span aria-hidden="true">✓</span>A friction matrix you can drop straight into a deck</li><li><span aria-hidden="true">✓</span>Month-by-month trends to prove a fix worked</li></ul><a class="btn" href="spottr/">Open Spottr</a></article>
+<article class="card own"><p class="mode">Strategy mode</p><h3>Siftr</h3><p>Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, confront the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.</p><ul class="marks"><li><span aria-hidden="true">✓</span>Quarterly or monthly bet-filtering, 6 to 20 bets</li><li><span aria-hidden="true">✓</span>One-way doors, pricing and other calls that are hard to undo</li><li><span aria-hidden="true">✓</span>Aligning leadership on what you won't do</li></ul><a class="btn" href="siftr/">Open Siftr</a></article>
+<article class="card own spottr"><p class="mode">Raising the bar</p><h3>Spottr</h3><p>Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing you what to fix first, and proving it's worth the sprint.</p><ul class="marks"><li><span aria-hidden="true">✓</span>App store reviews, support tickets and survey comments</li><li><span aria-hidden="true">✓</span>A friction matrix you can drop straight into a deck</li><li><span aria-hidden="true">✓</span>Month-by-month trends to prove a fix worked</li></ul><a class="btn" href="spottr/">Open Spottr</a></article>
 </div></div></section>
 <section><div class="wrap"><h2>Code is cheap. Customer attention and trust are not.</h2><div class="prose"><p>AI collapsed the cost of writing software, spinning up prototypes, and shipping pull requests. Yet the real constraints on product growth haven’t budged: customers still have limited cognitive bandwidth, A/B tests still need statistical power, and every unvalidated feature adds noise.</p><p>When building is effortless, the default failure mode isn’t moving too slowly. It’s turning a sharp product into incoherent feature soup.</p></div></div></section>
 <section id="how"><div class="wrap"><h2>Siftr: built for high-velocity product teams</h2><div class="grid">
@@ -162,6 +163,16 @@ section.dark{counter-increment:none}
     });
   },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
   document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
+  var io2=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
+  },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
+  var sel='main .wrap>p,main .wrap>.actions,main .wrap>.section-cta,.prose>p,.grid>article,.stats>p,details';
+  document.querySelectorAll(sel).forEach(function(el){
+    var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
+    var i=sibs.indexOf(el);
+    el.style.transitionDelay=(el.closest('.hero')?0.4:0)+Math.min(i,5)*0.08+'s';
+    el.classList.add('reveal');io2.observe(el);
+  });
 })();
 </script>
 </body>
