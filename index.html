@@ -106,12 +106,17 @@ section.dark{counter-increment:none}
 header{position:sticky;top:0;z-index:20;background:var(--paper)}
 html{scroll-padding-top:96px}
 .btn{border-radius:8px}
+/* Hero fog (see assets/fog.js and docs/design.md) */
+.hero{position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.fog{position:absolute;left:0;right:0;bottom:0;width:100%;height:70%;pointer-events:none;z-index:0;opacity:0;transition:opacity 2s ease}
+.fog.on{opacity:1}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a href="/">Prioritised.io</a><nav><a href="why/">Why Siftr?</a><a href="faqs/">FAQs</a><a href="siftr/">Open Siftr</a><a href="spottr/">Open Spottr</a></nav></div></header>
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero" data-fog><div class="wrap">
 <p class="eyebrow">Product judgement in the age of fast code</p>
 <h1>When AI makes building cheap, product judgement becomes everything.</h1>
 <p class="lead">Shipping code used to be the bottleneck. Now any team can put a feature live in an afternoon, which makes it ten times easier to bloat your product, and easier still to leave the small things broken. Prioritised makes two free tools for the two kinds of call product managers make: Siftr for the big trade-offs, Spottr for the fixes that never quite make the roadmap.</p>
@@ -170,5 +175,6 @@ html{scroll-padding-top:96px}
   });
 })();
 </script>
+<script src="assets/fog.js" defer></script>
 </body>
 </html>
