@@ -48,7 +48,8 @@ section.hero,section.intro{counter-increment:none}
 
 /* Sections */
 section{counter-increment:section}
-section .wrap{padding-top:96px;padding-bottom:96px;border-bottom:1px solid var(--ink)}
+section{border-bottom:1px solid var(--hair)}
+section .wrap{padding-top:96px;padding-bottom:96px}
 section .wrap::before{content:counter(section,decimal-leading-zero);grid-column:1/4;grid-row:1/span 30;font-size:clamp(5rem,11vw,9rem);font-weight:700;line-height:.8;color:var(--faded);font-variant-numeric:tabular-nums}
 .intro .wrap{padding-top:72px}
 .intro .wrap::before{content:none}
@@ -86,7 +87,7 @@ section .wrap::before{content:counter(section,decimal-leading-zero);grid-column:
 .skip .marks span{color:var(--red)}
 
 /* Closing */
-.closing .wrap{border-bottom:4px solid var(--blue)}
+.closing{border-bottom:4px solid var(--blue)}
 .btn{display:inline-block;justify-self:start;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:16px 24px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:.8rem;text-decoration:none}
 .btn:hover{background:var(--paper);color:var(--ink);text-decoration:none}
 footer .wrap{padding-top:32px;padding-bottom:48px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
