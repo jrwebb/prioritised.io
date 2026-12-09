@@ -29,6 +29,6 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Large faded numbers (01, 02) mark homepage sections.
 - Siftr's four steps use large blue numerals; their headings stay black.
 - Controls are rounded: buttons, fields and radio cards 8px; menus and dialogs 12px with a soft shadow (0 12px 32px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06)). Everything else stays square: cards, panels and rules have no rounded corners or shadows. No gradients or decorative icons.
-- One exception: a soft animated fog along the bottom of the homepage hero (`assets/fog.js`). It uses only the site blues (`#EFF6FD`, `#C9DFF4`, a trace of `#1F4FBF`), sits behind the content, stays below the headline and lead, and holds a still frame with reduced motion. Don't add it anywhere else.
+- One exception: a soft animated fog along the bottom of the homepage hero (`assets/fog.js`). It uses very pale greys (`#E2E4E7`, `#D3D8DE`, a trace of `#1F4FBF`), sits behind the content, rises faintly into the lead paragraph but stays clear of the headline, and holds a still frame with reduced motion. Don't add it anywhere else.
 - Buttons: solid black (primary) or black outline.
 - Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.

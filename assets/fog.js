@@ -20,13 +20,13 @@
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
     ' return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
     'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
-    // Colours: far layers near white, near layers pale blue with a touch of cobalt
-    'const vec3 far=vec3(.937,.965,.992);',   // #EFF6FD
-    'const vec3 near=vec3(.788,.875,.957);',  // #C9DFF4
+    // Colours: very pale greys, the nearest layers with a hint of blue
+    'const vec3 far=vec3(.886,.894,.906);',   // #E2E4E7 very pale grey
+    'const vec3 near=vec3(.827,.847,.871);',  // #D3D8DE pale grey, hint of blue
     'const vec3 cobalt=vec3(.122,.31,.749);', // #1F4FBF
     'void main(){',
     ' vec2 uv=gl_FragCoord.xy/res;float asp=res.x/res.y;',
-    ' vec3 col=vec3(0.);float al=0.;',
+    ' vec3 sc3=vec3(0.);float sw=0.;float al=0.;',
     ' for(int i=0;i<4;i++){',
     '  float d=float(i)/3.;',                  // 0 far, 1 near
     '  float sc=mix(1.6,3.2,d);',
@@ -34,16 +34,18 @@
     '  q.x+=t*mix(.025,.09,d)+float(i)*13.7;',
     '  vec2 w=vec2(fbm(q+vec2(0.,t*.03)),fbm(q+vec2(5.2,1.3)));',
     '  float f=fbm(q+w*1.2);',
-    '  float top=mix(.95,.6,d);',             // near banks sit lower
-    '  float y=uv.y+(f-.5)*.35;',
-    '  float bank=1.-smoothstep(0.,top,y);',
-    '  float a=smoothstep(.2,1.,bank*.7+f*.6)*bank*mix(.55,.9,d);',
-    '  vec3 c=mix(far,near,d);c=mix(c,cobalt,.05*d*bank);',
-    '  col=c*a+col*(1.-a);al=a+al*(1.-al);',
+    '  float top=mix(.68,.45,d);',              // near banks sit lower
+    '  float y=uv.y+(f-.5)*.2;',
+    '  float bank=1.-smoothstep(0.,top,y);',  // 1 at the bottom, soft tail upwards
+    '  float a=bank*(.12+.88*smoothstep(.38,.7,f))*mix(.42,.7,d);',
+    '  vec3 c=mix(far,near,d);c=mix(c,cobalt,.025*d*bank);',
+    '  sc3+=c*a;sw+=a;al=a+al*(1.-a);',
     ' }',
     ' float g=h(gl_FragCoord.xy+t)*.02-.01;',  // a little grain to avoid banding
     ' float k=clamp(.9+g*4.,0.,1.);',
-    ' gl_FragColor=vec4(col*k,al*k);',
+    ' vec3 col=sw>0.0001?sc3/sw:far;',      // straight (un-premultiplied) mist colour
+    ' al=clamp(al*k,0.,1.);',
+    ' gl_FragColor=vec4(col*al,al);',
     '}'
   ].join('\n');
 
