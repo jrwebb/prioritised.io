@@ -432,6 +432,8 @@
           </div>
           <span class="hint">Judge it by the measure above, against your other bets. Large is for your biggest few. Not sure? Pick Medium.</span>
           <label class="f" style="margin-top:12px"><span>What has to be true?</span><input type="text" id="fTrue" placeholder="e.g. At least 1 in 6 people cancelling would pause instead"><span class="hint">The assumption that makes this worth it. It becomes what you test.</span></label>
+          <label class="f" style="margin-top:12px"><span>What would make you drop it?</span><input type="text" id="fKill" placeholder="e.g. Fewer than 1 in 20 people cancelling choose to pause"><span class="hint">The result that would prove you wrong. Decide it now, before you are attached to the bet.</span></label>
+          <label class="f" style="margin-top:12px"><span>Check by</span><input type="date" id="fKillDate"></label>
         </fieldset>
 
         <div class="two group-label">
@@ -573,7 +575,8 @@
         customers: 'Anonymous readers on their third visit', behaviour: 'Create a free account', measure: 'Registered-to-paid conversion, from 1.1% to 2.9%',
         impact: 'L', mustBeTrue: 'Registered readers convert 2.6 times better than anonymous ones, and the wall does not drive them away',
         evidence: 'analogous', effort: 'M', oneWay: false, highRisk: false,
-        guardrail: 'Anonymous bounce rate must not rise by more than 2.5%', test: '2-week A/B test on 10% of UK web traffic' },
+        guardrail: 'Anonymous bounce rate must not rise by more than 2.5%', test: '2-week A/B test on 10% of UK web traffic',
+        kill: 'Registered readers convert less than 1.5 times better than anonymous ones', killDate: '2027-02-26' },
       { id: 'b102', name: '1-Click Subscription Pause & Frequency Downgrade', link: 'g1',
         customers: 'Subscribers about to cancel', behaviour: 'Pause instead of leaving', measure: 'Save rate, from 0% to 18%',
         impact: 'L', mustBeTrue: 'Around 1 in 6 people cancelling would pause instead, and most come back',
@@ -583,7 +586,8 @@
         customers: 'Subscribers who commute by rail', behaviour: 'Listen on more weekdays', measure: 'Weekly active days among commuters, from 2.1 to 3',
         impact: 'M', mustBeTrue: 'Commuters want audio enough to change their morning habit',
         evidence: 'qual', effort: 'L', oneWay: false, highRisk: false,
-        guardrail: 'Daily production takes under 40 minutes a morning', test: '' },
+        guardrail: 'Daily production takes under 40 minutes a morning', test: '',
+        kill: 'Fewer than 1 in 10 commuters listen twice in a week', killDate: '2027-03-31' },
       { id: 'b104', name: 'Apple Pay & Google Pay 1-Tap Checkout', link: 'g2',
         customers: 'Mobile visitors at checkout', behaviour: 'Complete payment', measure: 'Payment completion, from 41% to 58%',
         impact: 'M', mustBeTrue: 'The card form, not the price, is what stops people paying',
@@ -598,7 +602,8 @@
         customers: 'University and law firm librarians', behaviour: 'Buy licences for the whole organisation', measure: '',
         impact: 'L', mustBeTrue: 'Institutions will buy self-serve rather than through a sales conversation',
         evidence: 'gut', effort: 'XL', oneWay: true, highRisk: true,
-        guardrail: 'No custom invoicing until 10 letters of intent are signed', test: 'Enquiry landing page with manual onboarding' }
+        guardrail: 'No custom invoicing until 10 letters of intent are signed', test: 'Enquiry landing page with manual onboarding',
+        kill: 'Fewer than 10 letters of intent', killDate: '2027-03-31' }
     ].map((b, i) => ({ ...b, order: i + 1, dismissed: [] }));
 
     let bets = [], focus = {}, eo = { decided: [], skipped: [] }, pending = null, focusOpen = false;
@@ -662,6 +667,13 @@
     }
     const placement = b => `${groupById(groupOf(b)).name.replace(/s$/, '')}: ${IMPACT[b.impact]} impact, ${b.effort} effort, ${EVIDENCE_SHORT[b.evidence]} evidence.`;
 
+    function killText(b) {
+      const by = b.killDate ? `check by ${formatDate(b.killDate)}` : '';
+      if (!b.kill) return by ? ucFirst(by) : '';
+      return by ? `${b.kill} (${by})` : b.kill;
+    }
+    const ucFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+
     // CHALLENGES: questions a good colleague would ask. Some are answered by a field, others can only be dismissed.
     function challenges(b) {
       const list = [];
@@ -675,7 +687,8 @@
       if (b.oneWay && untested) why.push('hard to undo');
       const joined = why.join(', ').replace(/, ([^,]*)$/, ' and $1');
       if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test or leanest way to validate it?`, a: b.test });
-      if (b.highRisk) list.push({ id: 'guard', q: 'High risk. What would make you stop?', a: b.guardrail });
+      if (untested) list.push({ id: 'kill', q: 'What result would make you drop this, and by when?', a: killText(b) });
+      if (b.highRisk) list.push({ id: 'guard', q: 'High risk. Which measure must not get worse?', a: b.guardrail });
       const g = groupOf(b);
       if (g === 'hard') list.push({ id: 'why-now', q: 'Small impact for this much effort. Why now, and could it be smaller?' });
       if (g === 'quick' && b.evidence === 'qual') list.push({ id: 'hidden', q: 'Quick wins often hide work. Has someone who will build it sized it?' });
@@ -802,7 +815,7 @@
       return `<dl class="facts">
         ${row('Serves', link && link !== 'must' && link !== 'none' ? linkLabel(link) : '')}
         ${row('Who', b.customers)}${row('Will', b.behaviour)}${row('Measure', b.measure)}
-        ${row('Has to be true', b.mustBeTrue)}${row('Next step', b.test)}${row('Guardrail', b.guardrail)}
+        ${row('Has to be true', b.mustBeTrue)}${row('Drop it if', killText(b))}${row('Next step', b.test)}${row('Guardrail', b.guardrail)}
       </dl>`;
     }
     function betFlags(b) {
@@ -1014,7 +1027,7 @@
           ...contenders.slice(0, 1).map(b => ({ b, note: lostTo(b) ? `First Contender, though ${lostNote(b)}` : 'First of the Contenders' }))
         ],
         test: [
-          ...g('big').map(b => ({ b, note: `Big bet. ${b.mustBeTrue ? `Has to be true: ${b.mustBeTrue}. ` : ''}${b.test ? `Test: ${b.test}` : 'No test yet'}` })),
+          ...g('big').map(b => ({ b, note: `Big bet. ${b.mustBeTrue ? `Has to be true: ${b.mustBeTrue}. ` : ''}${b.test ? `Test: ${b.test}` : 'No test yet'}${b.kill ? `. Drop it if: ${killText(b)}` : ''}` })),
           ...bets.filter(b => pileOf(b) === 'find').map(b => ({ b, note: `Find out: ${unknowns(b).join(', ')}` }))
         ],
         later: [
@@ -1062,7 +1075,7 @@
       bets.forEach(b => {
         const where = pileOf(b) === 'compare' ? groupById(groupOf(b)).name.replace(/s$/, '') : { must: 'Must do', find: 'Find out first', park: 'Parked' }[pileOf(b)];
         md += `### ${b.name}\n\n${where}. ${IMPACT[b.impact]} impact, ${b.effort} effort, ${EVIDENCE_SHORT[b.evidence]} evidence.${b.oneWay ? ' Hard to undo.' : ''}${b.highRisk ? ' High risk.' : ''}\n\n`;
-        const rows = [['Who', b.customers], ['Will', b.behaviour], ['Measure', b.measure], ['Has to be true', b.mustBeTrue], ['Next step', b.test], ['Guardrail', b.guardrail]].filter(r => r[1]);
+        const rows = [['Who', b.customers], ['Will', b.behaviour], ['Measure', b.measure], ['Has to be true', b.mustBeTrue], ['Drop it if', killText(b)], ['Next step', b.test], ['Guardrail', b.guardrail]].filter(r => r[1]);
         if (rows.length) md += rows.map(([k, v]) => `- ${k}: ${v}`).join('\n') + '\n\n';
       });
       return md.trim() + '\n';
@@ -1107,6 +1120,8 @@
       $('fEffort').value = b ? b.effort : 'M';
       $('fOneWay').checked = b ? !!b.oneWay : false;
       $('fHighRisk').checked = b ? !!b.highRisk : false;
+      $('fKill').value = b ? (b.kill || '') : '';
+      $('fKillDate').value = b ? (b.killDate || '') : '';
       $('fGuardrail').value = b ? (b.guardrail || '') : '';
       $('fTest').value = b ? (b.test || '') : '';
       showMust();
@@ -1133,6 +1148,8 @@
         effort: $('fEffort').value,
         oneWay: $('fOneWay').checked,
         highRisk: $('fHighRisk').checked,
+        kill: $('fKill').value.trim(),
+        killDate: $('fKillDate').value,
         guardrail: $('fGuardrail').value.trim(),
         test: $('fTest').value.trim(),
         order: old ? old.order : Math.max(0, ...bets.map(b => b.order || 0)) + 1,
@@ -1165,6 +1182,8 @@
       { key: 'measure', label: 'Measure', aliases: ['measure', 'metric', 'success metric', 'behaviour measure'] },
       { key: 'impact', label: 'Impact', aliases: ['impact', 'size of impact', 'value', 'benefit'] },
       { key: 'mustBeTrue', label: 'What has to be true', aliases: ['what has to be true', 'has to be true', 'assumption', 'key assumption'] },
+      { key: 'kill', label: 'Drop it if', aliases: ['drop it if', 'kill criteria', 'kill criterion', 'stop if', 'what would make you drop it'] },
+      { key: 'killDate', label: 'Check by', aliases: ['check by', 'kill date', 'review date'] },
       { key: 'evidence', label: 'Evidence', aliases: ['evidence', 'confidence', 'proof'] },
       { key: 'effort', label: 'Effort', aliases: ['effort', 'size', 't-shirt', 'sizing', 'estimate', 'complexity'] },
       { key: 'oneWay', label: 'Hard to undo', aliases: ['hard to undo', 'one way door', 'one-way door', 'irreversible', 'reversibility'] },
@@ -1174,10 +1193,10 @@
       { key: 'mustReason', label: 'Why it is a must', aliases: ['why it is a must', 'must reason', 'reason'] },
       { key: 'mustDeadline', label: 'Deadline', aliases: ['deadline', 'due', 'due date', 'date'] }
     ];
-    const TEMPLATE_HEADERS = ['Name', 'Why do it', 'Which customers', 'Behaviour change', 'Measure', 'Impact', 'What has to be true', 'Evidence', 'Effort', 'Hard to undo', 'High risk', 'Guardrail', 'Next step', 'Why it is a must', 'Deadline'];
+    const TEMPLATE_HEADERS = ['Name', 'Why do it', 'Which customers', 'Behaviour change', 'Measure', 'Impact', 'What has to be true', 'Drop it if', 'Check by', 'Evidence', 'Effort', 'Hard to undo', 'High risk', 'Guardrail', 'Next step', 'Why it is a must', 'Deadline'];
     const TEMPLATE_ROWS = [
-      ['1-Click Subscription Pause', 'Gap 1', 'Subscribers about to cancel', 'Pause instead of cancelling', 'Cancellations a month', 'Large', 'At least 1 in 6 people cancelling would pause instead', 'qualitative', 'S', 'no', 'no', '', 'Fake-door button in the cancellation flow for 2 weeks', '', ''],
-      ['New payments regulation', 'Must do', '', '', '', 'Medium', '', 'tested', 'M', 'no', 'no', '', '', 'Required by the regulator', '2027-03-31']
+      ['1-Click Subscription Pause', 'Gap 1', 'Subscribers about to cancel', 'Pause instead of cancelling', 'Cancellations a month', 'Large', 'At least 1 in 6 people cancelling would pause instead', 'Fewer than 1 in 20 choose to pause', '2027-02-26', 'qualitative', 'S', 'no', 'no', '', 'Fake-door button in the cancellation flow for 2 weeks', '', ''],
+      ['New payments regulation', 'Must do', '', '', '', 'Medium', '', '', '', 'tested', 'M', 'no', 'no', '', '', 'Required by the regulator', '2027-03-31']
     ];
     let imp = { headers: [], rows: [], map: {}, records: [] };
 
@@ -1309,6 +1328,7 @@
           customers: cell('customers'), behaviour: cell('behaviour'), measure: cell('measure'),
           impact, mustBeTrue: cell('mustBeTrue'), evidence, effort,
           oneWay: readYes(cell('oneWay')), highRisk: readYes(cell('highRisk')),
+          kill: cell('kill'), killDate: readDate(cell('killDate')),
           guardrail: cell('guardrail'), test: cell('test'), order: 0, dismissed: []
         } };
       });
