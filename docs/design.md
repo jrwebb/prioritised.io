@@ -32,7 +32,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Thin horizontal rules divide content. No boxed cards where a rule will do.
 - The homepage shows each tool with real screenshots (`assets/screens/`), framed with a hairline and a grey caption. Recapture them when the tools change.
 - Siftr's four steps use large blue numerals; their headings stay black.
-- Controls are rounded: buttons, fields and radio cards 8px; menus and dialogs 12px with a soft shadow (0 12px 32px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06)). Everything else stays square: cards, panels and rules have no rounded corners or shadows. No gradients or decorative icons.
+- Controls are rounded: buttons, fields and radio cards 8px; menus and dialogs 12px with a soft shadow (0 12px 32px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06)). Everything else stays square: cards, panels and rules have no rounded corners or shadows. No decorative icons. One gradient only: the site header and footer fade from pastel blue `#DCE7F9` to pastel violet `#E8E0F7` (left to right), under an 8px cobalt-to-violet stripe (`assets/site-nav.css`). Not used in the tools or anywhere else.
 - Buttons: solid black (primary) or black outline. Pressed state: nudged down 1px, scaled to 98%, pale grey fill.
 - Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.
 
