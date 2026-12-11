@@ -332,17 +332,17 @@
         <label class="f"><span>Who are your customers?</span><input type="text" data-focus="users" placeholder="e.g. Digital news subscribers"></label>
         <div class="focus-grid">
           <fieldset class="stack"><legend class="legend">Their core needs (up to 3)</legend>
-            <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Keep up without wasting time">
+            <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Feel on top of the news in the time they have">
             <input type="text" data-focus="n2" aria-label="Need 2">
             <input type="text" data-focus="n3" aria-label="Need 3">
           </fieldset>
           <fieldset class="stack"><legend class="legend">Biggest gaps in your product (up to 3)</legend>
-            <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. No way to pause a subscription">
+            <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. Cancelling is the only option when life gets busy">
             <input type="text" data-focus="g2" aria-label="Gap 2">
             <input type="text" data-focus="g3" aria-label="Gap 3">
           </fieldset>
           <fieldset class="stack"><legend class="legend">Business goals (up to 3)</legend>
-            <div><input type="text" data-focus="b1" aria-label="Goal 1" placeholder="e.g. Grow new subscriptions">
+            <div><input type="text" data-focus="b1" aria-label="Goal 1" placeholder="e.g. Grow paying subscribers 15% this year">
               <label class="relies"><input type="checkbox" data-relies="b1">Relies on customers behaving differently</label></div>
             <div><input type="text" data-focus="b2" aria-label="Goal 2">
               <label class="relies"><input type="checkbox" data-relies="b2">Relies on customers behaving differently</label></div>
@@ -352,7 +352,7 @@
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
           <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <button type="button" class="link" onclick="openEoHelp()" aria-haspopup="dialog">Help me with some Even/Overs</button></span>
-          <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Keeping the subscribers we have"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Winning new ones"></div>
+          <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="2" data-side="left" aria-label="Even/Over 3: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="2" data-side="right" aria-label="Even/Over 3: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="3" data-side="left" aria-label="Even/Over 4: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="3" data-side="right" aria-label="Even/Over 4: the good thing it beats"></div>
@@ -562,17 +562,18 @@
 
     // The six publishing examples, described the beta way
     const EXAMPLE_FOCUS = {
-      users: 'Digital news subscribers',
-      n1: 'Keep up with the news without wasting time',
-      g1: 'No way to pause a subscription',
-      g2: 'Mobile checkout loses people at the card form',
-      b1: 'Grow new subscriptions',
-      b2: 'Open an institutional sales line',
+      users: 'Paying digital news subscribers, mostly reading on mobile in spare minutes',
+      n1: 'Feel on top of the stories that matter to them in the time they actually have',
+      g1: 'Cancelling is the only option when life gets busy or money gets tight',
+      g2: 'Mobile checkout loses 59% of would-be buyers at the card form',
+      b1: 'Grow paying subscribers 15% this year without deeper discounts',
+      b2: 'Prove institutional licensing can become a second revenue line',
       noBehaviour: [],
       evenOvers: [
-        { left: 'Keeping the subscribers we have', right: 'Winning new ones' },
-        { left: 'Ideas with evidence behind them', right: 'Bold new formats' },
-        { left: 'Our consumer readers', right: 'Institutional sales' }
+        { left: 'Revenue we keep from loyal subscribers', right: 'Volume of new trial starts' },
+        { left: 'Bets we can prove or kill within a quarter', right: 'Bold formats that take a year to read' },
+        { left: 'Habits readers build on their own', right: 'Nudges we push at them' },
+        { left: 'Depth with consumer readers', right: 'A new institutional sales line' }
       ]
     };
     const EXAMPLE_BETS = [
