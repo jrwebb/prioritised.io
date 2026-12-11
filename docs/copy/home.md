@@ -63,13 +63,13 @@ Moved to their own page: see faqs.md (/faqs/). The site nav links to it.
 
 ## Closing banner
 Headline: Anyone can ship fast. Great product teams choose wisely.
-Try Siftr with six example bets, or Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Each takes about 30 seconds. More tools are on the way.
+Try Siftr with six example bets, or Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Each takes about 30 seconds.
 Buttons: Launch Siftr, Launch Spottr
 
 ## Removed in the Dec 2026 cut
 - “Code is cheap. Customer attention and trust are not.” section (covered by the hero and the Code is cheap article).
 - “Three things Siftr does differently” section (covered by the Code is cheap article; the Decision Brief screenshot moved there).
-- “More tools coming” section (folded into the closing line).
+- “More tools coming” section.
 
 ## Footer
 Prioritised.io
