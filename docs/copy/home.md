@@ -52,7 +52,7 @@ Subscribers rarely cancel over one big failure. They leave over lots of small on
 - 96% of customers who have a high-effort service interaction become more disloyal, against 9% after a low-effort one. (Gartner (CEB), The Effortless Experience research)
 - 32% of customers would stop doing business with a brand they love after one bad experience. (PwC, Experience is everything, 2018)
 
-## Three things Spottr does differently
+## Spottr: three shifts in how you prioritise friction
 1. Rate, not volume: Most tools rank problems by volume, so the most-used features always win. Spottr divides complaints by the people who used each feature, so a broken log-in used by 14,000 can outrank a noisy feature used by 400,000. Then you weight each theme by business impact.
 2. The whole landscape on one chart: The friction matrix plots every theme by reach against friction. Start top right.
 3. Proof that a fix worked: Feedback is date-stamped, so each theme has a monthly trend you can show falling after a fix.
