@@ -1,0 +1,27 @@
+# About page copy (/about/)
+
+Headline: About Prioritised
+Lead: Prioritised makes tools for product managers who would rather make a clear call than keep a busy backlog.
+
+## What it’s for
+AI has made building cheap. Deciding what deserves to be built, and which small problems to fix, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.
+
+Prioritised invites you to slow down, step back and think harder about what you take forward. The aim is fewer, better-judged calls: more of the work that lands, and less time busy on the work that misses. The tools don’t make the call for you. They make your reasoning visible, so you can defend it, change it, and check later whether it was right. Both tools rest on one idea: make something worth paying for, and worth staying for. You can’t build loyalty on top of friction. Fix the basics first, and you earn the trust to ask people to care about something new.
+
+## Principles
+- Judgement over vibe-maths. Rules you can read out, not scores to defend.
+- Rate, not volume. Relative to how many people could have complained, is this actually a big deal?
+- Close the loop. A fix isn’t done until the complaints fall.
+- Your data stays yours. No sign-up and no tracking. Everything runs in your browser.
+
+## Who’s behind it
+Prioritised is built by James Webb (links to LinkedIn), a product leader who spent 20 years scaling subscription, edtech and consumer products to millions of users at the BBC, the Financial Times and The Economist.
+
+He saw first-hand how easily paying customers get shortchanged when teams chase shiny “big bets” at the expense of the core experience. He built two tools to fix that:
+
+- Siftr replaces pseudo-scientific frameworks like RICE with a sounding board that aligns teams around commercial reality and real customer needs.
+- Spottr cuts through internal backlog noise to surface the everyday fixes that actually retain subscribers.
+
+## Try the tools
+Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
+Buttons: Open Siftr, Open Spottr
