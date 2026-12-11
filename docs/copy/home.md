@@ -11,7 +11,7 @@ Small print: No sign-up, and your data stays in your browser.
 Siftr (screenshot caption: The trade-off map.)
 For messy, apples-to-oranges roadmap calls. Size your bets side by side, face the awkward questions early and settle close calls with your Even/Overs.
 - Monthly or quarterly bet-filtering, 6 to 20 bets
-- Pricing and other calls that are hard to undo
+- Identify things that are hard to undo
 - Aligning leadership on what you won’t do
 Button: Open Siftr
 
