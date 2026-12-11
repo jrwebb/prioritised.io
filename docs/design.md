@@ -15,7 +15,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Inter only, self-hosted in `assets/fonts/`. No monospace or second face. Numbers use tabular figures.
 - Two weights: 400 and 700. Hierarchy comes from weight and size.
 - Headings (h1, h2, most h3): sentence case, tight letter-spacing (0 to -0.02em).
-- Homepage (Dec 2026): no tracked capitals anywhere. Nav, buttons, labels, card titles and footer are sentence case and untracked. No eyebrow above the hero headline. Siftr and Spottr still use uppercase for buttons, small labels and tabs; letter-spacing 0.1em to 0.2em.
+- Homepage (Dec 2026): no tracked capitals anywhere. Nav, buttons, labels, card titles and footer are sentence case and untracked. No eyebrow above the hero headline. Siftr and Spottr headers match: “Prioritised.io / Siftr” in sentence case, untracked, same side margins as the site. Inside the tools, buttons, small labels and tabs still use uppercase; letter-spacing 0.1em to 0.2em.
 - Curly quotes and apostrophes in copy. No arrows glued to link text, no middle-dot lists, no emoji.
 - Flush left, ragged right. Nothing centred.
 

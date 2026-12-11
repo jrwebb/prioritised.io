@@ -17,7 +17,7 @@
     button{cursor:pointer;background:none;border:0;padding:0}
     :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
-    @media(min-width:768px){.wrap{padding:0 32px}}
+    @media(min-width:768px){.wrap{padding:0 clamp(16px,4vw,48px)}}
     .muted{color:var(--grey)}
     .small{font-size:.8rem}
     .hidden{display:none!important}
@@ -46,17 +46,19 @@
     /* Masthead */
     .app-header{position:sticky;top:0;z-index:30;border-top:8px solid var(--blue);border-bottom:1px solid var(--ink);background:var(--paper)}
     .app-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
-    .crumbs{display:flex;align-items:baseline;gap:12px;text-transform:uppercase;letter-spacing:.16em;font-size:1rem}
+    .crumbs{display:flex;align-items:baseline;gap:8px;font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
     .crumbs a{text-underline-offset:4px;text-decoration:none}
     .crumbs a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
-    .crumbs h1{font-size:1rem;letter-spacing:.16em}
-    .beta-tag{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--blue);border:1px solid var(--blue);padding:1px 6px}
+    .crumbs h1{font-size:1.1rem;letter-spacing:-.01em;text-transform:none}
+    .crumbs>span[aria-hidden]{color:var(--grey);font-weight:400}
+    .app-header .actions .btn{text-transform:none;letter-spacing:0;font-size:.85rem}
+    .beta-tag{align-self:center;font-size:.75rem;font-weight:700;letter-spacing:0;line-height:1.4;color:var(--blue);border:1px solid var(--blue);border-radius:4px;padding:0 6px}
     .actions{display:flex;gap:8px;align-items:center;margin-left:auto}
     @media(max-width:480px){
       .crumbs .tld{display:none}
-      .crumbs{gap:8px;font-size:.8rem;letter-spacing:.1em}
-      .crumbs h1{font-size:.8rem;letter-spacing:.1em}
-      .beta-tag{font-size:.62rem;padding:1px 4px}
+      .crumbs{gap:6px;font-size:1rem}
+      .crumbs h1{font-size:1rem}
+      .beta-tag{font-size:.7rem;padding:0 4px}
       .app-header .wrap{gap:8px}
       .actions .btn.solid{padding:8px 10px}
     }
@@ -290,7 +292,7 @@
         <span class="beta-tag">Beta</span>
       </div>
       <div class="actions">
-        <button type="button" class="btn solid" onclick="openBet()">Add Bet</button>
+        <button type="button" class="btn solid" onclick="openBet()">Add bet</button>
         <div class="menu">
           <button type="button" id="menuBtn" class="btn menu-btn" onclick="toggleMenu()" aria-expanded="false" aria-controls="appMenu" aria-label="Menu"><span aria-hidden="true"></span></button>
           <nav id="appMenu" class="app-menu hidden" aria-label="Menu">
@@ -869,7 +871,7 @@
       html += pile('Parked', 'These serve none of your needs, gaps or goals. Bring one back by linking it.',
         p('park'), b => betFacts(b));
 
-      document.getElementById('bets').innerHTML = html || `<p class="muted">No bets yet. Select <b>Add Bet</b>, or load the examples from the menu.</p>`;
+      document.getElementById('bets').innerHTML = html || `<p class="muted">No bets yet. Select <b>Add bet</b>, or load the examples from the menu.</p>`;
     }
 
     function dismiss(id, cid) {
