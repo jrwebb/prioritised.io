@@ -13,9 +13,15 @@ AI has made building cheap. Deciding what deserves to be built, and which small 
 - Your data stays yours. No sign-up and no tracking. Everything runs in your browser.
 
 ## Who’s behind it
-Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in digital subscription businesses at the BBC, the Financial Times and The Economist.
+Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in consumer digital, mostly subscription media at the BBC, the Financial Times and The Economist. He has led more than 15 launches across subscription, edtech and consumer products, scaling them to over a million subscribers and 20 million users.
 
-Spottr started as a method James used to shift roadmap time away from internal noise and towards the fixes that keep subscribers. Siftr is the sounding board he wanted for the bigger calls.
+The thread through his work is big audiences getting less value from a product than they could. His depth is after sign-up: onboarding, activation, engagement and retention.
+
+Figures:
+- 2% to 73%: of FT subscribers using myFT, the personalisation product he led, with an 86% lift in engagement.
+- 12%: fall in churn after he led the native rebuild of The Economist’s app, which readers had stopped trusting. Satisfaction rose 19%.
+
+Spottr started as the method James used to move roadmap time away from internal noise and towards the fixes that keep subscribers. Siftr is the sounding board he wanted for the bigger calls. He builds both hands-on with AI.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
