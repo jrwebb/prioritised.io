@@ -1,0 +1,25 @@
+/* Site header and footer navigation, shared by the homepage, Articles and FAQs */
+header .wrap>a:first-child{grid-column:1/7}
+header nav a[aria-current="page"]{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+.nav-toggle{display:none}
+footer .foot-nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px}
+footer .foot-nav a{font-weight:700;text-decoration:none}
+footer .foot-nav a:hover{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+@media(max-width:720px){
+  header .wrap>a:first-child,header .wrap>nav{grid-column:1/-1;justify-self:start}
+  header .wrap>nav{margin-top:12px;flex-wrap:wrap;gap:8px 16px}
+  .js header .wrap>a:first-child{grid-column:1/10}
+  .js .nav-toggle{display:inline-flex;align-items:center;justify-content:center;grid-column:10/-1;justify-self:end;width:40px;height:40px;padding:0;border:1px solid var(--hair);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+  .js .nav-toggle:hover{border-color:var(--ink)}
+  .js .nav-toggle:active{transform:scale(.96);background:var(--faded)}
+  .js .nav-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px;transition:none}
+  .nav-toggle span,.nav-toggle span::before,.nav-toggle span::after{display:block;width:16px;height:2px;background:var(--ink)}
+  .nav-toggle span{position:relative}
+  .nav-toggle span::before,.nav-toggle span::after{content:"";position:absolute;left:0}
+  .nav-toggle span::before{top:-5px}
+  .nav-toggle span::after{top:5px}
+  .js header .wrap>nav{display:none;grid-column:1/-1;justify-self:stretch;flex-direction:column;gap:0;margin-top:12px}
+  .js header.open .wrap>nav{display:flex}
+  .js header .wrap>nav a{padding:12px 0;border-top:1px solid var(--hair);font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){.nav-toggle{transition:none}.js .nav-toggle:active{transform:none}}

@@ -83,7 +83,7 @@ The friction matrix plots every theme by how many people it reaches against how 
 Feedback is kept and date-stamped, so each theme has a monthly trend. Fix the log-in bug and you can show complaints per user falling the month after. Spottr tells you when there's too little feedback to rank with confidence, and strips names and emails on upload. Everything stays in your browser.
 
 ## FAQs
-Moved to their own page: see faqs.md (/faqs/). Homepage nav links to it.
+Moved to their own page: see faqs.md (/faqs/). The site nav links to it.
 
 ## Closing banner
 Headline: Anyone can ship fast. Great product teams choose wisely.
