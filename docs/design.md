@@ -37,7 +37,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.
 
 ## Navigation
-- Site header (homepage, Articles, FAQs, About when it exists): wordmark, then Siftr, Spottr, Articles, FAQs. Current page underlined in blue. On phones under 720px the links fold into a burger menu (`assets/site-nav.css`, `assets/site-nav.js`); without scripting they show inline.
+- Site header (homepage, Articles, FAQs, About): wordmark, then Siftr, Spottr, Articles, FAQs, About. Current page underlined in blue. On phones under 720px the links fold into a burger menu (`assets/site-nav.css`, `assets/site-nav.js`); without scripting they show inline.
 - Footer repeats the links, then the "Built by" credit.
 - Tool burger menus start with the site links (Prioritised home, the other tool, Articles, FAQs), then the tool's own actions.
 - Articles live at `/articles/<slug>/`. `/why/` forwards to `/articles/code-is-cheap/`.
