@@ -23,3 +23,7 @@ footer .foot-nav a:hover{text-decoration:underline;text-decoration-color:var(--b
   .js header .wrap>nav a{padding:12px 0;border-top:1px solid var(--hair);font-size:1rem}
 }
 @media(prefers-reduced-motion:reduce){.nav-toggle{transition:none}.js .nav-toggle:active{transform:none}}
+/* Pastel blue-to-violet footer (James, Dec 2026) */
+:root{--bar-blue:#DCE7F9;--bar-violet:#E8E0F7;--bar-gradient:linear-gradient(90deg,var(--bar-blue),var(--bar-violet))}
+footer{background:var(--bar-gradient);border-top:1px solid var(--ink)}
+.closing{border-bottom:0}
