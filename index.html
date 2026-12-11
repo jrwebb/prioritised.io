@@ -116,9 +116,10 @@ header{position:sticky;top:0;z-index:20;background:var(--paper)}
 html{scroll-padding-top:96px}
 .btn{border-radius:8px}
 </style>
+<link rel="stylesheet" href="assets/site-nav.css">
 </head>
 <body>
-<header><div class="wrap"><a href="/">Prioritised.io</a><nav><a href="why/">Why Siftr?</a><a href="faqs/">FAQs</a><a href="siftr/">Open Siftr</a><a href="spottr/">Open Spottr</a></nav></div></header>
+<header><div class="wrap"><a href="/">Prioritised.io</a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span aria-hidden="true"></span></button><nav id="site-nav" aria-label="Site"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/articles/">Articles</a><a href="/faqs/">FAQs</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap">
 <h1>When AI makes building cheap, product judgement becomes everything.</h1>
@@ -151,7 +152,7 @@ html{scroll-padding-top:96px}
 <section class="closing"><div class="wrap"><h2>Anyone can ship fast. Great product teams choose wisely.</h2><p>Test-drive Siftr with six pre-loaded subscription examples, or open Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Both take about 30 seconds.</p><div class="actions"><a class="btn" href="siftr/">Launch Siftr</a><a class="btn" href="spottr/">Launch Spottr</a></div></div></section>
 <section><div class="wrap"><h2>More tools coming</h2><div class="prose"><p>Siftr and Spottr are the first two instruments in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.</p></div></div></section>
 </main>
-<footer><div class="wrap"><p class="mark">Prioritised.io</p><p class="credit">Built by <a href="https://www.linkedin.com/in/jrwebb/">James Webb</a>.</p></div></footer>
+<footer><div class="wrap"><p class="mark">Prioritised.io</p><nav class="foot-nav" aria-label="Footer"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/articles/">Articles</a><a href="/faqs/">FAQs</a></nav><p class="credit">Built by <a href="https://www.linkedin.com/in/jrwebb/">James Webb</a>.</p></div></footer>
 <script>
 (function(){
   if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
@@ -178,5 +179,6 @@ html{scroll-padding-top:96px}
   });
 })();
 </script>
+<script src="assets/site-nav.js" defer></script>
 </body>
 </html>
