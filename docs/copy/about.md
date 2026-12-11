@@ -19,7 +19,7 @@ Prioritised is built by James Webb (links to LinkedIn), a product leader with 20
 
 The common thread through his work is that big audiences, often paying premium prices, tend to get less value from a product than they could.
 
-Siftr came from watching frameworks like RICE fail. The scores look scientific, rarely bring peers in other teams along, and almost never connect with the commercial realities six months after shipping. Siftr is the sounding board that keeps teams engaged with reality, with each other, and with the customer.
+Siftr came from watching frameworks like RICE fail. The scores look scientific, rarely bring peers in other teams along, and are often very hard to tie back to the commercial forecast when you return months later to measure impact. Siftr is the sounding board that keeps teams engaged with reality, with each other, and with the customer.
 
 Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers. He builds both tools hands-on with AI.
 
