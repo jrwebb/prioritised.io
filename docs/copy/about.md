@@ -4,7 +4,9 @@ Headline: About Prioritised
 Lead: Prioritised makes free tools for product managers who would rather make a clear call than keep a busy backlog.
 
 ## What it’s for
-AI has made building cheap. Deciding what deserves to be built, and which small problems deserve fixing, hasn’t got any easier. Prioritised helps product managers make fewer, better-judged calls: more of the work that lands, and less time busy on the work that misses. The tools don’t make the call for you. They make your reasoning visible, so you can defend it, change it, and check later whether it was right.
+AI has made building cheap. Deciding what deserves to be built, and which small problems deserve fixing, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.
+
+Prioritised invites you to slow down, step back and think harder about what you take forward. The aim is fewer, better-judged calls: more of the work that lands, and less time busy on the work that misses. The tools don’t make the call for you. They make your reasoning visible, so you can defend it, change it, and check later whether it was right.
 
 ## Principles
 - Judgement over vibe-maths. Rules you can read out, not scores to defend.
