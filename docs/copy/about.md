@@ -1,7 +1,7 @@
 # About page copy (/about/)
 
 Headline: About Prioritised
-Lead: Prioritised makes free tools for product managers who would rather make a clear call than a busy roadmap.
+Lead: Prioritised makes free tools for product managers who would rather make a clear call than keep a busy backlog.
 
 ## What it’s for
 AI has made building cheap. Deciding what deserves to be built, and which small problems deserve fixing, hasn’t got any easier. Prioritised’s tools don’t make that call for you. They make the reasoning visible, so you can defend it, change it, and check later whether it was right.
@@ -21,7 +21,7 @@ Figures:
 - 2% to 73%: of FT subscribers using myFT, the personalisation product he led, with an 86% lift in engagement.
 - 12%: fall in churn after he led the native rebuild of The Economist’s app, which readers had stopped trusting. Satisfaction rose 19%.
 
-Spottr started as the method James used to move roadmap time away from internal noise and towards the fixes that keep subscribers. Siftr is the sounding board he wanted for the bigger calls. He builds both hands-on with AI.
+Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers. Siftr is the sounding board he wanted for the bigger calls. He builds both hands-on with AI.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
