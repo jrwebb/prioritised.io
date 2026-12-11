@@ -19,10 +19,6 @@ Prioritised is built by James Webb (links to LinkedIn), a product leader with 20
 
 The thread through his work is big audiences getting less value from a product than they could. His depth is after sign-up: onboarding, activation, engagement and retention.
 
-Figures:
-- 2% to 73%: of FT subscribers using myFT, the personalisation product he led, with an 86% lift in engagement.
-- 12%: fall in churn after he led the native rebuild of The Economist’s app, which readers had stopped trusting. Satisfaction rose 19%.
-
 Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers. Siftr is the sounding board he wanted for the bigger calls. He builds both hands-on with AI.
 
 ## Try the tools
