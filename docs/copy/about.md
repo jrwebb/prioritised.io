@@ -15,7 +15,7 @@ Prioritised invites you to slow down, step back and think harder about what you 
 - Your data stays yours. No sign-up and no tracking. Everything runs in your browser.
 
 ## Who’s behind it
-Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in consumer digital, mostly subscription media at the BBC, the Financial Times and The Economist. He has led more than 15 launches across subscription, edtech and consumer products, scaling them to over a million subscribers and 20 million users.
+Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in consumer digital, mostly subscription media at the BBC, the Financial Times and The Economist. He has led more than 15 high-impact launches across subscription, edtech and consumer products, scaling them to over a million subscribers and 20 million users.
 
 The thread through his work is big audiences getting less value from a product than they could. His depth is after sign-up: onboarding, activation, engagement and retention.
 
