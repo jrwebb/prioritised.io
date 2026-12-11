@@ -26,6 +26,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Red means caution only: `#ff0000` for high risk and the homepage crosses, `#D00000` for Do Not Do and for "to check" notes on imported data (readable as small text).
 - Greys only for secondary text (`#555`, `#aaa` on black), hairlines (`#ddd`) and pressed buttons (`#e8e8e8`).
 - Every colour on the homepage goes through a `:root` variable.
+- Homepage headings that name a tool take its colour: Siftr cobalt `#1F4FBF`, Spottr violet `#613DC1`.
 
 ## Elements
 - Thin horizontal rules divide content. No boxed cards where a rule will do.
