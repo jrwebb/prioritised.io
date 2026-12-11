@@ -2,7 +2,7 @@
 
 ## Hero
 Headline: When AI makes building cheap, product judgement becomes everything.
-Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never make the roadmap.
+Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never quite make the cut.
 Buttons: Open Siftr, Open Spottr
 Secondary link: Which one do I need?
 Small print: No sign-up, and your data stays in your browser.
@@ -16,7 +16,7 @@ For messy, apples-to-oranges roadmap calls. Size your bets side by side, face th
 Button: Open Siftr
 
 Spottr (screenshot caption: The friction matrix. Demo usage numbers are made up.)
-For the unglamorous polish that never makes the cut. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
+For the small, unglamorous fixes that quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
 - App store reviews, support tickets and surveys
 - A friction matrix you can drop into a deck
 - Monthly trends to prove a fix worked
