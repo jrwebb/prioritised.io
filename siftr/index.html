@@ -352,7 +352,7 @@
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
           <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <button type="button" class="link" onclick="openEoHelp()" aria-haspopup="dialog">Help me with some Even/Overs</button></span>
-          <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Keeping the subscribers we have"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Winning new ones"></div>
+          <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="2" data-side="left" aria-label="Even/Over 3: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="2" data-side="right" aria-label="Even/Over 3: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="3" data-side="left" aria-label="Even/Over 4: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="3" data-side="right" aria-label="Even/Over 4: the good thing it beats"></div>
@@ -570,9 +570,10 @@
       b2: 'Open an institutional sales line',
       noBehaviour: [],
       evenOvers: [
-        { left: 'Keeping the subscribers we have', right: 'Winning new ones' },
-        { left: 'Ideas with evidence behind them', right: 'Bold new formats' },
-        { left: 'Our consumer readers', right: 'Institutional sales' }
+        { left: 'Revenue we keep from loyal subscribers', right: 'Volume of new trial starts' },
+        { left: 'Bets we can prove or kill within a quarter', right: 'Bold formats that take a year to read' },
+        { left: 'Habits readers build on their own', right: 'Nudges we push at them' },
+        { left: 'Depth with consumer readers', right: 'A new institutional sales line' }
       ]
     };
     const EXAMPLE_BETS = [
