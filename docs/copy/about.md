@@ -1,7 +1,7 @@
 # About page copy (/about/)
 
 Headline: About Prioritised
-Lead: Prioritised makes free tools for product managers who would rather make a clear call than keep a busy backlog.
+Lead: Prioritised makes tools for product managers who would rather make a clear call than keep a busy backlog.
 
 ## What it’s for
 AI has made building cheap. Deciding what deserves to be built, and which small problems deserve fixing, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.
