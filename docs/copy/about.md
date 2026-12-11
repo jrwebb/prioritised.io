@@ -17,7 +17,7 @@ Prioritised invites you to slow down, step back and think harder about what you 
 ## Who’s behind it
 Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in consumer digital, mostly subscription media at the BBC, the Financial Times and The Economist. He has led more than 15 high-impact launches across subscription, edtech and consumer products, scaling them to millions of subscribers worldwide.
 
-The common thread through his work is that big audiences, often paying premium prices, tend to get less value from a product than they could.
+The common thread through his work is that big audiences, often paying premium prices, tend to get less value from a product than they could. Often that’s because teams are under too much pressure to deliver the big bets while also keeping up a service customers genuinely love.
 
 Siftr came from watching frameworks like RICE fail. The scores look scientific, rarely bring peers in other teams along, and are often very hard to tie back to the commercial forecast when you return months later to measure impact. Siftr is the sounding board that keeps teams engaged with reality, with each other, and with the customer.
 
