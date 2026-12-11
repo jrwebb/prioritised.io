@@ -1,100 +1,77 @@
-# Homepage copy (from "Siftr Landing Page v2")
+# Homepage copy (cut to under 600 words, Dec 2026)
 
 ## Hero
 Headline: When AI makes building cheap, product judgement becomes everything.
-Subhead: Shipping code used to be the bottleneck. Now any team can put a feature live in an afternoon, which makes it ten times easier to bloat your product, and easier still to leave the small things broken. Prioritised makes two free tools for the two kinds of call product managers make: Siftr for the big trade-offs, Spottr for the fixes that never quite make the roadmap.
-Buttons: Open Siftr · Open Spottr
+Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never quite make the cut.
+Buttons: Open Siftr, Open Spottr
 Secondary link: Which one do I need?
-Small print: No sign-up required. Import any CSV, and your data stays in your browser.
+Small print: No sign-up, and your data stays in your browser.
 
 ## Two tools, two modes
-Siftr
-Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, confront the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.
-- Quarterly or monthly bet-filtering, 6 to 20 bets
-- One-way doors, pricing and other calls that are hard to undo
-- Aligning leadership on what you won't do
+Siftr (screenshot caption: The trade-off map.)
+For messy, apples-to-oranges roadmap calls. Size your bets side by side, face the awkward questions early and settle close calls with your Even/Overs.
+- Monthly or quarterly bet-filtering, 6 to 20 bets
+- Identify things that are hard to undo
+- Aligning leadership on what you won’t do
 Button: Open Siftr
 
-Spottr
-Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it's worth the sprint.
-- App store reviews, support tickets and survey comments
-- A friction matrix you can drop straight into a deck
-- Month-by-month trends to prove a fix worked
+Spottr (screenshot caption: The friction matrix. Demo usage numbers are made up.)
+For the small, unglamorous fixes that quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
+- App store reviews, support tickets and surveys
+- A friction matrix you can drop into a deck
+- Monthly trends to prove a fix worked
 Button: Open Spottr
 
-## The problem
-Headline: Code is cheap. Customer attention and trust are not.
-
-AI collapsed the cost of writing software, spinning up prototypes, and shipping pull requests. Yet the real constraints on product growth haven’t budged: customers still have limited cognitive bandwidth, A/B tests still need statistical power, and every unvalidated feature adds noise.
-
-When building is effortless, the default failure mode isn’t moving too slowly. It’s turning a sharp product into incoherent feature soup.
-
 ## Comparison
-Headline: Siftr: built for high-velocity product teams
+Headline: Siftr: built for teams who don’t outsource product judgement
 
 RICE framework
-- The flaw: Multiplying three subjective guesses (Reach × Impact × Confidence) doesn't create objectivity. It just hides wishful thinking behind a decimal point.
+The flaw: Multiplying three guesses doesn’t create objectivity. It hides wishful thinking behind a decimal point.
 - Easy to game with inflated scores
-- Silent on hidden churn or UX risks
-- Built for slow, quarterly planning cycles
+- Silent on churn and UX risk
 
 “Just ship it” AI speed
-- The flaw: When building takes hours, teams tend to skimp on prioritisation rigour. You ship a ton of random stuff, clutter the UX, and muddle your data.
+The flaw: When building takes hours, rigour slips. You ship random stuff, clutter the UX and muddle your data.
 - Turns your product into feature soup
-- Burns weeks of traffic on weak hunches
-- No shared record of why you said no
+- No record of why you said no
 
 Impact/effort 2×2
-- The flaw: A "High Impact, Low Effort" sticky note looks like a no-brainer, even when it's based on zero proof or risks tanking retention.
+The flaw: A “high impact, low effort” sticky note looks like a no-brainer, even with no proof behind it.
 - Blind to evidence and reversibility
-- No record of what you sacrificed
 - Breaks down past 10 sticky notes
 
 Siftr
-- A sounding board, not a calculator: Siftr sorts your bets into groups by rules you can read out, asks the awkward questions, and helps you settle close calls with your Even/Overs. You make the call.
+A sounding board, not a calculator: Siftr groups bets by rules you can read out and settles close calls with your Even/Overs. You make the call.
 - Groups you can explain, not scores to defend
-- Questions that push hunches and one-way doors to a test first
 - A short Decision Brief to align leadership
-
-## Three things Siftr does differently
-1. Groups you can explain, not scores to defend
-A score ends an argument by hiding it, and "why 47 and not 52?" only has an answer in arithmetic. Siftr places each bet on a map of impact against effort and gives it a one-sentence reason you can repeat, such as "Big bet: Large impact, L effort, analogous evidence". Say which customers will do what differently and how you'll measure it. A bet that can't say that goes to Find out first, because a hunch isn't ready to compare.
-
-2. Awkward questions, asked early
-Even when an AI agent can build a feature in hours, you still pay the cost. Siftr asks each bet what a sharp colleague would: what has to be true, what is the leanest way to validate it, and which guardrail would make you stop. Large bets with thin evidence, and anything hard to undo, are pushed towards a test first.
-
-3. Even/Overs settle the close calls
-Strategy is as much about what you deliberately leave behind as what you build. Write 3 or 4 Even/Overs, such as "Keeping the subscribers we have even over winning new ones". When two bets compete, Siftr asks which you would do first, and records which Even/Over decided it and why. The result is a short Decision Brief, so leadership stays aligned long after the meeting ends.
+Button: Open Siftr
 
 ## Micro-frictions (Spottr)
 Headline: Death by a thousand micro-frictions
-Subscribers rarely cancel over a single catastrophic failure. They leave because of lots of small annoyances. A clunky menu, a log-in that keeps timing out, a slow-loading article, a missing feature. None of these is a crisis on its own, so none of them gets prioritised. Each one takes a small toll on the user's patience, until the service no longer feels worth the hassle and cancelling is a single tap away.
-Stat: 96% of customers who have a high-effort service interaction become more disloyal, compared with 9% of those whose experience is low-effort. Source: Gartner (CEB), The Effortless Experience research
-Stat: 32% of customers would stop doing business with a brand they love after just one bad experience. 59% would walk away after several. Source: PwC, Experience is everything, 2018
+Subscribers rarely cancel over one big failure. They leave over lots of small ones: a clunky menu, a log-in that keeps timing out. None is a crisis, so none gets prioritised, until the service no longer feels worth the hassle.
+- 96% of customers who have a high-effort service interaction become more disloyal, against 9% after a low-effort one. (Gartner (CEB), The Effortless Experience research)
+- 32% of customers would stop doing business with a brand they love after one bad experience. (PwC, Experience is everything, 2018)
 
 ## Three things Spottr does differently
-1. Rate, not volume
-Most feedback tools rank problems by how loud they are, so the features everyone uses always win. Spottr divides complaints by the number of people who actually used each feature, so a broken log-in used by 14,000 people can outrank a noisy feature used by 400,000. You weight each theme by business impact to break close calls.
-
-2. The whole landscape on one chart
-The friction matrix plots every theme by how many people it reaches against how often they complain. High reach and high friction is where to start.
-
-3. Proof that a fix worked
-Feedback is kept and date-stamped, so each theme has a monthly trend. Fix the log-in bug and you can show complaints per user falling the month after. Spottr tells you when there's too little feedback to rank with confidence, and strips names and emails on upload. Everything stays in your browser.
+1. Rate, not volume: Most tools rank problems by volume, so the most-used features always win. Spottr divides complaints by the people who used each feature, so a broken log-in used by 14,000 can outrank a noisy feature used by 400,000. Then you weight each theme by business impact.
+2. The whole landscape on one chart: The friction matrix plots every theme by reach against friction. Start top right.
+3. Proof that a fix worked: Feedback is date-stamped, so each theme has a monthly trend you can show falling after a fix.
+Button: Open Spottr
 
 ## FAQs
 Moved to their own page: see faqs.md (/faqs/). The site nav links to it.
 
 ## Closing banner
 Headline: Anyone can ship fast. Great product teams choose wisely.
-Subhead: Test-drive Siftr with six pre-loaded subscription examples, or open Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Both take about 30 seconds.
+Try Siftr with six example bets, or Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Each takes about 30 seconds.
 Buttons: Launch Siftr, Launch Spottr
 
-## More tools
-Heading: More tools coming
-
-Siftr and Spottr are the first two instruments in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.
+## Removed in the Dec 2026 cut
+- “Code is cheap. Customer attention and trust are not.” section (covered by the hero and the Code is cheap article).
+- “Three things Siftr does differently” section (covered by the Code is cheap article; the Decision Brief screenshot moved there).
+- “More tools coming” section.
 
 ## Footer
 Prioritised.io
+Siftr, Spottr, Articles, FAQs
 Built by James Webb. (links to https://www.linkedin.com/in/jrwebb/)
