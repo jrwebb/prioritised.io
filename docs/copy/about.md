@@ -15,13 +15,12 @@ Prioritised invites you to slow down, step back and think harder about what you 
 - Your data stays yours. No sign-up and no tracking. Everything runs in your browser.
 
 ## Who’s behind it
-Prioritised is built by James Webb (links to LinkedIn), a product leader with 20 years in consumer digital, mostly subscription media at the BBC, the Financial Times and The Economist. He has led more than 15 high-impact launches across subscription, edtech and consumer products, scaling them to millions of subscribers worldwide.
+Prioritised is built by James Webb (links to LinkedIn), a product leader who spent 20 years scaling subscription, edtech and consumer products to millions of users at the BBC, the Financial Times and The Economist.
 
-The common thread through his work is that big audiences, often paying premium prices, tend to get less value from a product than they could. Often that’s because teams are under too much pressure to deliver the big bets while also keeping up a service customers genuinely love.
+He saw first-hand how easily paying customers get shortchanged when teams chase shiny “big bets” at the expense of the core experience. He built two tools to fix that:
 
-Siftr came from watching frameworks like RICE fail. The scores look scientific, rarely bring peers in other teams along, and are often very hard to tie back to the commercial forecast when you return months later to measure impact. Siftr is the sounding board that keeps teams engaged with reality, with each other, and with the customer.
-
-Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers.
+- Siftr replaces pseudo-scientific frameworks like RICE with a sounding board that aligns teams around commercial reality and real customer needs.
+- Spottr cuts through internal backlog noise to surface the everyday fixes that actually retain subscribers.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
