@@ -1,22 +1,21 @@
 # Homepage copy (from "Siftr Landing Page v2")
 
 ## Hero
-Eyebrow: Product judgement in the age of fast code
 Headline: When AI makes building cheap, product judgement becomes everything.
 Subhead: Shipping code used to be the bottleneck. Now any team can put a feature live in an afternoon, which makes it ten times easier to bloat your product, and easier still to leave the small things broken. Prioritised makes two free tools for the two kinds of call product managers make: Siftr for the big trade-offs, Spottr for the fixes that never quite make the roadmap.
 Buttons: Open Siftr · Open Spottr
-Secondary link: Which one do I need? ↓
-Small print: No sign-up required · Import any CSV · Your data stays in your browser
+Secondary link: Which one do I need?
+Small print: No sign-up required. Import any CSV, and your data stays in your browser.
 
 ## Two tools, two modes
-SIFTR (label: Strategy mode)
+Siftr
 Built for messy, apples-to-oranges roadmap calls. Size your bets side-by-side, confront the awkward questions early, and settle close calls with your Even/Overs. You leave with a short Decision Brief and a clear record of what you said no to.
 - Quarterly or monthly bet-filtering, 6 to 20 bets
 - One-way doors, pricing and other calls that are hard to undo
 - Aligning leadership on what you won't do
 Button: Open Siftr
 
-SPOTTR (label: Raising the bar)
+Spottr
 Built for the unglamorous polish that never seems to make the cut. Individually, these fixes feel small; left alone, they quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it's worth the sprint.
 - App store reviews, support tickets and survey comments
 - A friction matrix you can drop straight into a deck
@@ -33,19 +32,19 @@ When building is effortless, the default failure mode isn’t moving too slowly.
 ## Comparison
 Headline: Siftr: built for high-velocity product teams
 
-RICE FRAMEWORK
+RICE framework
 - The flaw: Multiplying three subjective guesses (Reach × Impact × Confidence) doesn't create objectivity. It just hides wishful thinking behind a decimal point.
 - Easy to game with inflated scores
 - Silent on hidden churn or UX risks
 - Built for slow, quarterly planning cycles
 
-"Just 🚢 It" AI Speed
+“Just ship it” AI speed
 - The flaw: When building takes hours, teams tend to skimp on prioritisation rigour. You ship a ton of random stuff, clutter the UX, and muddle your data.
 - Turns your product into feature soup
 - Burns weeks of traffic on weak hunches
 - No shared record of why you said no
 
-Impact / Effort 2×2
+Impact/effort 2×2
 - The flaw: A "High Impact, Low Effort" sticky note looks like a no-brainer, even when it's based on zero proof or risks tanking retention.
 - Blind to evidence and reversibility
 - No record of what you sacrificed
@@ -89,9 +88,13 @@ Moved to their own page: see faqs.md (/faqs/). Homepage nav links to it.
 ## Closing banner
 Headline: Anyone can ship fast. Great product teams choose wisely.
 Subhead: Test-drive Siftr with six pre-loaded subscription examples, or open Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. Both take about 30 seconds.
-Buttons: Launch Siftr → · Launch Spottr →
+Buttons: Launch Siftr, Launch Spottr
 
 ## More tools
 Heading: More tools coming
 
 Siftr and Spottr are the first two instruments in a focused suite of decision-making tools for modern product teams, designed around clarity, restraint, and zero bloat.
+
+## Footer
+Prioritised.io
+Built by James Webb. (links to https://www.linkedin.com/in/jrwebb/)
