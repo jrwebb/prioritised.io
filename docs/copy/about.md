@@ -21,7 +21,7 @@ The common thread through his work is that big audiences, often paying premium p
 
 Siftr came from watching frameworks like RICE fail. The scores look scientific, rarely bring peers in other teams along, and are often very hard to tie back to the commercial forecast when you return months later to measure impact. Siftr is the sounding board that keeps teams engaged with reality, with each other, and with the customer.
 
-Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers. He builds both tools hands-on with AI.
+Spottr started as the method James used to move the backlog away from internal noise and towards the fixes that keep subscribers.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
