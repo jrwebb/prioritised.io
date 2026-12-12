@@ -32,6 +32,7 @@
     .btn.quiet{border-color:var(--hair)}
     .link{text-decoration:underline;text-underline-offset:3px;font-size:.8rem}
     .link:hover{text-decoration-color:var(--blue);text-decoration-thickness:2px}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
     /* Fields */
     input[type=text],input[type=date],select,textarea{width:100%;border:1px solid #8c8c8c;border-radius:0;background:var(--paper);padding:8px 10px}
@@ -248,9 +249,6 @@
     .radios .def{display:block;font-size:.78rem;color:var(--grey);margin-top:2px}
     @media(max-width:639px){.radios{grid-template-columns:1fr}}
     .radios label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-    .guide{font-size:.95rem;max-width:70ch}
-    .guide ol{margin:0;padding-left:20px}
-    .guide li{margin:0 0 12px}
     .check{display:flex;gap:8px;align-items:flex-start;font-size:.9rem}
 
     /* Toast */
@@ -298,7 +296,7 @@
           <nav id="appMenu" class="app-menu hidden" aria-label="Menu">
             <a href="/">Prioritised home</a>
             <a href="/spottr/">Spottr</a>
-            <a href="/articles/">Articles</a>
+            <a href="/guides/">Guides</a>
             <a href="/faqs/">FAQs</a>
             <a href="/about/">About</a>
             <button type="button" onclick="toggleMenu(false); copyBrief()">Copy Decision Brief</button>
@@ -351,7 +349,7 @@
           </fieldset>
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
-          <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <button type="button" class="link" onclick="openEoHelp()" aria-haspopup="dialog">Help me with some Even/Overs</button></span>
+          <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">Help me with some Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></span>
           <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="2" data-side="left" aria-label="Even/Over 3: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="2" data-side="right" aria-label="Even/Over 3: the good thing it beats"></div>
@@ -500,26 +498,6 @@
     </div>
   </dialog>
 
-  <!-- Editorial guidance: docs/copy/siftr-even-overs.md -->
-  <dialog id="eoHelp" aria-labelledby="eoHelpHeading">
-    <div class="dlg-head">
-      <h2 id="eoHelpHeading">Define your Even/Overs</h2>
-      <button type="button" class="btn quiet" onclick="document.getElementById('eoHelp').close()">Close</button>
-    </div>
-    <div class="dlg-body guide">
-      <p>Run this exercise before a new quarter, at project kickoff, or when setting strategic intent.</p>
-      <ol>
-        <li><b>Warm up with personal trade-offs.</b> Practise thinking in trade-offs using low-stakes personal decisions before tackling work. Prompt ideas: "What Even/Overs did you apply when choosing where to live? When picking a restaurant? When dating?"</li>
-        <li><b>Shift focus to your work.</b> Pivot to your current objective: "What must be prioritised, even over other good opportunities, to achieve these goals?"</li>
-        <li><b>Brainstorm without filtering.</b> Generate as many pairs as possible. If a core priority (left side) is clear, but the trade-off (right side) isn't yet obvious, capture the priority anyway. You can define what it beats later.</li>
-        <li><b>Clarify and pressure-test.</b> Review the list to ensure every statement is specific and unambiguous. Ask: "Will this clearly tell us what to say 'no' to in three months?"</li>
-        <li><b>Consolidate and prioritise.</b> Merge overlapping ideas and select the strongest candidates. Favour statements that are pertinent, motivating and differentiating.</li>
-        <li><b>Narrow to a shortlist.</b> Distil the top choices down to 3 or 4 final Even/Over statements: small enough to remember and apply during day-to-day decisions.</li>
-        <li><b>Confirm commitment.</b> Review the shortlist to ensure genuine buy-in. Make sure these are real trade-offs you are willing to defend, not just aspirational slogans.</li>
-        <li><b>Test and review quarterly.</b> Set a trial timeframe (typically one quarter), use the Even/Overs to filter upcoming decisions, and schedule a review to revise them based on what you learned.</li>
-      </ol>
-    </div>
-  </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -732,7 +710,6 @@
     const eoText = e => `${e.left} even over ${e.right ? lcFirst(e.right) : 'other good things'}`;
     const lcFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
     const eoBox = e => `<div class="priority"><strong>${esc(e.left)}</strong><span class="even-over">Even over</span>${e.right ? esc(e.right) : '<span class="muted">not yet decided</span>'}</div>`;
-    function openEoHelp() { $('eoHelp').showModal(); }
 
     function renderFocus() {
       const view = $('focusView');
@@ -755,7 +732,7 @@
         : '<p class="sec-intro">Optional, but it is how Siftr knows which bets compete. Without it, every bet still needs to say which customers will do what differently.</p>';
       const eoPart = `<h3 class="legend" style="margin-top:24px">Your Even/Overs</h3>
         ${eos.length ? `<div class="eo-list">${eos.map(eoBox).join('')}</div>` : '<p class="muted">None yet. Write 3 or 4, so close calls have something to decide them.</p>'}
-        <p style="margin-top:8px"><button type="button" class="link" onclick="openEoHelp()" aria-haspopup="dialog">Help me with some Even/Overs</button></p>`;
+        <p style="margin-top:8px"><a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">Help me with some Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></p>`;
       view.innerHTML = needs + eoPart;
     }
 
