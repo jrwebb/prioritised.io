@@ -599,7 +599,16 @@
         bets = JSON.parse(raw) || [];
         focus = JSON.parse(localStorage.getItem(KEYS.focus)) || {};
         eo = JSON.parse(localStorage.getItem(KEYS.eo)) || { decided: [], skipped: [] };
+        refreshOldExample();
       } catch (e) { useExamples(); }
+    }
+    // Visitors who saved an earlier, untouched copy of the example "What matters" get the current one
+    const OLD_EXAMPLE_USERS = ['Digital news subscribers', 'Paying digital news subscribers, mostly reading on mobile in spare minutes'];
+    function refreshOldExample() {
+      if (!OLD_EXAMPLE_USERS.includes(focus.users)) return;
+      focus = JSON.parse(JSON.stringify(EXAMPLE_FOCUS));
+      eo = { decided: [], skipped: [] };
+      save();
     }
     function useExamples() {
       bets = JSON.parse(JSON.stringify(EXAMPLE_BETS));
