@@ -87,12 +87,48 @@
     .sec-head .no{color:var(--blue);margin-right:12px}
     .sec-intro{max-width:70ch;color:var(--grey);margin-bottom:16px}
 
-    /* How it works */
-    .steps{display:grid;grid-template-columns:1fr;gap:24px;margin-top:24px}
-    @media(min-width:768px){.steps{grid-template-columns:repeat(3,1fr)}}
-    .step{border-top:4px solid var(--ink);padding-top:12px;font-size:.9rem}
-    .step-no{display:block;font-size:3.5rem;line-height:1;font-weight:700;color:var(--blue);margin-bottom:8px}
-    .step h3{font-size:.85rem;margin-bottom:6px}
+    /* Example banner and progress through your own */
+    #intro{margin-top:32px}
+    .banner{display:grid;gap:16px;background:var(--blue-pale);border-left:4px solid var(--blue);padding:16px 20px}
+    @media(min-width:900px){.banner{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px}}
+    .banner-title{font-weight:700}
+    .banner p+p{margin-top:4px;font-size:.9rem;color:var(--grey)}
+    .banner-acts{display:flex;flex-wrap:wrap;gap:8px}
+    .progress{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    @media(min-width:768px){.progress{grid-template-columns:repeat(3,1fr);gap:24px}}
+    .progress a{display:block;border-top:4px solid var(--hair);padding-top:10px;font-size:.9rem;color:var(--grey);text-decoration:none}
+    .progress a b{display:block;color:var(--ink)}
+    .progress .on a{border-color:var(--ink);color:var(--ink)}
+    .progress .done a{border-color:var(--blue)}
+    .progress a:hover b{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+    .ex-tag{display:inline-block;margin-left:12px;vertical-align:2px;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);padding:0 6px;line-height:1.6}
+
+    /* Prompts that ask for your own, with the example beside them */
+    .ask{display:grid;gap:16px;margin-top:8px}
+    @media(min-width:900px){.ask{grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}.ask .example{grid-column:2;grid-row:1}}
+    .ask+.ask{border-top:1px solid var(--hair);padding-top:24px;margin-top:24px}
+    .ask h3{font-size:1.05rem;text-transform:none;letter-spacing:0;margin-bottom:4px}
+    .ask .sec-intro{margin-bottom:16px}
+    .ask-acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+    .example{border:1px dashed #8c8c8c;padding:12px 14px;font-size:.85rem;color:var(--grey);background:#fafafa}
+    .example summary{cursor:pointer;color:var(--ink);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .example[open] summary{margin-bottom:8px}
+    .example ul{margin:0;padding-left:18px}
+    .example li+li{margin-top:4px}
+    .example p+p{margin-top:6px}
+    .form-example{margin:4px 0 8px}
+    .done-line{font-size:.9rem;color:var(--grey);margin-bottom:16px}
+    .done-line b{color:var(--blue)}
+
+    h2[id],#focusForm fieldset,#focusForm label.f{scroll-margin-top:96px}
+
+    /* Later steps wait for enough bets */
+    .lock-note{display:none;color:var(--grey);font-size:.9rem}
+    section.locked>:not(.sec-head):not(.lock-note){display:none}
+    section.locked .lock-note{display:block}
+    section.locked .sec-head{border-top-color:var(--hair);margin-bottom:8px}
+    section.locked .sec-head h2,section.locked .sec-head .no{color:var(--grey)}
+    section.locked .sec-head .btn{display:none}
 
     /* What matters */
     .focus-grid{display:grid;grid-template-columns:1fr;gap:24px}
@@ -317,7 +353,7 @@
         <span class="beta-tag">Beta</span>
       </div>
       <div class="actions">
-        <button type="button" class="btn solid" onclick="openBet()">Add bet</button>
+        <button type="button" id="headBtn" class="btn solid" onclick="headAction()">Add bet</button>
         <div class="menu">
           <button type="button" id="menuBtn" class="btn menu-btn" onclick="toggleMenu()" aria-expanded="false" aria-controls="appMenu" aria-label="Menu"><span aria-hidden="true"></span></button>
           <nav id="appMenu" class="app-menu hidden" aria-label="Menu">
@@ -327,9 +363,10 @@
             <a href="/faqs/">FAQs</a>
             <a href="/about/">About</a>
             <button type="button" onclick="toggleMenu(false); copyBrief()">Copy Decision Brief</button>
-            <button type="button" onclick="toggleMenu(false); openImport()">Import CSV</button>
-            <button type="button" onclick="toggleMenu(false); loadExamples()">Load the examples</button>
-            <button type="button" class="danger" onclick="toggleMenu(false); clearAll()">Clear everything</button>
+            <button type="button" data-own onclick="toggleMenu(false); openImport()">Import CSV</button>
+            <button type="button" data-own onclick="toggleMenu(false); viewExample()">View the example</button>
+            <button type="button" data-example id="menuStart" onclick="toggleMenu(false); startOwn()">Start your own</button>
+            <button type="button" data-own class="danger" onclick="toggleMenu(false); clearAll()">Clear everything</button>
           </nav>
         </div>
       </div>
@@ -340,16 +377,12 @@
     <p class="tagline">A sounding board for product decisions.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
     <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with your Even/Overs. You make the call. Your data stays in this browser.</p>
 
-    <div class="steps">
-      <div class="step"><span class="step-no">1</span><h3>Say what matters</h3><p class="muted">Your customers' needs, the biggest gaps in your product, your business goals and 3 or 4 Even/Overs.</p></div>
-      <div class="step"><span class="step-no">2</span><h3>Add your bets</h3><p class="muted">Who will do what differently, how big it is compared with your other bets, and what has to be true.</p></div>
-      <div class="step"><span class="step-no">3</span><h3>Decide</h3><p class="muted">Siftr groups the bets, challenges weak spots and asks you to settle the close calls. The result is a short Decision Brief.</p></div>
-    </div>
+    <div id="intro"></div>
 
     <!-- 1. What matters -->
     <section aria-labelledby="focusHeading">
       <div class="sec-head">
-        <h2 id="focusHeading"><span class="no">1</span>What matters</h2>
+        <h2 id="focusHeading"><span class="no">1</span>What matters<span class="ex-tag">Example</span></h2>
         <button type="button" id="focusBtn" class="btn" onclick="toggleFocus()" aria-controls="focusForm"></button>
       </div>
       <div id="focusView"></div>
@@ -377,6 +410,7 @@
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
           <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">Help me with some Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></span>
+          <div id="eoFormExample" class="form-example"></div>
           <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="2" data-side="left" aria-label="Even/Over 3: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="2" data-side="right" aria-label="Even/Over 3: the good thing it beats"></div>
@@ -388,7 +422,8 @@
 
     <!-- 2. Map -->
     <section aria-labelledby="mapHeading">
-      <div class="sec-head"><h2 id="mapHeading"><span class="no">2</span>Trade-off map</h2></div>
+      <div class="sec-head"><h2 id="mapHeading"><span class="no">2</span>Trade-off map<span class="ex-tag">Example</span></h2></div>
+      <p class="lock-note" data-lock></p>
       <p class="sec-intro">Impact against effort.<br>Impact is sized against your other bets, not in pounds. Select a bet to edit it.</p>
       <div id="sizeWarning"></div>
       <div id="map" class="map"></div>
@@ -402,14 +437,15 @@
 
     <!-- 3. Bets -->
     <section aria-labelledby="betsHeading">
-      <div class="sec-head"><h2 id="betsHeading"><span class="no">3</span>Your bets, with challenges</h2></div>
-      <p class="sec-intro">Each bet sits in a group for a reason you can repeat.<br>Siftr does not rank within a group: settling the close calls in step 4 sets the order.</p>
+      <div class="sec-head"><h2 id="betsHeading"><span class="no">3</span>Your bets, with challenges<span class="ex-tag">Example</span></h2></div>
+      <p class="sec-intro" id="betsIntro">Each bet sits in a group for a reason you can repeat.<br>Siftr does not rank within a group: settling the close calls in step 4 sets the order.</p>
       <div id="bets"></div>
     </section>
 
     <!-- 4. Close calls -->
     <section aria-labelledby="ccHeading">
-      <div class="sec-head"><h2 id="ccHeading"><span class="no">4</span>Settle the close calls</h2></div>
+      <div class="sec-head"><h2 id="ccHeading"><span class="no">4</span>Settle the close calls<span class="ex-tag">Example</span></h2></div>
+      <p class="lock-note" data-lock></p>
       <p class="sec-intro">Some bets compete for the same time: they serve the same need, gap or goal, or sit in the same group. For each pair, say which you would do first. Your Even/Overs should decide it.</p>
       <div id="closeCalls"></div>
     </section>
@@ -417,9 +453,10 @@
     <!-- 5. Brief -->
     <section aria-labelledby="briefHeading">
       <div class="sec-head">
-        <h2 id="briefHeading"><span class="no">5</span>Decision Brief</h2>
+        <h2 id="briefHeading"><span class="no">5</span>Decision Brief<span class="ex-tag">Example</span></h2>
         <button type="button" class="btn solid" onclick="copyBrief()">Copy as Markdown</button>
       </div>
+      <p class="lock-note" data-lock></p>
       <p class="sec-intro">The short version. The Markdown copy adds every bet's detail.</p>
       <div id="brief" class="brief"></div>
     </section>
@@ -531,7 +568,7 @@
   <script>
     // SIFTR BETA: no scores. Bets are placed by readable rules, challenged, and close calls settled with the team's Even/Overs.
     // Stored apart from the alpha so the two versions never touch each other's data.
-    const KEYS = { items: 'siftr_beta_items_v1', focus: 'siftr_beta_focus_v1', eo: 'siftr_beta_evenovers_v1' };
+    const KEYS = { items: 'siftr_beta_items_v1', focus: 'siftr_beta_focus_v1', eo: 'siftr_beta_evenovers_v1', mode: 'siftr_beta_mode_v1' };
     const MAX_BETS = 100;
 
     const IMPACT = { S: 'Small', M: 'Medium', L: 'Large' };
@@ -619,37 +656,93 @@
     ].map((b, i) => ({ ...b, order: i + 1, dismissed: [] }));
 
     let bets = [], focus = {}, eo = { decided: [], skipped: [] }, pending = null, focusOpen = false;
+    // 'example': the publisher's six bets, kept in memory only. 'own': the visitor's data, saved in this browser.
+    let mode = 'example';
+    const MIN_BETS = 3;
+    const blankEo = () => ({ decided: [], skipped: [] });
+
+    function readOwn() {
+      const raw = localStorage.getItem(KEYS.items);
+      if (raw === null) return null;
+      return {
+        bets: JSON.parse(raw) || [],
+        focus: JSON.parse(localStorage.getItem(KEYS.focus)) || {},
+        eo: JSON.parse(localStorage.getItem(KEYS.eo)) || blankEo()
+      };
+    }
+    const hasOwnData = o => !!o && (o.bets.length > 0 || Object.keys(FOCUS_SLOTS).some(k => o.focus[k]) || (o.focus.evenOvers || []).length > 0);
+    // Before the example had its own mode, it was saved as the visitor's data. An unchanged copy is not theirs.
+    const betCore = b => JSON.stringify(Object.keys(b).filter(k => !['order', 'dismissed'].includes(k)).sort().map(k => [k, b[k]]));
+    function isUntouchedExample(o) {
+      if (o.bets.length !== EXAMPLE_BETS.length) return false;
+      const ex = new Set(EXAMPLE_BETS.map(betCore));
+      const users = [EXAMPLE_FOCUS.users, ...OLD_EXAMPLE_USERS];
+      return o.bets.every(b => ex.has(betCore(b))) && users.includes(o.focus.users || '');
+    }
 
     function load() {
       try {
-        const raw = localStorage.getItem(KEYS.items);
-        if (raw === null) { useExamples(); return; }
-        bets = JSON.parse(raw) || [];
-        focus = JSON.parse(localStorage.getItem(KEYS.focus)) || {};
-        eo = JSON.parse(localStorage.getItem(KEYS.eo)) || { decided: [], skipped: [] };
-        refreshOldExample();
-      } catch (e) { useExamples(); }
+        let own = readOwn();
+        let saved = localStorage.getItem(KEYS.mode);
+        if (!saved && own && isUntouchedExample(own)) {
+          [KEYS.items, KEYS.focus, KEYS.eo].forEach(k => localStorage.removeItem(k));
+          own = null;
+        }
+        mode = saved || (hasOwnData(own) ? 'own' : 'example');
+        if (mode === 'own') {
+          bets = own ? own.bets : []; focus = own ? own.focus : {}; eo = own ? own.eo : blankEo();
+          refreshOldExample();
+        } else useExamples();
+      } catch (e) { mode = 'example'; useExamples(); }
     }
     // Visitors who saved an earlier, untouched copy of the example "What matters" get the current one
     const OLD_EXAMPLE_USERS = ['Digital news subscribers', 'Paying digital news subscribers, mostly reading on mobile in spare minutes'];
     function refreshOldExample() {
       if (!OLD_EXAMPLE_USERS.includes(focus.users)) return;
       focus = JSON.parse(JSON.stringify(EXAMPLE_FOCUS));
-      eo = { decided: [], skipped: [] };
+      eo = blankEo();
       save();
     }
     function useExamples() {
       bets = JSON.parse(JSON.stringify(EXAMPLE_BETS));
       focus = JSON.parse(JSON.stringify(EXAMPLE_FOCUS));
-      eo = { decided: [], skipped: [] };
+      eo = blankEo();
     }
     function save() {
       try {
+        localStorage.setItem(KEYS.mode, mode);
+        if (mode !== 'own') return;
         localStorage.setItem(KEYS.items, JSON.stringify(bets));
         localStorage.setItem(KEYS.focus, JSON.stringify(focus));
         localStorage.setItem(KEYS.eo, JSON.stringify(eo));
       } catch (e) { /* storage full or blocked: carry on in memory */ }
     }
+
+    // SWITCHING between the example and your own
+    function ownSaved() { try { return readOwn(); } catch (e) { return null; } }
+    function startOwn(fromExample) {
+      const own = ownSaved();
+      if (fromExample) {
+        if (hasOwnData(own) && !confirm('Replace your own bets, what matters and Even/Overs with a copy of the example?')) return;
+        useExamples();
+      } else if (own) {
+        bets = own.bets; focus = own.focus; eo = own.eo;
+      } else {
+        bets = []; focus = {}; eo = blankEo();
+      }
+      mode = 'own'; pending = null; focusOpen = false;
+      render();
+      window.scrollTo({ top: 0 });
+      toast(fromExample ? 'The example is now yours to change' : (bets.length ? 'Back to your bets' : 'Your own Siftr. The example is a click away.'));
+    }
+    function viewExample() {
+      mode = 'example'; pending = null; focusOpen = false;
+      useExamples();
+      render();
+      window.scrollTo({ top: 0 });
+    }
+    function headAction() { mode === 'example' ? startOwn() : openBet(); }
+    const startLabel = () => hasOwnData(ownSaved()) ? 'Back to your bets' : 'Start your own';
 
     // WHAT MATTERS
     const focusSlots = () => Object.keys(FOCUS_SLOTS).filter(k => focus[k]);
@@ -734,12 +827,75 @@
     // RENDER
     function render() {
       save();
+      renderMode();
+      renderIntro();
       renderFocus();
       renderMap();
       renderBets();
       renderCloseCalls();
       renderBrief();
     }
+
+    // EXAMPLE OR YOUR OWN
+    const isLocked = () => mode === 'own' && bets.length < MIN_BETS;
+    function renderMode() {
+      const ex = mode === 'example';
+      $('headBtn').textContent = ex ? startLabel() : 'Add bet';
+      $('menuStart').textContent = startLabel();
+      document.querySelectorAll('[data-own]').forEach(el => el.classList.toggle('hidden', ex));
+      document.querySelectorAll('[data-example]').forEach(el => el.classList.toggle('hidden', !ex));
+      document.querySelectorAll('.ex-tag').forEach(el => el.classList.toggle('hidden', !ex));
+      $('betsIntro').classList.toggle('hidden', !ex && !bets.length);
+      const locked = isLocked(), more = MIN_BETS - bets.length;
+      document.querySelectorAll('[data-lock]').forEach(el => {
+        el.closest('section').classList.toggle('locked', locked);
+        el.textContent = locked ? `Opens once you have ${MIN_BETS} bets. ${bets.length ? `Add ${more} more.` : 'Add your first in step 3.'}` : '';
+      });
+    }
+
+    function renderIntro() {
+      const el = $('intro');
+      if (mode === 'example') {
+        const back = hasOwnData(ownSaved());
+        el.innerHTML = `<div class="banner" role="region" aria-label="About this example">
+          <div><p class="banner-title">You are looking at an example: a news publisher choosing between ${EXAMPLE_BETS.length} bets.</p>
+            <p>Siftr works in three steps: say what matters, add your bets, then decide. Scroll down to see each one done. Changes to the example are not kept.</p></div>
+          <div class="banner-acts"><button type="button" class="btn solid" onclick="startOwn()">${back ? 'Back to your bets' : 'Start your own'}</button>
+            <button type="button" class="btn" onclick="startOwn(true)">Start from this example</button></div>
+        </div>`;
+        return;
+      }
+      const slots = focusSlots().length > 0, eos = evenOvers().length > 0;
+      const parts = (slots ? 1 : 0) + (eos ? 1 : 0), n = bets.length;
+      const steps = [
+        { no: 1, name: 'Say what matters', to: 'focusHeading', done: parts === 2,
+          text: parts === 2 ? 'Done' : parts === 1 ? '1 of 2 parts done' : 'Customers, needs, goals and Even/Overs' },
+        { no: 2, name: 'Add your bets', to: 'betsHeading', done: n >= MIN_BETS,
+          text: n >= MIN_BETS ? `${n} bets` : n ? `${n} of at least ${MIN_BETS}` : `Add at least ${MIN_BETS}` },
+        { no: 3, name: 'Decide', to: 'ccHeading', done: false, text: '' }
+      ];
+      const open = n >= MIN_BETS ? suggestions().length : 0;
+      steps[2].text = n < MIN_BETS ? `Opens once you have ${MIN_BETS} bets` : open ? `${open} close call${open === 1 ? '' : 's'} to settle` : 'Decision Brief ready';
+      steps[2].done = n >= MIN_BETS && !open;
+      const current = n >= MIN_BETS ? 2 : (steps[0].done || n) ? 1 : 0;
+      el.innerHTML = `<nav aria-label="Your progress"><ol class="progress">${steps.map((s, i) => `<li class="${i === current ? 'on' : s.done ? 'done' : ''}">
+          <a href="#${s.to}"${i === current ? ' aria-current="step"' : ''}><b>${s.name}</b>${s.text}</a></li>`).join('')}</ol></nav>`;
+    }
+
+    // The publisher's answer, shown beside each empty part. Open on wide screens, one tap away on phones.
+    const wide = () => window.matchMedia('(min-width:900px)').matches;
+    const exampleBox = (body, title = 'How the publisher did it') => `<details class="example"${wide() ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+    const exampleFocus = () => `<p><span class="muted">Customers:</span> ${esc(EXAMPLE_FOCUS.users)}</p>
+      <ul style="margin-top:6px">${['n1', 'g1', 'g2', 'b1', 'b2'].map(k => `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(EXAMPLE_FOCUS[k])}</li>`).join('')}</ul>`;
+    const exampleEos = () => `<ul>${EXAMPLE_FOCUS.evenOvers.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul>`;
+    function exampleBet() {
+      const b = EXAMPLE_BETS.find(x => x.id === 'b102');
+      return `<p><b style="color:var(--ink)">${esc(b.name)}</b></p>
+        <p>${esc(b.customers)} will ${esc(lcFirst(b.behaviour))}. ${esc(b.measure)}.</p>
+        <p>${IMPACT[b.impact]} impact, ${b.effort} effort, ${evidencePhrase(b.evidence)}.</p>
+        <p><span class="muted">Has to be true:</span> ${esc(b.mustBeTrue)}</p>`;
+    }
+    const eoGuide = '<a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">How to write good Even/Overs<span class="sr-only"> (opens in a new tab)</span></a>';
 
     const evenOvers = () => (focus.evenOvers || []).filter(e => e.left);
     const eoText = e => `${e.left} even over ${e.right ? lcFirst(e.right) : 'other good things'}`;
@@ -750,10 +906,13 @@
       const view = $('focusView');
       const btn = $('focusBtn');
       const slots = focusSlots(), eos = evenOvers();
-      btn.textContent = focusOpen ? 'Close' : (slots.length || eos.length ? 'Edit' : 'Add what matters');
+      const own = mode === 'own', empty = !slots.length && !eos.length;
+      btn.textContent = focusOpen ? 'Close' : 'Edit';
+      btn.classList.toggle('hidden', !own || (empty && !focusOpen));
       btn.setAttribute('aria-expanded', String(focusOpen));
       $('focusForm').classList.toggle('hidden', !focusOpen);
       view.classList.toggle('hidden', focusOpen);
+      $('eoFormExample').innerHTML = own ? exampleBox(exampleEos()) : '';
       const col = (title, keys) => {
         const set = keys.filter(k => focus[k]);
         return `<div><h3 class="legend">${title}</h3><ul class="focus-list">${set.length ? set.map(k => {
@@ -761,17 +920,32 @@
           return `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(focus[k])} <span class="muted small">(${n} bet${n === 1 ? '' : 's'})</span></li>`;
         }).join('') : '<li class="muted">None yet</li>'}</ul></div>`;
       };
-      const needs = slots.length
-        ? `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Customers:</span> ${esc(focus.users)}</p>` : ''}
-          <div class="focus-grid">${col('Needs', ['n1', 'n2', 'n3'])}${col('Gaps', ['g1', 'g2', 'g3'])}${col('Goals', ['b1', 'b2', 'b3'])}</div>`
-        : '<p class="sec-intro">Optional, but it is how Siftr knows which bets compete. Without it, every bet still needs to say which customers will do what differently.</p>';
-      const eoPart = `<h3 class="legend" style="margin-top:24px">Your Even/Overs</h3>
-        ${eos.length ? `<div class="eo-list">${eos.map(eoBox).join('')}</div>` : '<p class="muted">None yet. Write 3 or 4, so close calls have something to decide them.</p>'}
+      const slotsView = `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Customers:</span> ${esc(focus.users)}</p>` : ''}
+          <div class="focus-grid">${col('Needs', ['n1', 'n2', 'n3'])}${col('Gaps', ['g1', 'g2', 'g3'])}${col('Goals', ['b1', 'b2', 'b3'])}</div>`;
+      const eoView = `<h3 class="legend" style="margin-top:24px">Your Even/Overs</h3>
+        <div class="eo-list">${eos.map(eoBox).join('')}</div>
         <p style="margin-top:8px"><a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">Help me with some Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></p>`;
-      view.innerHTML = needs + eoPart;
+
+      if (!own) { view.innerHTML = slotsView + eoView; return; }
+
+      // Your own: ask for each missing part, with the publisher's answer beside it
+      const askFocus = `<div class="ask"><div>
+          <h3>Start with what matters</h3>
+          <p class="sec-intro">Who your customers are, what they need, the biggest gaps in your product and your business goals. Siftr uses them to see which bets compete for the same thing.</p>
+          <div class="ask-acts"><button type="button" class="btn solid" onclick="toggleFocus('needs')">Write what matters</button>${bets.length ? `<a class="link" href="#betsHeading">Skip to your bets</a>` : `<button type="button" class="link" onclick="openBet()">Skip to your first bet</button>`}</div>
+        </div>${exampleBox(exampleFocus())}</div>`;
+      const askEos = `<div class="ask"><div>
+          <h3>Now write your Even/Overs</h3>
+          <p class="sec-intro">Three or four trade-offs your team will make when two good things compete. Siftr uses them to settle close calls in step 4.</p>
+          <div class="ask-acts"><button type="button" class="btn solid" onclick="toggleFocus('eo')">Write your Even/Overs</button>${eoGuide}</div>
+        </div>${exampleBox(exampleEos())}</div>`;
+      if (empty) view.innerHTML = askFocus;
+      else if (!eos.length) view.innerHTML = slotsView + askEos;
+      else if (!slots.length) view.innerHTML = askFocus + eoView;
+      else view.innerHTML = slotsView + eoView;
     }
 
-    function toggleFocus() {
+    function toggleFocus(part) {
       focusOpen = !focusOpen;
       if (focusOpen) {
         document.querySelectorAll('[data-focus]').forEach(el => { el.value = focus[el.dataset.focus] || ''; });
@@ -780,6 +954,11 @@
         document.querySelectorAll('[data-eo]').forEach(el => { el.value = (list[el.dataset.eo] || {})[el.dataset.side] || ''; });
       }
       renderFocus();
+      if (focusOpen && part) {
+        const first = part === 'eo' ? document.querySelector('[data-eo="0"][data-side=left]') : document.querySelector('[data-focus=users]');
+        first.closest('fieldset, label').scrollIntoView({ block: 'start' });
+        first.focus({ preventScroll: true });
+      }
     }
 
     function saveFocus(e) {
@@ -793,8 +972,11 @@
       // A trade-off without the thing you favour is not an Even/Over yet
       focus.evenOvers = rows.filter(r => r.left);
       focusOpen = false;
-      toast('Saved');
       render();
+      if (mode === 'own' && !bets.length && evenOvers().length) {
+        toast('Saved. Now add your bets.');
+        $('betsHeading').scrollIntoView({ block: 'start' });
+      } else toast('Saved');
     }
 
     function renderMap() {
@@ -919,7 +1101,17 @@
       html += pile('Parked', 'These serve none of your needs, gaps or goals. Bring one back by linking it.',
         p('park'), b => betFacts(b));
 
-      document.getElementById('bets').innerHTML = html || `<p class="muted">No bets yet. Select <b>Add bet</b>, or load the examples from the menu.</p>`;
+      if (mode === 'own' && bets.length < MIN_BETS) {
+        const more = MIN_BETS - bets.length;
+        html = bets.length
+          ? html + `<div class="ask"><div><h3>Add ${more} more bet${more === 1 ? '' : 's'}</h3>
+              <p class="sec-intro">With ${MIN_BETS} or more, Siftr can put them on the trade-off map, find the close calls and write your Decision Brief.</p>
+              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button></div></div>${exampleBox(exampleBet(), 'One of the publisher’s bets')}</div>`
+          : `<div class="ask"><div><h3>Now add your bets</h3>
+              <p class="sec-intro">Each bet says which customers will do what differently, how big it is compared with your other bets, and what has to be true. Add at least ${MIN_BETS} so Siftr can compare them.</p>
+              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button><button type="button" class="link" onclick="openImport()">Import from a spreadsheet</button></div></div>${exampleBox(exampleBet(), 'One of the publisher’s bets')}</div>`;
+      }
+      document.getElementById('bets').innerHTML = html || `<p class="muted">No bets yet. Select <b>Add bet</b> to add one.</p>`;
     }
 
     function dismiss(id, cid) {
@@ -1417,12 +1609,6 @@
       URL.revokeObjectURL(a.href);
     }
 
-    function loadExamples() {
-      if (bets.length && !confirm('Replace everything with the six examples? Your bets, what matters, Even/Overs and close calls will be removed.')) return;
-      useExamples();
-      toast('Examples loaded');
-      render();
-    }
     function clearAll() {
       if (!confirm('Remove all bets, what matters, Even/Overs and close calls? This cannot be undone.')) return;
       bets = []; focus = {}; eo = { decided: [], skipped: [] }; pending = null;
