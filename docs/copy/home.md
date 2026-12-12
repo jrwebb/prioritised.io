@@ -73,5 +73,5 @@ Buttons: Launch Siftr, Launch Spottr
 
 ## Footer
 Prioritised.io
-Siftr, Spottr, Articles, FAQs
+Siftr, Spottr, Guides, FAQs
 Built by James Webb. (links to https://www.linkedin.com/in/jrwebb/)
