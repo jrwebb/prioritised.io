@@ -145,21 +145,21 @@ html{scroll-padding-top:96px}
 <p>For two decades, product prioritisation frameworks were built around a key constraint: engineering hours were scarce and expensive. When you only had four developers for a quarter, every feature had to earn its place.</p>
 <p>That constraint is disappearing. With AI coding agents collapsing build times from weeks to an afternoon, <em>“We can just ship it and see”</em> has become the default excuse to skip product rigour.</p>
 <p>Yet even when code is nearly free, <strong>customer attention, interface coherence, and clean A/B learning windows remain finite.</strong> Every unnecessary feature adds cognitive load for users, creates maintenance drag, and muddies your analytics. Without a deliberate filter, fast-moving teams end up shipping “feature soup”.</p>
-<p>Enter <a href="/siftr/"><strong>Siftr</strong></a>, a lightweight, “sounding board” built to help product builders decide what actually deserves live customer traffic.</p>
+<p>Enter <a href="/siftr/"><strong>Siftr</strong></a>, a lightweight “sounding board” built to help product builders decide what actually deserves live customer traffic.</p>
 </div>
 </div></section>
 
 <section><div class="wrap">
 <h2>How Siftr works: a 15-minute decision loop</h2>
-<div class="prose"><p>Siftr runs locally in your browser with zero login required and simple import/export function. Designed for small-batch curation (6 to 20 competing bets) rather than 300-ticket grooming, it moves through five steps:</p></div>
+<div class="prose"><p>Siftr runs locally in your browser with no login. You can import bets from a CSV and copy the Decision Brief as Markdown. Designed for small-batch curation (6 to 20 competing bets) rather than 300-ticket grooming, it moves through five steps:</p></div>
 <ol class="steps">
-<li id="s1"><span class="n">1</span><h3>Say what matters</h3><p>Anchor the session in reality: target customers, their top three core needs, the top three product gaps, your top three business goals, and three or four <strong>even/over statements</strong> (explicit strategic trade-offs).</p></li>
+<li id="s1"><span class="n">1</span><h3>Say what matters</h3><p>Anchor the session in reality: target customers, up to three core needs, up to three product gaps, up to three business goals, and three or four <strong>Even/Over statements</strong> (explicit strategic trade-offs).</p></li>
 <li id="s2"><span class="n">2</span><h3>Add your bets</h3><p>Define each bet’s expected <em>customer behaviour change</em>, relative impact (small, medium, or large compared against other bets), and leap-of-faith assumption (<em>“What has to be true?”</em>). Tag your evidence tier, effort, a <strong>guardrail metric</strong> (the number that must not get worse), and whether it is a <strong>one-way door</strong> (hard to undo, such as pricing or public commitments).</p></li>
-<li id="s3"><span class="n">3</span><h3>Challenge and group</h3><p>Siftr sorts bets using transparent, human-readable logic (“rules you can read out”) and surfaces awkward challenge questions to expose weak spots.</p></li>
-<li id="s4"><span class="n">4</span><h3>Settle close calls</h3><p>When two bets compete for the same goal or sit in the same group, Siftr forces a head-to-head comparison, using your even/over statements to break the tie.</p></li>
-<li id="s5"><span class="n">5</span><h3>Decision brief</h3><p>Export a clean Markdown summary capturing your rationale, guardrail metrics, and next validation steps.</p></li>
+<li id="s3"><span class="n">3</span><h3>See the trade-offs</h3><p>Siftr plots your bets on a trade-off map of impact against effort, groups them using transparent, human-readable logic (“rules you can read out”) and asks awkward challenge questions to expose weak spots.</p></li>
+<li id="s4"><span class="n">4</span><h3>Settle close calls</h3><p>When two bets compete for the same goal or sit in the same group, Siftr forces a head-to-head comparison, using your Even/Over statements to break the tie.</p></li>
+<li id="s5"><span class="n">5</span><h3>Decision Brief</h3><p>Copy a clean Markdown summary capturing your rationale, guardrail metrics, and next validation steps.</p></li>
 </ol>
-<figure class="shot"><img src="../../assets/screens/siftr-decision-brief.webp" width="1600" height="1202" loading="lazy" decoding="async" alt="A Siftr Decision Brief: Do 3 first, test 2 before committing, leave 1 for later, with each bet's reason and the Even/Overs that decided it."><figcaption>A Decision Brief, from Siftr’s examples.</figcaption></figure>
+<figure class="shot"><img src="../../assets/screens/siftr-decision-brief.webp" width="1600" height="1108" loading="lazy" decoding="async" alt="A Siftr Decision Brief: Do 3 first, test 2 before committing, leave 1 for later, with each bet's reason and the Even/Overs that decided it."><figcaption>A Decision Brief, from Siftr’s examples.</figcaption></figure>
 </div></section>
 
 <section><div class="wrap">
@@ -168,7 +168,7 @@ html{scroll-padding-top:96px}
 <div class="cmp-wrap"><table class="cmp">
 <thead><tr><th scope="col">Framework / tool</th><th scope="col">Altitude</th><th scope="col">Primary job</th><th scope="col">Where Siftr differs</th></tr></thead>
 <tbody>
-<tr><td><strong>Even/over statements</strong></td><td data-label="Altitude">Strategy (quarterly)</td><td data-label="Primary job">Sets top-down guardrails when two good options collide.</td><td data-label="Where Siftr differs"><strong>Siftr operationalises them.</strong> It embeds an even/over workshop guide and applies your statements to settle pairwise tie-breakers.</td></tr>
+<tr><td><strong>Even/Over statements</strong></td><td data-label="Altitude">Strategy (quarterly)</td><td data-label="Primary job">Sets top-down guardrails when two good options collide.</td><td data-label="Where Siftr differs"><strong>Siftr operationalises them.</strong> It links to an <a href="/guides/even-over-statements/">Even/Over guide</a> and applies your statements to settle pairwise tie-breakers.</td></tr>
 <tr><td><strong>Opportunity solution trees (OST)</strong></td><td data-label="Altitude">Discovery (continuous)</td><td data-label="Primary job">Maps customer problems to desired business outcomes.</td><td data-label="Where Siftr differs"><strong>Siftr compresses the tree.</strong> Step 1 captures the top (needs, gaps, goals) and Step 2 captures the bottom (bets, assumptions, tests) for fast filtering.</td></tr>
 <tr><td><strong>RICE scoring</strong></td><td data-label="Altitude">Delivery (sprint)</td><td data-label="Primary job">Ranks a backlog via <code>Reach × Impact × Confidence ÷ Effort</code>.</td><td data-label="Where Siftr differs"><strong>Siftr rejects pseudo-math.</strong> It replaces inflated decimals with relative sizing, evidence tiers, and guardrail metrics.</td></tr>
 </tbody></table></div>
@@ -176,12 +176,12 @@ html{scroll-padding-top:96px}
 
 <section><div class="wrap">
 <h2>Why it matters (and when to use it)</h2>
-<div class="prose"><p>Siftr fixes four common product traps: it kills spreadsheet “pseudo-math”, keeps even/over statements alive past kickoff decks, enforces a lean discovery test on risky or irreversible bets, and runs privately in your browser without security approvals.</p></div>
+<div class="prose"><p>Siftr fixes four common product traps: it kills spreadsheet “pseudo-math”, keeps Even/Over statements alive past kickoff decks, asks for a lean discovery test on risky or irreversible bets, and runs privately in your browser without security approvals.</p></div>
 <div class="when">
 <div><h3>Turn to Siftr when:</h3><ul class="marks">
 <li><span aria-hidden="true">✓</span><div>You are running a <strong>monthly or quarterly bet-filtering session</strong> (6 to 20 candidate initiatives).</div></li>
 <li><span aria-hidden="true">✓</span><div>Stakeholders are pushing <strong>“AI-speed” features</strong> that threaten UX clutter or retention.</div></li>
-<li><span aria-hidden="true">✓</span><div>You need to enforce <strong>even/over trade-offs</strong> or evaluate <strong>one-way door decisions</strong> (such as pricing or billing changes).</div></li>
+<li><span aria-hidden="true">✓</span><div>You need to enforce <strong>Even/Over trade-offs</strong> or evaluate <strong>one-way door decisions</strong> (such as pricing or billing changes).</div></li>
 </ul></div>
 <div class="skip"><h3>Skip Siftr when:</h3><ul class="marks">
 <li><span aria-hidden="true">✗</span><div>You need a <strong>multi-user system of record</strong> to track hundreds of sprint tickets (stick to Linear or Jira).</div></li>
@@ -192,7 +192,7 @@ html{scroll-padding-top:96px}
 
 <section class="closing"><div class="wrap">
 <h2>Bringing deliberate friction back</h2>
-<div class="prose big"><p>Anyone can ship fast now. In an era where AI accelerates execution, great product teams differentiate themselves by what they <em>refuse</em> to put in front of customers. Pull your top eight roadmap bets into Siftr for 15 minutes with your team, and see which ones survive an even/over tie-breaker.</p></div>
+<div class="prose big"><p>Anyone can ship fast now. In an era where AI accelerates execution, great product teams differentiate themselves by what they <em>refuse</em> to put in front of customers. Start your own in Siftr with your top eight backlog bets for 15 minutes with your team, and see which ones survive an Even/Over tie-breaker.</p></div>
 <p><a class="btn" href="/siftr/">Open Siftr</a></p>
 </div></section>
 
