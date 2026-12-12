@@ -49,6 +49,6 @@ Different stages and business models call for different trade-offs:
 
 Writing strong Even/Overs takes hard thinking upfront, but it saves dozens of hours of circular debate later. Instead of arguing every roadmap item from scratch, your team gets a fast, shared filter for what belongs in this quarter and what waits.
 
-Ready to put your trade-offs to work? Add your Even/Overs to Siftr and score your next set of priorities against what actually matters.
+Ready to put your trade-offs to work? Add your Even/Overs to Siftr and test your next set of priorities against what actually matters.
 
-Button: Score your priorities in Siftr
+Button: Settle your trade-offs in Siftr
