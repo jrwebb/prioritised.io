@@ -7,7 +7,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 ## Grid
 - Strict 12-column grid. Homepage content is indented to start in line with the right edge of the Prioritised.io wordmark (`--indent`); on phones it runs full width.
 - Spacing on a 4px scale, mostly multiples of 8px.
-- Siftr's matrix uses the full width. Siftr has no faded section numbers, so its four numbered steps stand out.
+- Siftr's matrix uses the full width. Siftr has no faded section numbers. Its five sections carry the only numbers on the page.
 - Siftr header: Prioritised / Siftr (Prioritised links home), guide toggle, Add Initiative and a menu for everything else.
 - On phones everything becomes one column.
 
@@ -31,7 +31,8 @@ Reference: https://aesthetic.fyi/swiss-design/
 ## Elements
 - Thin horizontal rules divide content. No boxed cards where a rule will do.
 - The homepage shows each tool with real screenshots (`assets/screens/`), framed with a hairline and a grey caption. Recapture them when the tools change.
-- Siftr's four steps use large blue numerals; their headings stay black.
+- Siftr opens on a worked example (a news publisher). A pale blue banner with a blue left rule says it is an example and offers Start your own or Start from this example; each section heading carries a small blue outlined Example tag. The example is never saved and never overwrites the visitor's own data.
+- In the visitor's own Siftr, a three-part progress strip (Say what matters, Add your bets, Decide) replaces the banner, without numbers. Each empty part asks for one thing (e.g. Now write your Even/Overs) with the publisher's answer beside it in a dashed grey box, open on wide screens and collapsed on phones. The map, close calls and Decision Brief stay locked, with grey headings, until there are 3 bets.
 - Controls are rounded: buttons, fields and radio cards 8px; menus and dialogs 12px with a soft shadow (0 12px 32px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06)). Everything else stays square: cards, panels and rules have no rounded corners or shadows. No decorative icons. One gradient only: the site footer fades from pastel blue `#DCE7F9` to pastel violet `#E8E0F7`, left to right (`assets/site-nav.css`). Not used in the header, the tools or anywhere else.
 - Buttons: solid black (primary) or black outline. Pressed state: nudged down 1px, scaled to 98%, pale grey fill.
 - Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.
