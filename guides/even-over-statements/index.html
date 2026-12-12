@@ -125,6 +125,7 @@ html{scroll-padding-top:96px}
 .article .wrap{padding-bottom:96px}
 .article .wrap{padding-top:16px}
 .article h2{font-size:clamp(1.25rem,2vw,1.5rem);margin:56px 0 16px}
+.article h3{margin:32px 0 8px}
 .article .prose>h2:first-child{margin-top:0}
 .article .principles{margin:0 0 16px}
 .article .actions{margin-top:24px}
@@ -147,7 +148,6 @@ html{scroll-padding-top:96px}
 .howto li{counter-increment:s;display:grid;grid-template-columns:2.5rem minmax(0,1fr);padding:12px 0;border-top:1px solid var(--hair)}
 .howto li::before{content:counter(s);font-weight:700;color:var(--blue)}
 .howto li:last-child{border-bottom:1px solid var(--hair)}
-.closing-line{font-size:1.15rem;font-weight:700;margin-top:48px;border-top:4px solid var(--blue);padding-top:16px}
 @media(max-width:800px){
 .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
 .tbl thead{display:none}
@@ -164,10 +164,10 @@ html{scroll-padding-top:96px}
 <header><div class="wrap"><a href="/">Prioritised.io</a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span aria-hidden="true"></span></button><nav id="site-nav" aria-label="Site"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/guides/" aria-current="page">Guides</a><a href="/faqs/">FAQs</a><a href="/about/" >About</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap"><h1>Writing strong Even/Over statements</h1>
-<p class="lead">An Even/Over statement is a rule of thumb that makes a team choose one good outcome over another good outcome. The format is simple: <strong>[good thing A] even over [good thing B]</strong>.</p>
+<p class="lead">An Even/Over statement forces a team to choose one good outcome over another. The format is simple: <strong>[good thing A] even over [good thing B]</strong>.</p>
 </div></section>
 <section class="article"><div class="wrap"><div class="prose">
-<p>Most prioritisation frameworks stall when two initiatives both look valuable. Even/Overs name the opportunity cost upfront, so the team and the people it works with share a tie-breaker before priorities collide.</p>
+<p>Most prioritisation frameworks stall when two initiatives both look valuable. Even/Overs name the opportunity cost upfront, so teams and stakeholders share a tie-breaker before priorities collide.</p>
 <h2>What makes a strong Even/Over</h2>
 <p>Both sides must be things you genuinely want. To check, flip the statement. If the reversed version sounds like a sensible strategy for a different company, or for yours at a different stage, it works. If it sounds absurd, you have written a false choice.</p>
 <table class="tbl">
@@ -175,7 +175,7 @@ html{scroll-padding-top:96px}
 <tbody>
 <tr><td data-label="Weak (false choice)">Customer empathy even over arrogance</td><td data-label="Strong (real trade-off)">Deep power-user workflows <em class="eo">even over</em> broad self-serve onboarding</td><td data-label="Why the strong version works">Nobody chooses arrogance. A rival product could sensibly choose self-serve onboarding.</td></tr>
 <tr><td data-label="Weak (false choice)">Reliable uptime even over broken features</td><td data-label="Strong (real trade-off)">Platform stability <em class="eo">even over</em> shipping new capabilities</td><td data-label="Why the strong version works">Both are good. Choosing stability means slowing feature work to pay down tech debt.</td></tr>
-<tr><td data-label="Weak (false choice)">Revenue growth even over losing money</td><td data-label="Strong (real trade-off)">Net revenue retention <em class="eo">even over</em> top-of-funnel acquisition</td><td data-label="Why the strong version works">It moves focus from sign-up experiments to growing revenue from existing customers.</td></tr>
+<tr><td data-label="Weak (false choice)">Revenue growth even over losing money</td><td data-label="Strong (real trade-off)">Net revenue retention <em class="eo">even over</em> top-of-funnel acquisition</td><td data-label="Why the strong version works">It shifts focus from sign-up experiments to growing revenue from existing customers.</td></tr>
 </tbody></table>
 <h2>Examples by area</h2>
 <p>Different stages and business models call for different trade-offs:</p>
@@ -188,24 +188,27 @@ html{scroll-padding-top:96px}
 </ul>
 <h2>How to write them with your team</h2>
 <ol class="howto">
-<li><div><strong>Set the timeframe.</strong> Agree the period these trade-offs govern, usually one or two quarters. Even/Overs are not permanent values. They are bets that change as your product matures.</div></li>
-<li><div><strong>Recall prior disagreements.</strong> Look back at the last three to five decisions where the team, or people outside it, got stuck. Name the two competing goods behind each one, such as speed versus scalability, or new users versus power users.</div></li>
-<li><div><strong>Brainstorm without filtering.</strong> Capture as many pairs as you can. If the priority is clear but what it beats is not, write it down anyway and fill in the right-hand side later.</div></li>
-<li><div><strong>Pressure-test each one.</strong> Is it specific? Does it pass the flip test? Will it tell you what to say no to in three months’ time?</div></li>
-<li><div><strong>Cut to three or four.</strong> Merge overlaps and keep the statements that are most relevant, motivating and distinctive. People need to remember them in the moment.</div></li>
-<li><div><strong>Check commitment.</strong> Make sure everyone will defend these trade-offs when they cost something. If not, they are slogans.</div></li>
-<li><div><strong>Add them to Siftr.</strong> In <a href="/siftr/">Siftr</a>’s first section, What matters, select Add what matters (or Edit) and enter each pair.</div></li>
-<li><div><strong>Use them to say no.</strong> When you decline a request, point to the agreed Even/Over. It makes the decision about strategy, not about people.</div></li>
-<li><div><strong>Review at the end of the period.</strong> Spend 30 minutes on what the statements helped you decide and what they missed. Retire or flip any that have done their job, such as stability once the infrastructure is fixed.</div></li>
+<li><div><strong>Pick a timeframe.</strong> Agree on the window these trade-offs govern, usually one or two quarters. Even/Overs are temporary bets, not permanent company values.</div></li>
+<li><div><strong>Mine past deadlocks.</strong> Look at the last three to five decisions where your team or stakeholders got stuck. Name the two competing goods behind each one (such as speed versus scalability, or new users versus power users).</div></li>
+<li><div><strong>Draft and pressure-test pairs.</strong> Write as many <strong>[Good A]</strong> <em class="eo">even over</em> <strong>[Good B]</strong> pairs as you can, then run each through the flip test. If a statement won’t tell you what to say “no” to in three months, cut it.</div></li>
+<li><div><strong>Cut to your top three.</strong> Merge overlaps and keep the three statements that are sharpest and easiest to remember in the moment. Beyond five, people forget them and fall back on gut feel.</div></li>
+<li><div><strong>Stress-test commitment.</strong> Ask the room: <em>“Will we actually defend these when they hurt?”</em> If nobody is willing to pay the cost on the right-hand side, you’ve only written slogans.</div></li>
 </ol>
+<h3>Making them stick</h3>
+<ul class="examples">
+<li><strong>Use them to say no.</strong> When declining a request, point directly to the agreed Even/Over. It keeps the decision anchored in strategy, not politics.</li>
+<li><strong>Review at the end of the quarter.</strong> Spend 30 minutes checking what the statements helped you decide and what they missed. Retire or flip any that have done their job, such as stability once your infrastructure is fixed.</li>
+</ul>
 <h2>Common pitfalls</h2>
 <ul class="examples">
 <li><strong>Too many.</strong> Beyond five, people forget them and fall back on gut feel. Three is plenty.</li>
 <li><strong>Vague nouns.</strong> “Quality even over speed” just starts an argument about what quality means.</li>
-<li><strong>Treating them as permanent.</strong> A statement that outlives its problem becomes dogma.</li>
+<li><strong>Treating them as permanent.</strong> A trade-off that outlives its problem becomes dogma, and blocks your next phase of growth.</li>
 </ul>
-<p class="closing-line">If this feels like a lot of effort, it is. The thinking it takes to write these statements is what makes your priority calls better later. Think of it as an investment in the quality of your decision-making down the line.</p>
-<div class="actions"><a class="btn" href="/siftr/">Open Siftr</a></div>
+<h2>Stop debating the same old trade-offs</h2>
+<p>Writing strong Even/Overs takes hard thinking upfront, but it saves dozens of hours of circular debate later. Instead of arguing every roadmap item from scratch, your team gets a fast, shared filter for what belongs in this quarter and what waits.</p>
+<p>Ready to put your trade-offs to work? Add your Even/Overs to Siftr and score your next set of priorities against what actually matters.</p>
+<div class="actions"><a class="btn" href="/siftr/">Score your priorities in Siftr</a></div>
 </div>
 </div></section>
 </main>
