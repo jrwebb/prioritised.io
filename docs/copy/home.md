@@ -25,7 +25,7 @@ Button: Open Spottr
 ## Comparison
 Headline: Siftr: built for teams who don’t outsource product judgement
 
-RICE Productframework tool
+RICE product framework tool
 The flaw: Multiplying three guesses doesn’t create objectivity. It hides wishful thinking behind a decimal point.
 - Easy to game with inflated scores
 - Silent on churn and UX risk
@@ -35,7 +35,7 @@ The flaw: When building takes hours, rigour slips. You ship random stuff, clutte
 - Turns your product into feature soup
 - No record of why you said no
 
-Classic Impact/effort 2×2
+Classic impact/effort 2×2
 The flaw: A “high impact, low effort” sticky note looks like a no-brainer, even with no proof behind it.
 - Blind to evidence and reversibility
 - Breaks down past 10 sticky notes
@@ -63,7 +63,7 @@ Moved to their own page: see faqs.md (/faqs/). The site nav links to it.
 
 ## Closing banner
 Headline: Anyone can ship fast. Great product teams choose wisely.
-Try Siftr with six example bets, or Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times. 
+Try Siftr with six example bets, or Spottr with real App Store reviews from Spotify, BBC Sounds, The New York Times and the Financial Times.
 Buttons: Launch Siftr, Launch Spottr
 
 ## Removed in the Dec 2026 cut
