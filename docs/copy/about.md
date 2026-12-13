@@ -1,12 +1,12 @@
 # About page copy (/about/)
 
 Headline: About Prioritised
-Lead: Prioritised makes tools for product managers who would rather make a clear call than keep a busy backlog.
+Lead: Prioritised makes tools for product teams, founders and execs searching for cleaner priority calls on the work that gets done.
 
 ## What it’s for
 AI has made building cheap. Deciding what deserves to be built, and which small problems to fix, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.
 
-Prioritised invites you to slow down, step back and think harder about what you take forward. The aim is fewer, better-judged calls: more of the work that lands, and less time busy on the work that misses. The tools don’t make the call for you. They make your reasoning visible, so you can defend it, change it, and check later whether it was right. Both tools rest on one idea: make something worth paying for, and worth staying for. You can’t build loyalty on top of friction. Fix the basics first, and you earn the trust to ask people to care about something new.
+Prioritised invites you to step back and think harder about what you take forward. The aim is fewer, better-judged calls: more of the work that lands, and less time busy on the work that misses. The tools don’t make the call for you. They make your reasoning visible, so you can defend it, change it, and check later whether it was right. Both tools rest on one idea: make something worth paying for, and worth staying for. You can’t build loyalty on top of friction. Yes, pick strong big bets, but fix the basics too, and you earn the trust to ask people to care about something new.
 
 ## Principles
 - Judgement over vibe-maths. Rules you can read out, not scores to defend.
