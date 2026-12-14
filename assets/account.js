@@ -159,8 +159,9 @@
   var CSS = [
     '.pa-wrap{position:relative;display:inline-flex}',
     '.pa-btn{white-space:nowrap}',
-    '.pa-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pa-accent);flex:none}',
-    '.pa-dot.saving{background:#bbb}.pa-dot.error{background:#D00000}',
+    '.pa-wrap .pa-btn.pa-avatar{position:relative;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;border:1px solid transparent;background:var(--pa-pale);color:var(--pa-accent);font-size:.95rem;font-weight:700;letter-spacing:0;text-transform:none}',
+    '.pa-wrap .pa-btn.pa-avatar:hover,.pa-wrap .pa-btn.pa-avatar[aria-expanded=true]{border-color:var(--pa-accent);background:var(--pa-pale)}',
+    '.pa-badge{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#D00000;border:2px solid #fff}',
     '.pa-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:280px;background:#fff;border:1px solid #e6e6e6;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);padding:6px;font-size:.9rem;line-height:1.4;text-align:left}',
     '.pa-menu[hidden]{display:none}',
     '.pa-who{padding:10px 12px 8px;overflow-wrap:anywhere}',
@@ -196,7 +197,7 @@
     '.pa-choice b{font-weight:600}',
     '.pa-choice span{color:#555;font-size:.85rem}',
     '.pa-done{background:var(--pa-pale);border-left:4px solid var(--pa-accent);padding:12px 14px;border-radius:0 8px 8px 0}',
-    '@media(max-width:600px){.pa-btn .pa-long{display:none}}'
+    '@media(max-width:600px){.pa-btn .pa-long{display:none}.pa-menu{position:fixed;left:12px;right:12px;top:var(--pa-top,64px);width:auto}}'
   ].join('');
 
   function injectCss() {
@@ -220,17 +221,21 @@
     var b = els.btn;
     b.textContent = '';
     if (!user) {
+      b.classList.remove('pa-avatar');
       b.appendChild($('span', {}, ['Sign in', $('span', { class: 'pa-long', text: ' to save' })]));
       b.setAttribute('aria-label', 'Sign in to save across devices');
       b.removeAttribute('aria-expanded');
       els.menu.hidden = true;
       return;
     }
-    var cls = (status === 'saving' || status === 'idle' || status === 'empty') ? 'saving' : (status === 'error' || status === 'toobig') ? 'error' : '';
-    b.appendChild($('span', { class: 'pa-dot ' + cls, 'aria-hidden': 'true' }));
-    var label = (status === 'idle' || status === 'empty') ? 'Signed in' : status === 'saving' ? 'Saving' : (status === 'error' || status === 'toobig') ? 'Not saved' : 'Saved';
-    b.appendChild($('span', { text: label }));
-    b.setAttribute('aria-label', 'Account: ' + label);
+    // Signed in: a round account icon with the person's initial, not a pill that reads like a Save button.
+    // Saving status lives in the menu; a red dot flags a failed save.
+    var bad = status === 'error' || status === 'toobig';
+    var label = (status === 'idle' || status === 'empty') ? 'Signed in' : status === 'saving' ? 'Saving' : bad ? 'Not saved' : 'Saved';
+    b.classList.add('pa-avatar');
+    b.appendChild($('span', { 'aria-hidden': 'true', text: ((user.email || '?').trim()[0] || '?').toUpperCase() }));
+    if (bad) b.appendChild($('span', { class: 'pa-badge', 'aria-hidden': 'true' }));
+    b.setAttribute('aria-label', 'Account menu. ' + label);
     b.setAttribute('aria-expanded', els.menu.hidden ? 'false' : 'true');
     els.who.textContent = '';
     els.who.appendChild($('b', { text: user.email || 'Signed in' }));
@@ -239,6 +244,8 @@
 
   function toggleMenu(open) {
     els.menu.hidden = open === undefined ? !els.menu.hidden : !open;
+    // On narrow screens the menu spans the screen under the header rather than hanging off the icon
+    if (!els.menu.hidden) els.menu.style.setProperty('--pa-top', Math.round(els.btn.getBoundingClientRect().bottom + 8) + 'px');
     els.btn.setAttribute('aria-expanded', els.menu.hidden ? 'false' : 'true');
   }
 
