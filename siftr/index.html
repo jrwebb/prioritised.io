@@ -861,7 +861,7 @@
         const back = hasOwnData(ownSaved());
         el.innerHTML = `<div class="banner" role="region" aria-label="About this example">
           <div><p class="banner-title">You are looking at an example: a news publisher choosing between ${EXAMPLE_BETS.length} bets.</p>
-            <p>Siftr works in three steps: say what matters, add your bets, then decide. Scroll down to see each one done. Changes to the example are not kept.</p></div>
+            <p>Siftr works in three steps: say what matters, add your bets, then decide. Scroll down to see each one done. ${window.PrioritisedAccount && PrioritisedAccount.isSignedIn() ? '<b>You’re signed in, but changes to the example aren’t saved.</b> Start your own, or start from this example, to keep your work.' : 'Changes to the example are not kept.'}</p></div>
           <div class="banner-acts"><button type="button" class="btn solid" onclick="startOwn()">${back ? 'Back to your bets' : 'Start your own'}</button>
             <button type="button" class="btn" onclick="startOwn(true)">Start from this example</button></div>
         </div>`;
@@ -909,7 +909,7 @@
       const btn = $('focusBtn');
       const slots = focusSlots(), eos = evenOvers();
       const own = mode === 'own', empty = !slots.length && !eos.length;
-      btn.textContent = focusOpen ? 'Close' : 'Edit';
+      btn.textContent = focusOpen ? 'Done' : 'Edit';
       btn.classList.toggle('hidden', !own || (empty && !focusOpen));
       btn.setAttribute('aria-expanded', String(focusOpen));
       $('focusForm').classList.toggle('hidden', !focusOpen);
@@ -948,6 +948,8 @@
     }
 
     function toggleFocus(part) {
+      // Closing the form keeps what was typed, the same as Save
+      if (focusOpen) { saveFocus(); return; }
       focusOpen = !focusOpen;
       if (focusOpen) {
         document.querySelectorAll('[data-focus]').forEach(el => { el.value = focus[el.dataset.focus] || ''; });
@@ -964,7 +966,7 @@
     }
 
     function saveFocus(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       document.querySelectorAll('[data-focus]').forEach(el => { focus[el.dataset.focus] = el.value.trim(); });
       focus.noBehaviour = [...document.querySelectorAll('[data-relies]')].filter(el => !el.checked).map(el => el.dataset.relies);
       const rows = [0, 1, 2, 3].map(i => ({
@@ -1658,6 +1660,7 @@
         bets = data.bets || []; focus = data.focus || {}; eo = data.eo || blankEo(); pending = null;
         save(); render(); toast('Loaded your saved work');
       },
+      onAuthChange: () => { if (mode === 'example') renderIntro(); },
       onSignedOut: () => {
         try { [KEYS.items, KEYS.focus, KEYS.eo, KEYS.mode].forEach(k => localStorage.removeItem(k)); } catch (e) { }
         mode = 'example'; useExamples(); pending = null; render();
