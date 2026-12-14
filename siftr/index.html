@@ -122,6 +122,24 @@
 
     h2[id],#focusForm fieldset,#focusForm label.f{scroll-margin-top:96px}
 
+    /* The one part to do next in your own Siftr */
+    .ask.current>div:first-child{border-left:4px solid var(--blue);padding-left:20px}
+    .next-label{display:block;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+    .ask.later{opacity:.45}
+    .ask.later .btn.solid{background:var(--paper);color:var(--ink)}
+    .ask.later .example{display:none}
+
+    /* Attention edges: light flows slowly down the blue bar on anything asking for attention.
+       Sits over the element's own 4px left border, which stays as the still fallback. */
+    .banner,.challenges,.ask.current>div:first-child{position:relative}
+    .banner::before,.challenges::before,.ask.current>div:first-child::before{content:"";position:absolute;left:-4px;top:0;bottom:0;width:4px;
+      background:linear-gradient(180deg,var(--blue) 0%,#7FA6EC 25%,var(--blue) 50%,#7FA6EC 75%,var(--blue) 100%);background-size:100% 200%;
+      animation:edge-flow 3s linear infinite}
+    /* Only the bar that needs action moves: while a next step is marked, Siftr asks stays still */
+    body:has(.ask.current) .challenges::before{animation:none;background:var(--blue)}
+    @keyframes edge-flow{from{background-position:0 0}to{background-position:0 -200%}}
+    @media (prefers-reduced-motion:reduce){.banner::before,.challenges::before,.ask.current>div:first-child::before{animation:none;background:var(--blue)}}
+
     /* Later steps wait for enough bets */
     .lock-note{display:none;color:var(--grey);font-size:.9rem}
     section.locked>:not(.sec-head):not(.lock-note){display:none}
@@ -741,7 +759,9 @@
       }
       mode = 'own'; pending = null; focusOpen = false;
       render();
-      window.scrollTo({ top: 0 });
+      const next = document.querySelector('.ask.current');
+      if (next) next.closest('section').querySelector('h2').scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0 });
       track('siftr_start_own', { from_example: !!fromExample, returning: !fromExample && !!own });
       toast(fromExample ? 'The example is now yours to change' : (bets.length ? 'Back to your bets' : 'Your own Siftr. The example is a click away.'));
     }
@@ -845,6 +865,7 @@
       renderBets();
       renderCloseCalls();
       renderBrief();
+      markNext();
     }
 
     // EXAMPLE OR YOUR OWN
@@ -891,6 +912,19 @@
       const current = n >= MIN_BETS ? 2 : (steps[0].done || n) ? 1 : 0;
       el.innerHTML = `<nav aria-label="Your progress"><ol class="progress">${steps.map((s, i) => `<li class="${i === current ? 'on' : s.done ? 'done' : ''}">
           <a href="#${s.to}"${i === current ? ' aria-current="step"' : ''}><b>${s.name}</b>${s.text}</a></li>`).join('')}</ol></nav>`;
+    }
+
+    // In your own Siftr, the first empty part is the one to do next. The rest wait their turn.
+    function markNext() {
+      const asks = [...document.querySelectorAll('.ask')];
+      const fresh = !hasOwnData({ bets, focus, eo });
+      asks.forEach((a, i) => {
+        a.classList.toggle('current', i === 0);
+        a.classList.toggle('later', i > 0);
+        const label = a.querySelector('.next-label');
+        if (i === 0 && !label) a.querySelector('h3').insertAdjacentHTML('beforebegin', `<span class="next-label">${fresh ? 'Start here' : 'Next step'}</span>`);
+        if (i > 0 && label) label.remove();
+      });
     }
 
     // The publisher's answer, shown beside each empty part. Open on wide screens, one tap away on phones.
