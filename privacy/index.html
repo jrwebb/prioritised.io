@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Prioritised</title>
-<meta name="description" content="What Prioritised keeps when you sign in to Siftr or Spottr, why, and how to delete it.">
+<meta name="description" content="What Prioritised keeps when you use or sign in to Siftr and Spottr, why, and how to delete it.">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 /* Hallmark · checked: 2026-12-11 · genre: editorial (inferred)
@@ -132,12 +132,13 @@ html{scroll-padding-top:96px}
 .article .tools li{margin-bottom:8px;text-wrap:pretty}
 </style>
 <link rel="stylesheet" href="../assets/site-nav.css">
+<script src="/assets/analytics.js" defer></script>
 </head>
 <body>
 <header><div class="wrap"><a href="/">Prioritised.io</a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span aria-hidden="true"></span></button><nav id="site-nav" aria-label="Site"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/guides/">Guides</a><a href="/faqs/">FAQs</a><a href="/about/">About</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap"><h1>Privacy</h1>
-<p class="lead">Siftr and Spottr work without an account. If you sign in to save across devices, this is what’s kept and why.</p>
+<p class="lead">Siftr and Spottr work without an account. This is what’s kept and why, including if you sign in to save across devices.</p>
 </div></section>
 <section class="article"><div class="wrap"><div class="prose">
 <h2>Without an account</h2>
@@ -145,8 +146,10 @@ html{scroll-padding-top:96px}
 <h2>With an account</h2>
 <p>Prioritised keeps your email address, how you signed in, and the Siftr and Spottr work you save. That’s only so you can open your work on another device. Example and demo data is never saved to your account.</p>
 <p>Accounts and saved work are held by Supabase, the database and sign-in service Prioritised uses, in London. If you sign in with Google, Google confirms who you are and shares your name and email address. Prioritised uses them only to sign you in and show which account you’re using. Sign-in links are sent by an email delivery service.</p>
+<h2>Visit statistics</h2>
+<p>Prioritised counts visits with PostHog, an analytics service, on its servers in the EU. It sets no cookies and stores nothing on your device. It records the pages you view, the site that sent you, your browser, device type and country, and a few actions such as starting your own work in Siftr, uploading to Spottr or signing in. Visitors are counted with a code that changes every day, so your visits can’t be linked over time, and they’re never linked to your account. Nothing you type or upload into Siftr or Spottr is sent.</p>
 <h2>What Prioritised doesn’t do</h2>
-<p>No tracking, no ads, and your data is never sold or shared. Your saved work is only looked at if you ask for help with a problem.</p>
+<p>No ads, no tracking across other sites, and your data is never sold or shared. Your saved work is only looked at if you ask for help with a problem.</p>
 <h2>Spottr uploads</h2>
 <p>Spottr removes names, email addresses, phone numbers and handles from uploads before anything is saved. Free-text feedback can still mention people, so check your file if that matters. If you add your own Anthropic API key for AI tagging, it stays on your device and feedback text goes straight from your browser to Anthropic.</p>
 <h2>Deleting your data</h2>
