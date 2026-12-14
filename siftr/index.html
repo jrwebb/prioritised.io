@@ -353,6 +353,7 @@
         <span class="beta-tag">Beta</span>
       </div>
       <div class="actions">
+        <span id="account"></span>
         <button type="button" id="headBtn" class="btn solid" onclick="headAction()">Add bet</button>
         <div class="menu">
           <button type="button" id="menuBtn" class="btn menu-btn" onclick="toggleMenu()" aria-expanded="false" aria-controls="appMenu" aria-label="Menu"><span aria-hidden="true"></span></button>
@@ -375,7 +376,7 @@
 
   <main class="wrap">
     <p class="tagline">A sounding board for product decisions.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
-    <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your data stays in this browser.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
+    <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your work saves in this browser, or sign in to use it on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
 
     <div id="intro"></div>
 
@@ -534,7 +535,7 @@
       <button type="button" class="btn quiet" onclick="closeImport()" aria-label="Close">Close</button>
     </div>
     <div class="dlg-body">
-      <p class="muted">Bring in a list from a spreadsheet or backlog export. Your file stays in this browser. Link each bet to a need, gap or goal using the wording from step 1, or write Must do.</p>
+      <p class="muted">Bring in a list from a spreadsheet or backlog export. Your file is read in this browser. Link each bet to a need, gap or goal using the wording from step 1, or write Must do.</p>
       <div>
         <button type="button" class="btn" onclick="downloadTemplate()">Download CSV template</button>
       </div>
@@ -716,6 +717,7 @@
         localStorage.setItem(KEYS.focus, JSON.stringify(focus));
         localStorage.setItem(KEYS.eo, JSON.stringify(eo));
       } catch (e) { /* storage full or blocked: carry on in memory */ }
+      if (mode === 'own' && window.PrioritisedAccount) PrioritisedAccount.saved({ bets, focus, eo });
     }
 
     // SWITCHING between the example and your own
@@ -1644,6 +1646,23 @@
     fillSelects();
     load();
     render();
+  </script>
+  <script src="/assets/account.js"></script>
+  <script>
+    // Optional sign-in: saves your own work (never the example) to your account
+    PrioritisedAccount.mount(document.getElementById('account'), {
+      tool: 'siftr', toolName: 'Siftr', accent: '#1F4FBF', pale: '#EFF6FD', buttonClass: 'btn', toast,
+      getLocal: () => (mode === 'own' && hasOwnData({ bets, focus, eo })) ? { bets, focus, eo } : null,
+      applyRemote: data => {
+        mode = 'own';
+        bets = data.bets || []; focus = data.focus || {}; eo = data.eo || blankEo(); pending = null;
+        save(); render(); toast('Loaded your saved work');
+      },
+      onSignedOut: () => {
+        try { [KEYS.items, KEYS.focus, KEYS.eo, KEYS.mode].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+        mode = 'example'; useExamples(); pending = null; render();
+      }
+    });
   </script>
 </body>
 </html>

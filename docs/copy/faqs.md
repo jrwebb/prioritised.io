@@ -20,7 +20,7 @@ Q: Can I bring my existing backlog?
 A: Yes. Upload any .csv export (up to 100 bets). Siftr matches your columns to its fields, lets you correct any match, and shows a preview before importing. Anything it can't read gets a visible default, never a silent guess.
 
 Q: Do I need to create an account or connect my data?
-A: No. Both tools run directly in your browser and save everything locally on your device, so your roadmap and your customer feedback stay private.
+A: No. Both tools work without an account and save to your browser. Sign in with Google or your email if you want to pick up your work on another device.
 
 Q: Surely AI has already solved this problem?
 A: AI feedback tools, such as Amplitude's AI Feedback, cluster feedback into themes automatically. That's a real improvement on manual keyword tagging, and it saves the grunt work of reading thousands of reviews. But they mostly stop at the same point: a list of what people talk about most. Spottr asks the next question. Relative to how many people could have complained, is this actually a big deal?

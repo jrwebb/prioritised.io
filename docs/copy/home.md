@@ -5,7 +5,7 @@ Headline: When AI makes building cheap, judgement becomes everything.
 Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never quite make the cut.
 Buttons: Open Siftr, Open Spottr
 Secondary link: Which one do I need?
-Small print: No sign-up, and your data stays in your browser.
+Small print: No sign-up needed. Sign in if you want your work on every device.
 
 ## Two tools, two modes
 Siftr (screenshot caption: The trade-off map.)
