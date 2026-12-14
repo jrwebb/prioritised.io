@@ -9,7 +9,7 @@ Your work saves in your browser on your device. Nothing you enter is sent to Pri
 ## With an account
 Prioritised keeps your email address, how you signed in, and the Siftr and Spottr work you save. That’s only so you can open your work on another device. Example and demo data is never saved to your account.
 
-Accounts and saved work are held by Supabase, the database and sign-in service Prioritised uses, in London. If you sign in with Google, Google confirms who you are and shares your name and email address. Sign-in links are sent by an email delivery service.
+Accounts and saved work are held by Supabase, the database and sign-in service Prioritised uses, in London. If you sign in with Google, Google confirms who you are and shares your name and email address. Prioritised uses them only to sign you in and show which account you’re using. Sign-in links are sent by an email delivery service.
 
 ## What Prioritised doesn’t do
 No tracking, no ads, and your data is never sold or shared. Your saved work is only looked at if you ask for help with a problem.
