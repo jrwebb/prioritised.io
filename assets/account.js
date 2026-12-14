@@ -21,7 +21,7 @@
   var opts = null;      // { tool, toolName, getLocal, applyRemote, onSignedOut, buttonClass, accent }
   var client = null;
   var user = null;
-  var status = 'idle';  // idle | saving | saved | error | toobig
+  var status = 'idle';  // idle | empty | saving | saved | error | toobig
   var timer = null;
   var queued = null;
   var reconciledFor = null;
@@ -84,6 +84,7 @@
         if (user && (!was || was.id !== user.id)) setTimeout(reconcile, 0);
         if (!user) { reconciledFor = null; status = 'idle'; }
         renderButton();
+        if (opts.onAuthChange && !!was !== !!user) opts.onAuthChange(!!user);
       });
       return client;
     });
@@ -108,7 +109,7 @@
       var remote = res.data;
       var local = opts.getLocal();
       var st = readState();
-      if (!remote) { if (local) upload(local); else setStatus('saved'); return; }
+      if (!remote) { if (local) upload(local); else setStatus('empty'); return; }
       var rh = hash(remote.data);
       if (!local) { apply(remote, rh); return; }
       var lh = hash(local);
@@ -209,6 +210,7 @@
     if (status === 'saving') return 'Saving…';
     if (status === 'error') return 'Not saved to your account. Retrying when you next make a change.';
     if (status === 'toobig') return 'Too large to save to your account (over 10 MB). Saved in this browser only.';
+    if (status === 'empty') return 'Nothing saved yet. Your own ' + opts.toolName + ' work saves here automatically. Examples and demos don’t.';
     var st = readState();
     return st ? 'Saved to your account ' + when(st.at) : 'Signed in';
   }
@@ -224,9 +226,9 @@
       els.menu.hidden = true;
       return;
     }
-    var cls = (status === 'saving' || status === 'idle') ? 'saving' : (status === 'error' || status === 'toobig') ? 'error' : '';
+    var cls = (status === 'saving' || status === 'idle' || status === 'empty') ? 'saving' : (status === 'error' || status === 'toobig') ? 'error' : '';
     b.appendChild($('span', { class: 'pa-dot ' + cls, 'aria-hidden': 'true' }));
-    var label = status === 'idle' ? 'Signed in' : status === 'saving' ? 'Saving' : (status === 'error' || status === 'toobig') ? 'Not saved' : 'Saved';
+    var label = (status === 'idle' || status === 'empty') ? 'Signed in' : status === 'saving' ? 'Saving' : (status === 'error' || status === 'toobig') ? 'Not saved' : 'Saved';
     b.appendChild($('span', { text: label }));
     b.setAttribute('aria-label', 'Account: ' + label);
     b.setAttribute('aria-expanded', els.menu.hidden ? 'false' : 'true');
@@ -369,6 +371,7 @@
      * options.getLocal(): the work to sync, or null when there is nothing of the visitor's own (e.g. an example)
      * options.applyRemote(data): replace this device's work with the saved version
      * options.onSignedOut(): clear the visitor's work from this device
+     * options.onAuthChange(signedIn): optional, called when someone signs in or out
      * options.buttonClass, options.accent, options.pale, options.toast(msg): optional
      */
     mount: function (el, options) {
