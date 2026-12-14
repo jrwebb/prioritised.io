@@ -909,7 +909,7 @@
       const btn = $('focusBtn');
       const slots = focusSlots(), eos = evenOvers();
       const own = mode === 'own', empty = !slots.length && !eos.length;
-      btn.textContent = focusOpen ? 'Close' : 'Edit';
+      btn.textContent = focusOpen ? 'Done' : 'Edit';
       btn.classList.toggle('hidden', !own || (empty && !focusOpen));
       btn.setAttribute('aria-expanded', String(focusOpen));
       $('focusForm').classList.toggle('hidden', !focusOpen);
@@ -948,6 +948,8 @@
     }
 
     function toggleFocus(part) {
+      // Closing the form keeps what was typed, the same as Save
+      if (focusOpen) { saveFocus(); return; }
       focusOpen = !focusOpen;
       if (focusOpen) {
         document.querySelectorAll('[data-focus]').forEach(el => { el.value = focus[el.dataset.focus] || ''; });
@@ -964,7 +966,7 @@
     }
 
     function saveFocus(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       document.querySelectorAll('[data-focus]').forEach(el => { focus[el.dataset.focus] = el.value.trim(); });
       focus.noBehaviour = [...document.querySelectorAll('[data-relies]')].filter(el => !el.checked).map(el => el.dataset.relies);
       const rows = [0, 1, 2, 3].map(i => ({
