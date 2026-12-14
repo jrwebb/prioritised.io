@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siftr Beta: Decide What to Build</title>
+  <title>Siftr Beta: Decide what to do next</title>
   <style>
     @font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
     :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--blue-tint:#C9DFF4;--blue-pale:#EFF6FD;--red:#ff0000;--red-text:#D00000}
@@ -94,6 +94,10 @@
     .banner-title{font-weight:700}
     .banner p+p{margin-top:4px;font-size:.9rem;color:var(--grey)}
     .banner-acts{display:flex;flex-wrap:wrap;gap:8px}
+    .ex-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .ex-pick button{border:1px solid var(--hair);background:var(--paper);padding:4px 10px;font-size:.85rem;color:var(--grey);border-radius:999px}
+    .ex-pick button:hover{border-color:var(--blue);color:var(--ink)}
+    .ex-pick button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);font-weight:700}
     .progress{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     @media(min-width:768px){.progress{grid-template-columns:repeat(3,1fr);gap:24px}}
     .progress a{display:block;border-top:4px solid var(--hair);padding-top:10px;font-size:.9rem;color:var(--grey);text-decoration:none}
@@ -397,7 +401,7 @@
   </header>
 
   <main class="wrap">
-    <p class="tagline">A sounding board for product decisions.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
+    <p class="tagline">A sounding board for priority calls.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
     <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your work saves in this browser, or sign in to use it on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
 
     <div id="intro"></div>
@@ -417,7 +421,7 @@
             <input type="text" data-focus="n2" aria-label="Need 2">
             <input type="text" data-focus="n3" aria-label="Need 3">
           </fieldset>
-          <fieldset class="stack"><legend class="legend">Biggest gaps in your product (up to 3)</legend>
+          <fieldset class="stack"><legend class="legend">Biggest gaps in what you offer today (up to 3)</legend>
             <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. Cancelling is the only option when life gets busy">
             <input type="text" data-focus="g2" aria-label="Gap 2">
             <input type="text" data-focus="g3" aria-label="Gap 3">
@@ -518,7 +522,7 @@
           <div class="radios">
             <label><input type="radio" name="fImpact" value="S"><span><b>Small</b><span class="def">Moves the measure for a few customers.</span></span></label>
             <label><input type="radio" name="fImpact" value="M" checked><span><b>Medium</b><span class="def">Moves it for a meaningful group of customers.</span></span></label>
-            <label><input type="radio" name="fImpact" value="L"><span><b>Large</b><span class="def">Moves it for most customers, or changes how they use the product.</span></span></label>
+            <label><input type="radio" name="fImpact" value="L"><span><b>Large</b><span class="def">Moves it for most customers, or changes how they use what you offer.</span></span></label>
           </div>
           <span class="hint">Judge it by the measure above, against your other bets. Large is for your biggest few. Not sure? Pick Medium.</span>
           <label class="f" style="margin-top:12px"><span>What has to be true?</span><input type="text" id="fTrue" placeholder="e.g. At least 1 in 6 people cancelling would pause instead"><span class="hint">The assumption that makes this worth it. It becomes what you test.</span></label>
@@ -533,12 +537,12 @@
 
         <fieldset class="group-label stack">
           <legend class="legend">Flags</legend>
-          <label class="check"><input type="checkbox" id="fOneWay">Hard to undo (a one-way door), such as pricing, billing or a public commitment</label>
-          <label class="check"><input type="checkbox" id="fHighRisk">High risk to customers or revenue</label>
+          <label class="check"><input type="checkbox" id="fOneWay">Hard to undo (a one-way door), such as pricing, billing, a contract, a system switch or a public commitment</label>
+          <label class="check"><input type="checkbox" id="fHighRisk">High risk to customers, revenue or compliance</label>
           <label class="f"><span>Guardrail</span><input type="text" id="fGuardrail" placeholder="e.g. Push opt-outs must stay under 1% a week"><span class="hint">The measure that must not get worse. It tells you when to stop.</span></label>
         </fieldset>
 
-        <label class="f group-label"><span>Next step: cheapest test or leanest way to validate it</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
+        <label class="f group-label"><span>Next step: cheapest test, pilot or leanest way to validate it</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
       </div>
       <div class="dlg-foot">
         <button type="button" id="deleteBtn" class="btn quiet" onclick="deleteBet()">Delete</button>
@@ -600,17 +604,17 @@
       { v: 'gut', label: 'Gut feel: our hunch' },
       { v: 'qual', label: 'Qualitative: interviews, tickets, sales calls' },
       { v: 'analogous', label: 'Worked elsewhere: it worked for others like us' },
-      { v: 'tested', label: 'Tested: our own experiment or data' }
+      { v: 'tested', label: 'Tested: our own pilot, experiment or data' }
     ];
     const EVIDENCE_SHORT = { gut: 'gut feel', qual: 'qualitative', analogous: 'worked elsewhere', tested: 'tested' };
     const evidencePhrase = e => e === 'analogous' ? 'evidence from elsewhere' : `${EVIDENCE_SHORT[e]} evidence`;
     const EVIDENCE_RANK = { gut: 1, qual: 2, analogous: 3, tested: 4 };
     const EFFORT = [
-      { v: 'XS', label: 'XS: under a sprint' },
-      { v: 'S', label: 'S: 1 to 2 sprints' },
-      { v: 'M', label: 'M: 3 to 4 sprints' },
-      { v: 'L', label: 'L: 5 to 8 sprints' },
-      { v: 'XL', label: 'XL: 9 sprints or more' }
+      { v: 'XS', label: 'XS: under 2 weeks' },
+      { v: 'S', label: 'S: 2 to 4 weeks' },
+      { v: 'M', label: 'M: 1 to 2 months' },
+      { v: 'L', label: 'L: 3 to 4 months' },
+      { v: 'XL', label: 'XL: 5 months or more' }
     ];
     const EFFORT_RANK = { XS: 1, S: 2, M: 3, L: 4, XL: 5 };
     const effortSize = e => (e === 'XS' || e === 'S') ? 'small' : (e === 'M' ? 'medium' : 'large');
@@ -678,8 +682,69 @@
         kill: 'Fewer than 10 letters of intent', killDate: '2027-03-31' }
     ].map((b, i) => ({ ...b, order: i + 1, dismissed: [] }));
 
+    // The shared services example: a global business services centre. Figures are made up.
+    const SERVICES_FOCUS = {
+      users: 'Employees, managers and suppliers across 30 countries, served by our finance, HR and procurement teams',
+      n1: 'Get paid, reimbursed and answered on time without having to chase',
+      g1: 'Supplier invoice queries arrive by email with no tracking, so suppliers chase two or three times',
+      g2: 'Month-end close takes 9 working days because each region does it its own way',
+      b1: 'Cut cost to serve 12% by the end of 2027 without lowering service levels',
+      b2: 'Move routine HR questions to self-service',
+      noBehaviour: ['b1'],
+      evenOvers: [
+        { left: 'Service levels the business can rely on', right: 'Headline cost savings' },
+        { left: 'One global standard process', right: 'Local preferences in each region' },
+        { left: 'Improvements we can prove within a quarter', right: 'Programmes that take years to pay back' },
+        { left: 'Fixing the basics for employees', right: 'Showcase automation projects' }
+      ]
+    };
+    const SERVICES_BETS = [
+      { id: 's101', name: 'Supplier portal for invoice status', link: 'g1',
+        customers: 'Suppliers with open invoices', behaviour: 'Check status online instead of emailing', measure: 'Invoice status emails a month, from 4,200 to 1,500',
+        impact: 'L', mustBeTrue: 'Most supplier emails only ask where a payment is, and suppliers will log in to find out',
+        evidence: 'analogous', effort: 'M', oneWay: false, highRisk: false,
+        guardrail: 'Supplier satisfaction must not fall below 7.5 out of 10', test: 'Pilot with the top 50 suppliers by volume for 6 weeks',
+        kill: 'Fewer than 1 in 3 pilot suppliers use it twice', killDate: '2027-03-31' },
+      { id: 's102', name: 'Automatic invoice matching for the top 20 suppliers', link: 'b1',
+        customers: '', behaviour: '', measure: 'Invoices touched by hand, from 68% to 30%',
+        impact: 'L', mustBeTrue: 'Our top 20 suppliers send invoices consistent enough to match automatically',
+        evidence: 'tested', effort: 'S', oneWay: false, highRisk: false,
+        guardrail: 'Duplicate or wrong payments stay under 0.1%', test: 'Proven on 3 suppliers already; extend one supplier at a time' },
+      { id: 's103', name: 'One global month-end close calendar', link: 'g2',
+        customers: 'Regional finance teams', behaviour: 'Follow one close sequence and calendar', measure: 'Working days to close, from 9 to 6',
+        impact: 'M', mustBeTrue: 'Regions differ by habit, not by local legal need',
+        evidence: 'qual', effort: 'L', oneWay: false, highRisk: false,
+        guardrail: 'No rise in post-close adjustments', test: '',
+        kill: 'Two or more regions cannot close on the new calendar', killDate: '2027-04-30' },
+      { id: 's104', name: 'Expense approvals in the mobile app', link: 'n1',
+        customers: 'Managers approving expense claims', behaviour: 'Approve on their phone the same week', measure: 'Days to reimburse a claim, from 14 to 6',
+        impact: 'M', mustBeTrue: 'Approvals stall because managers are away from their desks, not because they question claims',
+        evidence: 'tested', effort: 'S', oneWay: false, highRisk: false,
+        guardrail: 'Policy breaches caught in audit stay under 2%', test: 'Switch on for one country, then roll out' },
+      { id: 's105', name: 'HR policy assistant for routine questions', link: 'b2',
+        customers: 'Employees with routine HR questions', behaviour: 'Ask the assistant before raising a ticket', measure: 'Routine HR tickets a month, from 6,000 to 4,000',
+        impact: 'M', mustBeTrue: 'Answers are accurate enough that people trust them and don’t raise a ticket anyway',
+        evidence: 'qual', effort: 'M', oneWay: false, highRisk: true,
+        guardrail: '', test: 'Answer the top 20 questions in one country for 4 weeks' },
+      { id: 's106', name: 'Merge the two European hubs into one centre', link: 'b1',
+        customers: '', behaviour: '', measure: '',
+        impact: 'L', mustBeTrue: 'One centre can take on the work without service levels dropping during the move',
+        evidence: 'gut', effort: 'XL', oneWay: true, highRisk: true,
+        guardrail: 'Payment and payroll accuracy stay above 99.5% throughout', test: 'Move one process first and run both hubs side by side for a quarter',
+        kill: 'Service levels miss target two months running', killDate: '2027-06-30' }
+    ].map((b, i) => ({ ...b, order: i + 1, dismissed: [] }));
+
+    // Two examples to choose from. The choice is remembered in this browser; the examples are never saved.
+    const EXAMPLES = {
+      publisher: { label: 'Digital publisher', who: 'a news publisher', whose: 'the publisher’s', focus: EXAMPLE_FOCUS, bets: EXAMPLE_BETS, sample: 'b102' },
+      services: { label: 'Shared services', who: 'a global shared services centre', whose: 'the shared services centre’s', focus: SERVICES_FOCUS, bets: SERVICES_BETS, sample: 's101' }
+    };
+    const EXAMPLE_KEY = 'siftr_beta_example_v1';
+    let exampleId = (() => { try { const v = localStorage.getItem(EXAMPLE_KEY); return EXAMPLES[v] ? v : 'publisher'; } catch (e) { return 'publisher'; } })();
+    const ex = () => EXAMPLES[exampleId];
+
     let bets = [], focus = {}, eo = { decided: [], skipped: [] }, pending = null, focusOpen = false;
-    // 'example': the publisher's six bets, kept in memory only. 'own': the visitor's data, saved in this browser.
+    // 'example': one of the two examples' six bets, kept in memory only. 'own': the visitor's data, saved in this browser.
     let mode = 'example';
     const MIN_BETS = 3;
     const blankEo = () => ({ decided: [], skipped: [] });
@@ -727,8 +792,8 @@
       save();
     }
     function useExamples() {
-      bets = JSON.parse(JSON.stringify(EXAMPLE_BETS));
-      focus = JSON.parse(JSON.stringify(EXAMPLE_FOCUS));
+      bets = JSON.parse(JSON.stringify(ex().bets));
+      focus = JSON.parse(JSON.stringify(ex().focus));
       eo = blankEo();
     }
     function save() {
@@ -765,12 +830,15 @@
       track('siftr_start_own', { from_example: !!fromExample, returning: !fromExample && !!own });
       toast(fromExample ? 'The example is now yours to change' : (bets.length ? 'Back to your bets' : 'Your own Siftr. The example is a click away.'));
     }
-    function viewExample() {
+    function viewExample(id) {
+      const switching = mode === 'example' && id && id !== exampleId;
+      if (id && EXAMPLES[id]) { exampleId = id; try { localStorage.setItem(EXAMPLE_KEY, id); } catch (e) { /* carry on */ } }
       mode = 'example'; pending = null; focusOpen = false;
       useExamples();
       render();
-      window.scrollTo({ top: 0 });
-      track('siftr_view_example');
+      if (!switching) window.scrollTo({ top: 0 });
+      else { const b = document.querySelector('.ex-pick [aria-pressed="true"]'); if (b) b.focus(); }
+      track('siftr_view_example', { example: exampleId });
     }
     function headAction() { mode === 'example' ? startOwn() : openBet(); }
     const startLabel = () => hasOwnData(ownSaved()) ? 'Back to your bets' : 'Start your own';
@@ -830,12 +898,12 @@
       if (effortSize(b.effort) === 'large') why.push(`${b.effort} effort`);
       if (b.oneWay && untested) why.push('hard to undo');
       const joined = why.join(', ').replace(/, ([^,]*)$/, ' and $1');
-      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test or leanest way to validate it?`, a: b.test });
+      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test, pilot or leanest way to validate it?`, a: b.test });
       if (untested) list.push({ id: 'kill', q: 'What result would make you drop this, and by when?', a: killText(b) });
       if (b.highRisk) list.push({ id: 'guard', q: 'High risk. Which measure must not get worse?', a: b.guardrail });
       const g = groupOf(b);
       if (g === 'hard') list.push({ id: 'why-now', q: 'Small impact for this much effort. Why now, and could it be smaller?' });
-      if (g === 'quick' && b.evidence === 'qual') list.push({ id: 'hidden', q: 'Quick wins often hide work. Has someone who will build it sized it?' });
+      if (g === 'quick' && b.evidence === 'qual') list.push({ id: 'hidden', q: 'Quick wins often hide work. Has someone who will do the work sized it?' });
       if (g === 'fill' && b.impact === 'S' && b.highRisk) list.push({ id: 'fill-risk', q: 'High risk for a small gain. Is it worth it at all?' });
       return list;
     }
@@ -890,7 +958,8 @@
       if (mode === 'example') {
         const back = hasOwnData(ownSaved());
         el.innerHTML = `<div class="banner" role="region" aria-label="About this example">
-          <div><p class="banner-title">You are looking at an example: a news publisher choosing between ${EXAMPLE_BETS.length} bets.</p>
+          <div><div class="ex-pick" role="group" aria-label="Choose an example">${Object.entries(EXAMPLES).map(([id, e]) => `<button type="button" aria-pressed="${id === exampleId}" onclick="viewExample('${id}')">${e.label}</button>`).join('')}</div>
+            <p class="banner-title">You are looking at an example: ${ex().who} choosing between ${ex().bets.length} bets. The figures are made up.</p>
             <p>Siftr works in three steps: say what matters, add your bets, then decide. Scroll down to see each one done. ${window.PrioritisedAccount && PrioritisedAccount.isSignedIn() ? '<b>You’re signed in, but changes to the example aren’t saved.</b> Start your own, or start from this example, to keep your work.' : 'Changes to the example are not kept.'}</p></div>
           <div class="banner-acts"><button type="button" class="btn solid" onclick="startOwn()">${back ? 'Back to your bets' : 'Start your own'}</button>
             <button type="button" class="btn" onclick="startOwn(true)">Start from this example</button></div>
@@ -927,14 +996,14 @@
       });
     }
 
-    // The publisher's answer, shown beside each empty part. Open on wide screens, one tap away on phones.
+    // The example's answer (whichever was last viewed), shown beside each empty part. Open on wide screens, one tap away on phones.
     const wide = () => window.matchMedia('(min-width:900px)').matches;
-    const exampleBox = (body, title = 'How the publisher did it') => `<details class="example"${wide() ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
-    const exampleFocus = () => `<p><span class="muted">Customers:</span> ${esc(EXAMPLE_FOCUS.users)}</p>
-      <ul style="margin-top:6px">${['n1', 'g1', 'g2', 'b1', 'b2'].map(k => `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(EXAMPLE_FOCUS[k])}</li>`).join('')}</ul>`;
-    const exampleEos = () => `<ul>${EXAMPLE_FOCUS.evenOvers.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul>`;
+    const exampleBox = (body, title = `How ${ex().who.replace(/^an? /, 'the ')} did it`) => `<details class="example"${wide() ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+    const exampleFocus = () => `<p><span class="muted">Customers:</span> ${esc(ex().focus.users)}</p>
+      <ul style="margin-top:6px">${['n1', 'g1', 'g2', 'b1', 'b2'].map(k => `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(ex().focus[k])}</li>`).join('')}</ul>`;
+    const exampleEos = () => `<ul>${ex().focus.evenOvers.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul>`;
     function exampleBet() {
-      const b = EXAMPLE_BETS.find(x => x.id === 'b102');
+      const b = ex().bets.find(x => x.id === ex().sample);
       return `<p><b style="color:var(--ink)">${esc(b.name)}</b></p>
         <p>${esc(b.customers)} will ${esc(lcFirst(b.behaviour))}. ${esc(b.measure)}.</p>
         <p>${IMPACT[b.impact]} impact, ${b.effort} effort, ${evidencePhrase(b.evidence)}.</p>
@@ -973,10 +1042,10 @@
 
       if (!own) { view.innerHTML = slotsView + eoView; return; }
 
-      // Your own: ask for each missing part, with the publisher's answer beside it
+      // Your own: ask for each missing part, with the example's answer beside it
       const askFocus = `<div class="ask"><div>
           <h3>Start with what matters</h3>
-          <p class="sec-intro">Who your customers are, what they need, the biggest gaps in your product and your business goals. Siftr uses them to see which bets compete for the same thing.</p>
+          <p class="sec-intro">Who your customers are, what they need, the biggest gaps in what you offer today and your business goals. Siftr uses them to see which bets compete for the same thing.</p>
           <div class="ask-acts"><button type="button" class="btn solid" onclick="toggleFocus('needs')">Write what matters</button>${bets.length ? `<a class="link" href="#betsHeading">Skip to your bets</a>` : `<button type="button" class="link" onclick="openBet()">Skip to your first bet</button>`}</div>
         </div>${exampleBox(exampleFocus())}</div>`;
       const askEos = `<div class="ask"><div>
@@ -1154,10 +1223,10 @@
         html = bets.length
           ? html + `<div class="ask"><div><h3>Add ${more} more bet${more === 1 ? '' : 's'}</h3>
               <p class="sec-intro">With ${MIN_BETS} or more, Siftr can put them on the trade-off map, find the close calls and write your Decision Brief.</p>
-              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button></div></div>${exampleBox(exampleBet(), 'One of the publisher’s bets')}</div>`
+              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button></div></div>${exampleBox(exampleBet(), `One of ${ex().whose} bets`)}</div>`
           : `<div class="ask"><div><h3>Now add your bets</h3>
               <p class="sec-intro">Each bet says which customers will do what differently, how big it is compared with your other bets, and what has to be true. Add at least ${MIN_BETS} so Siftr can compare them.</p>
-              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button><button type="button" class="link" onclick="openImport()">Import from a spreadsheet</button></div></div>${exampleBox(exampleBet(), 'One of the publisher’s bets')}</div>`;
+              <div class="ask-acts"><button type="button" class="btn solid" onclick="openBet()">Add a bet</button><button type="button" class="link" onclick="openImport()">Import from a spreadsheet</button></div></div>${exampleBox(exampleBet(), `One of ${ex().whose} bets`)}</div>`;
       }
       document.getElementById('bets').innerHTML = html || `<p class="muted">No bets yet. Select <b>Add bet</b> to add one.</p>`;
     }
@@ -1481,7 +1550,7 @@
       { key: 'oneWay', label: 'Hard to undo', aliases: ['hard to undo', 'one way door', 'one-way door', 'irreversible', 'reversibility'] },
       { key: 'highRisk', label: 'High risk', aliases: ['high risk', 'risk', 'risky'] },
       { key: 'guardrail', label: 'Guardrail', aliases: ['guardrail', 'counter metric', 'counter-metric', 'protect'] },
-      { key: 'test', label: 'Next step', aliases: ['next step', 'test', 'experiment', 'validation', 'cheapest test'] },
+      { key: 'test', label: 'Next step', aliases: ['next step', 'test', 'experiment', 'validation', 'cheapest test', 'pilot'] },
       { key: 'mustReason', label: 'Why it is a must', aliases: ['why it is a must', 'must reason', 'reason'] },
       { key: 'mustDeadline', label: 'Deadline', aliases: ['deadline', 'due', 'due date', 'date'] }
     ];

@@ -14,7 +14,7 @@ Q: Is this just another AI roadmap generator?
 A: No. Plus, aren't roadmaps dead now? Siftr won't outsource your product thinking and spit out generic feature lists you cannot defend. Siftr won't guess your strategy. Instead, it enforces product discipline: a clear customer hypothesis, as honest-as-can-be proof levels, a guardrail metric, and a focused test before you commit live traffic.
 
 Q: Who are they built for?
-A: Both are intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. In Siftr you write your own customers, needs, gaps and goals. In Spottr you define your own themes and usage numbers.
+A: Both are intended for Product Managers, Founders and any cross-functional teams at the coalface of shipping good software, from digital publishers and consumer apps to SaaS tools and marketplaces. Siftr isn’t limited to software: it works for any leader choosing between competing initiatives, such as service improvements, investments or transformation work. In Siftr you write your own customers, needs, gaps and goals. In Spottr you define your own themes and usage numbers.
 
 Q: Can I bring my existing backlog?
 A: Yes. Upload any .csv export (up to 100 bets). Siftr matches your columns to its fields, lets you correct any match, and shows a preview before importing. Anything it can't read gets a visible default, never a silent guess.
