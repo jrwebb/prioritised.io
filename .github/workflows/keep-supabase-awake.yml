@@ -1,0 +1,19 @@
+# Supabase pauses free projects after a week with no activity, which would stop sign-in working.
+# This makes one small read twice a week. The key is the public (publishable) key already in assets/account.js.
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_WT_X9lelgViZwBUOEs1tcA_fGmmLMwb" \
+            "https://fkbkztfuixncadzmospz.supabase.co/rest/v1/tool_saves?select=tool&limit=1")
+          echo "Supabase answered $code"
+          # Signed-out reads are refused (401/403), which is expected and still counts as activity.
+          case "$code" in 2*|401|403) exit 0 ;; *) exit 1 ;; esac

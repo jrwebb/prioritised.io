@@ -12,7 +12,7 @@ Prioritised invites you to step back and think harder about what you take forwar
 - Judgement over vibe-maths. Rules you can read out, not scores to defend.
 - Rate, not volume. Relative to how many people could have complained, is this actually a big deal?
 - Close the loop. A fix isn’t done until the complaints fall.
-- Your data stays yours. No sign-up and no tracking. Everything runs in your browser.
+- Your data stays yours. No tracking, and no account needed. Sign in only if you want to save across devices, and delete it all whenever you like.
 
 ## Who’s behind it
 Prioritised is built by James Webb (links to LinkedIn), a product leader who spent 20 years scaling subscription, edtech and consumer products to millions of users at the BBC, the Financial Times and The Economist.

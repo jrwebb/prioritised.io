@@ -10,7 +10,7 @@ Enter [**Siftr**](https://prioritised.io/siftr), a lightweight "sounding board" 
 
 ### How Siftr works: a 15-minute decision loop
 
-Siftr runs locally in your browser with no login. You can import bets from a CSV and copy the Decision Brief as Markdown. Designed for small-batch curation (6 to 20 competing bets) rather than 300-ticket grooming, it moves through five steps:
+Siftr works in your browser with no login needed. You can import bets from a CSV and copy the Decision Brief as Markdown. Designed for small-batch curation (6 to 20 competing bets) rather than 300-ticket grooming, it moves through five steps:
 
 1. **Say what matters:** Anchor the session in reality: target customers, up to three core needs, up to three product gaps, up to three business goals, and three or four **Even/Over statements** (explicit strategic trade-offs).
 
@@ -34,7 +34,7 @@ Siftr bridges classic product models by compressing strategy and discovery into 
 
 ### Why it matters (and when to use it)
 
-Siftr fixes four common product traps: it kills spreadsheet "pseudo-math", keeps Even/Over statements alive past kickoff decks, asks for a lean discovery test on risky or irreversible bets, and runs privately in your browser without security approvals.
+Siftr fixes four common product traps: it kills spreadsheet "pseudo-math", keeps Even/Over statements alive past kickoff decks, asks for a lean discovery test on risky or irreversible bets, and runs in your browser with no install or security approvals.
 
 **Turn to Siftr when:**
 
