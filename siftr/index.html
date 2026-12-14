@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siftr Beta: Decide What to Build</title>
+  <title>Siftr Beta: Decide what to do next</title>
   <style>
     @font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
     :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--blue-tint:#C9DFF4;--blue-pale:#EFF6FD;--red:#ff0000;--red-text:#D00000}
@@ -397,7 +397,7 @@
   </header>
 
   <main class="wrap">
-    <p class="tagline">A sounding board for product decisions.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
+    <p class="tagline">A sounding board for priority calls.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
     <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your work saves in this browser, or sign in to use it on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
 
     <div id="intro"></div>
@@ -417,7 +417,7 @@
             <input type="text" data-focus="n2" aria-label="Need 2">
             <input type="text" data-focus="n3" aria-label="Need 3">
           </fieldset>
-          <fieldset class="stack"><legend class="legend">Biggest gaps in your product (up to 3)</legend>
+          <fieldset class="stack"><legend class="legend">Biggest gaps in what you offer today (up to 3)</legend>
             <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. Cancelling is the only option when life gets busy">
             <input type="text" data-focus="g2" aria-label="Gap 2">
             <input type="text" data-focus="g3" aria-label="Gap 3">
@@ -518,7 +518,7 @@
           <div class="radios">
             <label><input type="radio" name="fImpact" value="S"><span><b>Small</b><span class="def">Moves the measure for a few customers.</span></span></label>
             <label><input type="radio" name="fImpact" value="M" checked><span><b>Medium</b><span class="def">Moves it for a meaningful group of customers.</span></span></label>
-            <label><input type="radio" name="fImpact" value="L"><span><b>Large</b><span class="def">Moves it for most customers, or changes how they use the product.</span></span></label>
+            <label><input type="radio" name="fImpact" value="L"><span><b>Large</b><span class="def">Moves it for most customers, or changes how they use what you offer.</span></span></label>
           </div>
           <span class="hint">Judge it by the measure above, against your other bets. Large is for your biggest few. Not sure? Pick Medium.</span>
           <label class="f" style="margin-top:12px"><span>What has to be true?</span><input type="text" id="fTrue" placeholder="e.g. At least 1 in 6 people cancelling would pause instead"><span class="hint">The assumption that makes this worth it. It becomes what you test.</span></label>
@@ -533,12 +533,12 @@
 
         <fieldset class="group-label stack">
           <legend class="legend">Flags</legend>
-          <label class="check"><input type="checkbox" id="fOneWay">Hard to undo (a one-way door), such as pricing, billing or a public commitment</label>
-          <label class="check"><input type="checkbox" id="fHighRisk">High risk to customers or revenue</label>
+          <label class="check"><input type="checkbox" id="fOneWay">Hard to undo (a one-way door), such as pricing, billing, a contract, a system switch or a public commitment</label>
+          <label class="check"><input type="checkbox" id="fHighRisk">High risk to customers, revenue or compliance</label>
           <label class="f"><span>Guardrail</span><input type="text" id="fGuardrail" placeholder="e.g. Push opt-outs must stay under 1% a week"><span class="hint">The measure that must not get worse. It tells you when to stop.</span></label>
         </fieldset>
 
-        <label class="f group-label"><span>Next step: cheapest test or leanest way to validate it</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
+        <label class="f group-label"><span>Next step: cheapest test, pilot or leanest way to validate it</span><input type="text" id="fTest" placeholder="e.g. Fake-door button in the cancellation flow for 2 weeks"></label>
       </div>
       <div class="dlg-foot">
         <button type="button" id="deleteBtn" class="btn quiet" onclick="deleteBet()">Delete</button>
@@ -600,17 +600,17 @@
       { v: 'gut', label: 'Gut feel: our hunch' },
       { v: 'qual', label: 'Qualitative: interviews, tickets, sales calls' },
       { v: 'analogous', label: 'Worked elsewhere: it worked for others like us' },
-      { v: 'tested', label: 'Tested: our own experiment or data' }
+      { v: 'tested', label: 'Tested: our own pilot, experiment or data' }
     ];
     const EVIDENCE_SHORT = { gut: 'gut feel', qual: 'qualitative', analogous: 'worked elsewhere', tested: 'tested' };
     const evidencePhrase = e => e === 'analogous' ? 'evidence from elsewhere' : `${EVIDENCE_SHORT[e]} evidence`;
     const EVIDENCE_RANK = { gut: 1, qual: 2, analogous: 3, tested: 4 };
     const EFFORT = [
-      { v: 'XS', label: 'XS: under a sprint' },
-      { v: 'S', label: 'S: 1 to 2 sprints' },
-      { v: 'M', label: 'M: 3 to 4 sprints' },
-      { v: 'L', label: 'L: 5 to 8 sprints' },
-      { v: 'XL', label: 'XL: 9 sprints or more' }
+      { v: 'XS', label: 'XS: under 2 weeks' },
+      { v: 'S', label: 'S: 2 to 4 weeks' },
+      { v: 'M', label: 'M: 1 to 2 months' },
+      { v: 'L', label: 'L: 3 to 4 months' },
+      { v: 'XL', label: 'XL: 5 months or more' }
     ];
     const EFFORT_RANK = { XS: 1, S: 2, M: 3, L: 4, XL: 5 };
     const effortSize = e => (e === 'XS' || e === 'S') ? 'small' : (e === 'M' ? 'medium' : 'large');
@@ -830,12 +830,12 @@
       if (effortSize(b.effort) === 'large') why.push(`${b.effort} effort`);
       if (b.oneWay && untested) why.push('hard to undo');
       const joined = why.join(', ').replace(/, ([^,]*)$/, ' and $1');
-      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test or leanest way to validate it?`, a: b.test });
+      if (why.length) list.push({ id: 'test', q: `This is ${joined}. What is the cheapest test, pilot or leanest way to validate it?`, a: b.test });
       if (untested) list.push({ id: 'kill', q: 'What result would make you drop this, and by when?', a: killText(b) });
       if (b.highRisk) list.push({ id: 'guard', q: 'High risk. Which measure must not get worse?', a: b.guardrail });
       const g = groupOf(b);
       if (g === 'hard') list.push({ id: 'why-now', q: 'Small impact for this much effort. Why now, and could it be smaller?' });
-      if (g === 'quick' && b.evidence === 'qual') list.push({ id: 'hidden', q: 'Quick wins often hide work. Has someone who will build it sized it?' });
+      if (g === 'quick' && b.evidence === 'qual') list.push({ id: 'hidden', q: 'Quick wins often hide work. Has someone who will do the work sized it?' });
       if (g === 'fill' && b.impact === 'S' && b.highRisk) list.push({ id: 'fill-risk', q: 'High risk for a small gain. Is it worth it at all?' });
       return list;
     }
@@ -976,7 +976,7 @@
       // Your own: ask for each missing part, with the publisher's answer beside it
       const askFocus = `<div class="ask"><div>
           <h3>Start with what matters</h3>
-          <p class="sec-intro">Who your customers are, what they need, the biggest gaps in your product and your business goals. Siftr uses them to see which bets compete for the same thing.</p>
+          <p class="sec-intro">Who your customers are, what they need, the biggest gaps in what you offer today and your business goals. Siftr uses them to see which bets compete for the same thing.</p>
           <div class="ask-acts"><button type="button" class="btn solid" onclick="toggleFocus('needs')">Write what matters</button>${bets.length ? `<a class="link" href="#betsHeading">Skip to your bets</a>` : `<button type="button" class="link" onclick="openBet()">Skip to your first bet</button>`}</div>
         </div>${exampleBox(exampleFocus())}</div>`;
       const askEos = `<div class="ask"><div>
@@ -1481,7 +1481,7 @@
       { key: 'oneWay', label: 'Hard to undo', aliases: ['hard to undo', 'one way door', 'one-way door', 'irreversible', 'reversibility'] },
       { key: 'highRisk', label: 'High risk', aliases: ['high risk', 'risk', 'risky'] },
       { key: 'guardrail', label: 'Guardrail', aliases: ['guardrail', 'counter metric', 'counter-metric', 'protect'] },
-      { key: 'test', label: 'Next step', aliases: ['next step', 'test', 'experiment', 'validation', 'cheapest test'] },
+      { key: 'test', label: 'Next step', aliases: ['next step', 'test', 'experiment', 'validation', 'cheapest test', 'pilot'] },
       { key: 'mustReason', label: 'Why it is a must', aliases: ['why it is a must', 'must reason', 'reason'] },
       { key: 'mustDeadline', label: 'Deadline', aliases: ['deadline', 'due', 'due date', 'date'] }
     ];
