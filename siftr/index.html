@@ -342,6 +342,7 @@
       option::checkmark { display: none; }
     }
   </style>
+<script src="/assets/analytics.js" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -721,6 +722,9 @@
     }
 
     // SWITCHING between the example and your own
+    // Anonymous usage counts (see /assets/analytics.js). Never pass anything the visitor typed.
+    function track(event, props) { if (window.prioritisedTrack) window.prioritisedTrack(event, props); }
+
     function ownSaved() { try { return readOwn(); } catch (e) { return null; } }
     function startOwn(fromExample) {
       const own = ownSaved();
@@ -735,6 +739,7 @@
       mode = 'own'; pending = null; focusOpen = false;
       render();
       window.scrollTo({ top: 0 });
+      track('siftr_start_own', { from_example: !!fromExample, returning: !fromExample && !!own });
       toast(fromExample ? 'The example is now yours to change' : (bets.length ? 'Back to your bets' : 'Your own Siftr. The example is a click away.'));
     }
     function viewExample() {
@@ -742,6 +747,7 @@
       useExamples();
       render();
       window.scrollTo({ top: 0 });
+      track('siftr_view_example');
     }
     function headAction() { mode === 'example' ? startOwn() : openBet(); }
     const startLabel = () => hasOwnData(ownSaved()) ? 'Back to your bets' : 'Start your own';
@@ -977,6 +983,7 @@
       focus.evenOvers = rows.filter(r => r.left);
       focusOpen = false;
       render();
+      if (mode === 'own') track('siftr_what_matters_saved', { even_overs: evenOvers().length });
       if (mode === 'own' && !bets.length && evenOvers().length) {
         toast('Saved. Now add your bets.');
         $('betsHeading').scrollIntoView({ block: 'start' });
@@ -1182,6 +1189,7 @@
       const w = bets.find(b => b.id === pending.winner), l = bets.find(b => b.id === pending.loser);
       if (groupOf(w) === groupOf(l) && w.order > l.order) [w.order, l.order] = [l.order, w.order];
       pending = null;
+      if (mode === 'own') track('siftr_close_call_settled', { close_calls: eo.decided.length });
       toast('Close call settled');
       render();
     }
@@ -1328,7 +1336,7 @@
     }
 
     async function copyBrief() {
-      try { await navigator.clipboard.writeText(briefMarkdown()); toast('Decision Brief copied as Markdown'); }
+      try { await navigator.clipboard.writeText(briefMarkdown()); toast('Decision Brief copied as Markdown'); track('siftr_brief_copied', { example: mode === 'example', bets: bets.length }); }
       catch (e) { toast('Could not copy. Your browser blocked the clipboard.'); }
     }
 
@@ -1402,6 +1410,7 @@
         dismissed: old ? old.dismissed : []
       };
       if (old) Object.assign(old, rec); else bets.push(rec);
+      if (!old && mode === 'own') track('siftr_bet_added', { bets: bets.length });
       closeBet();
       const where = pileOf(rec) === 'compare' ? groupById(groupOf(rec)).name : { must: 'Must do', find: 'Find out first', park: 'Parked' }[pileOf(rec)];
       toast(`${old ? 'Saved' : 'Added'}. In ${where}.`);
@@ -1599,6 +1608,7 @@
       let order = Math.max(0, ...bets.map(b => b.order || 0));
       ok.forEach(b => { b.order = ++order; bets.push(b); });
       closeImport();
+      track('siftr_import', { bets: ok.length, replaced: $('impReplace').checked });
       toast(`Imported ${ok.length} bet${ok.length === 1 ? '' : 's'}`);
       render();
     }
@@ -1609,6 +1619,7 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'siftr-beta-template.csv';
+      track('siftr_template_downloaded');
       a.click();
       URL.revokeObjectURL(a.href);
     }

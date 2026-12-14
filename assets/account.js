@@ -28,6 +28,11 @@
   var els = {};
 
   // ---------- helpers ----------
+  // Anonymous usage counts (see /assets/analytics.js). Never sends who signed in.
+  function track(event, props) {
+    if (window.prioritisedTrack) window.prioritisedTrack(event, Object.assign({ tool: opts ? opts.tool : null }, props || {}));
+  }
+  var arrivedWithToken = false;
   function $(tag, attrs, kids) {
     var n = document.createElement(tag);
     for (var k in (attrs || {})) {
@@ -82,6 +87,7 @@
         var was = user;
         user = next;
         if (user && (!was || was.id !== user.id)) setTimeout(reconcile, 0);
+        if (user && !was && arrivedWithToken) { arrivedWithToken = false; track('signed_in'); }
         if (!user) { reconciledFor = null; status = 'idle'; }
         renderButton();
         if (opts.onAuthChange && !!was !== !!user) opts.onAuthChange(!!user);
@@ -277,6 +283,7 @@
         g.innerHTML = GOOGLE_SVG + '<span>Continue with Google</span>';
         g.addEventListener('click', function () {
           g.disabled = true; msg.textContent = '';
+          track('sign_in_started', { method: 'google' });
           ready().then(function () {
             return client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
           }).then(function (res) { if (res && res.error) throw res.error; }).catch(function (e) { g.disabled = false; msg.textContent = e.message || 'Something went wrong. Try again.'; });
@@ -295,6 +302,7 @@
         var email = input.value.trim();
         if (!email) return;
         send.disabled = true; msg.textContent = '';
+        track('sign_in_started', { method: 'email' });
         ready().then(function () {
           return client.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectUrl() } });
         }).then(function (res) {
@@ -309,7 +317,7 @@
       });
       box.appendChild(form);
       box.appendChild(msg);
-      box.appendChild($('p', { class: 'pa-muted' }, ['We keep your email and the work you save. Nothing else, and no tracking. Delete it whenever you like. ', $('a', { href: '/privacy/', text: 'Privacy' })]));
+      box.appendChild($('p', { class: 'pa-muted' }, ['We keep your email and the work you save. Nothing else. Delete it whenever you like. ', $('a', { href: '/privacy/', text: 'Privacy' })]));
       setTimeout(function () { input.focus(); }, 0);
     });
   }
@@ -349,6 +357,7 @@
           return client.auth.signOut({ scope: 'local' });
         }).then(function () {
           clearState();
+          track('account_deleted');
           try { localStorage.removeItem('prioritised_sync_siftr'); localStorage.removeItem('prioritised_sync_spottr'); } catch (e) { }
           if (opts.onSignedOut) opts.onSignedOut();
           d.close();
@@ -365,6 +374,7 @@
     toggleMenu(false);
     flush().then(function () { return client.auth.signOut({ scope: 'local' }); }).then(function () {
       clearState();
+      track('signed_out');
       if (opts.onSignedOut) opts.onSignedOut();
       if (opts.toast) opts.toast('Signed out. Your work is still saved to your account.');
     });
@@ -395,7 +405,7 @@
         $('button', { type: 'button', class: 'pa-item danger', text: 'Delete my saved data', on: { click: confirmDelete } })
       ]);
       els.btn.addEventListener('click', function () {
-        if (!user) openSignIn(); else { toggleMenu(); renderButton(); }
+        if (!user) { track('sign_in_opened'); openSignIn(); } else { toggleMenu(); renderButton(); }
       });
       // The button's contents are redrawn on click, so test the event path rather than the (now detached) target.
       document.addEventListener('click', function (e) { if (!els.menu.hidden && e.composedPath().indexOf(wrap) === -1) toggleMenu(false); });
@@ -407,7 +417,7 @@
       renderButton();
       var err = urlError();
       if (err) openSignIn(err);
-      else if (hasToken()) ready().catch(function () { });
+      else if (hasToken()) { arrivedWithToken = true; ready().catch(function () { }); }
     },
     /** Call after every local save with the same value getLocal() would return. */
     saved: function (data) {
