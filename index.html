@@ -129,6 +129,9 @@ section.dark{border-bottom:0}
 header{position:sticky;top:0;z-index:20;background:var(--paper)}
 html{scroll-padding-top:96px}
 .btn{border-radius:8px}
+.hero-art{display:block;width:100%;height:auto}
+@media (min-width:1000px){.hero .wrap>*{grid-column:1/8}.hero .wrap>.hero-art{grid-column:8/-1;grid-row:1/5;align-self:center}.hero h1{max-width:none}}
+@media (max-width:999px){.hero-art{margin-top:40px;max-width:640px}}
 </style>
 <link rel="stylesheet" href="assets/site-nav.css">
 <script src="/assets/analytics.js" defer></script>
@@ -144,6 +147,7 @@ html{scroll-padding-top:96px}
 <p class="lead">Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never quite make the cut.</p>
 <div class="actions"><a class="btn" href="siftr/">Open Siftr</a><a class="btn" href="spottr/">Open Spottr</a><a href="#tools">Which one do I need?</a></div>
 <p class="small">No sign-up needed. Sign in if you want your work on every device.</p>
+<img class="hero-art" src="assets/hero-art.svg" width="696" height="428" decoding="async" alt="A large, tangled cobalt structure for Siftr, linked by a path to a small violet cluster with a target on top for Spottr.">
 </div></section>
 <section id="tools" class="tools"><div class="wrap"><h2>Two tools, two modes</h2><div class="grid">
 <article class="card own"><h3 class="t-siftr">Siftr</h3><figure class="shot"><img src="assets/screens/siftr-trade-off-map.webp" width="1400" height="1094" loading="lazy" decoding="async" alt="Siftr's trade-off map: five example bets placed in Quick wins, Big bets and Contenders by impact against effort, each marked by its evidence and risk."><figcaption>The trade-off map.</figcaption></figure><p>For messy, apples-to-oranges calls. Size your bets side by side, face the awkward questions early and settle close calls with your Even/Overs.</p><ul class="marks"><li><span aria-hidden="true">✓</span>Monthly or quarterly bet-filtering, 6 to 20 bets</li><li><span aria-hidden="true">✓</span>Identify things that are hard to undo</li><li><span aria-hidden="true">✓</span>Aligning leadership on what you won’t do</li></ul><a class="btn" href="siftr/">Open Siftr</a></article>
@@ -181,7 +185,7 @@ html{scroll-padding-top:96px}
   var io2=new IntersectionObserver(function(entries){
     entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
   },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
-  var sel='main .wrap>p,main .wrap>.actions,main .wrap>.section-cta,.prose>p,.grid>article,.stats>p,details';
+  var sel='main .wrap>p,main .wrap>.actions,main .wrap>.section-cta,main .wrap>.hero-art,.prose>p,.grid>article,.stats>p,details';
   document.querySelectorAll(sel).forEach(function(el){
     var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
     var i=sibs.indexOf(el);
