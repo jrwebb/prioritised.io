@@ -1,4 +1,8 @@
-# Code is cheap, attention is scarce: how Siftr rethinks product prioritisation for the AI era
+# Why Siftr: decide what’s worth shipping
+
+Think slow, then ship fast.
+
+### Code is cheap, attention is scarce
 
 For two decades, product prioritisation frameworks were built around a key constraint: engineering hours were scarce and expensive. When you only had four developers for a quarter, every feature had to earn its place.
 
