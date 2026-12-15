@@ -412,7 +412,7 @@
       </div>
       <div id="focusView"></div>
       <form id="focusForm" class="hidden stack" onsubmit="saveFocus(event)">
-        <label class="f"><span>Who are your customers?</span><input type="text" data-focus="users" placeholder="e.g. Digital news subscribers"></label>
+        <label class="f"><span>Who do you serve?</span><input type="text" data-focus="users" placeholder="e.g. customers, colleagues, members"></label>
         <div class="focus-grid">
           <fieldset class="stack"><legend class="legend">Their core needs (up to 3)</legend>
             <input type="text" data-focus="n1" aria-label="Need 1" placeholder="e.g. Feel on top of the news in the time they have">
@@ -1028,7 +1028,7 @@
     // The example's answer (whichever was last viewed), shown beside each empty part. Open on wide screens, one tap away on phones.
     const wide = () => window.matchMedia('(min-width:900px)').matches;
     const exampleBox = (body, title = `How ${ex().who.replace(/^an? /, 'the ')} did it`) => `<details class="example"${wide() ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
-    const exampleFocus = () => `<p><span class="muted">Customers:</span> ${esc(ex().focus.users)}</p>
+    const exampleFocus = () => `<p><span class="muted">Who you serve:</span> ${esc(ex().focus.users)}</p>
       <ul style="margin-top:6px">${['n1', 'g1', 'g2', 'b1', 'b2'].map(k => `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(ex().focus[k])}</li>`).join('')}</ul>`;
     const exampleEos = () => `<ul>${ex().focus.evenOvers.map(e => `<li>${esc(eoText(e))}</li>`).join('')}</ul>`;
     function exampleBet() {
@@ -1063,7 +1063,7 @@
           return `<li><b>${FOCUS_SLOTS[k]}:</b> ${esc(focus[k])} <span class="muted small">(${n} bet${n === 1 ? '' : 's'})</span></li>`;
         }).join('') : '<li class="muted">None yet</li>'}</ul></div>`;
       };
-      const slotsView = `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Customers:</span> ${esc(focus.users)}</p>` : ''}
+      const slotsView = `${focus.users ? `<p style="margin-bottom:16px"><span class="muted">Who you serve:</span> ${esc(focus.users)}</p>` : ''}
           <div class="focus-grid">${col('Needs', ['n1', 'n2', 'n3'])}${col('Gaps', ['g1', 'g2', 'g3'])}${col('Goals', ['b1', 'b2', 'b3'])}</div>`;
       const eoView = `<h3 class="legend" style="margin-top:24px">Your Even/Overs</h3>
         <div class="eo-list">${eos.map(eoBox).join('')}</div>
@@ -1459,7 +1459,7 @@
         md += `## ${title}\n\n${m[k].length ? m[k].map(x => `- **${x.b.name}**. ${x.note}`).join('\n') : 'Nothing here.'}\n\n`;
       });
       if (m.calls.length) md += `## Close calls\n\n${m.calls.map(d => `- **${d.w.name}** before ${d.l.name}${d.reason ? `. ${d.reason}` : ''}${d.by ? ` (Decided by: ${d.by})` : ''}`).join('\n')}\n\n`;
-      if (focusSlots().length) md += `## What matters\n\n${focus.users ? `Customers: ${focus.users}\n\n` : ''}${focusSlots().map(k => `- ${linkLabel(k)}`).join('\n')}\n\n`;
+      if (focusSlots().length) md += `## What matters\n\n${focus.users ? `Who you serve: ${focus.users}\n\n` : ''}${focusSlots().map(k => `- ${linkLabel(k)}`).join('\n')}\n\n`;
       md += `## Detail\n\n`;
       bets.forEach(b => {
         const where = pileOf(b) === 'compare' ? groupById(groupOf(b)).name.replace(/s$/, '') : { must: 'Must do', find: 'Find out first', park: 'Parked' }[pileOf(b)];
