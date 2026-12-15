@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siftr Beta: Decide what to do next</title>
+  <title>Siftr: Decide what to do next</title>
   <style>
     @font-face{font-family:'Inter';src:url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
     :root{--ink:#000;--paper:#fff;--grey:#555;--hair:#ddd;--faded:#e8e8e8;--blue:#1F4FBF;--blue-tint:#C9DFF4;--blue-pale:#EFF6FD;--red:#ff0000;--red-text:#D00000}
@@ -53,13 +53,11 @@
     .crumbs h1{font-size:1.1rem;letter-spacing:-.01em;text-transform:none}
     .crumbs>span[aria-hidden]{color:var(--grey);font-weight:400}
     .app-header .actions .btn{text-transform:none;letter-spacing:0;font-size:.85rem}
-    .beta-tag{align-self:center;font-size:.75rem;font-weight:700;letter-spacing:0;line-height:1.4;color:var(--blue);border:1px solid var(--blue);border-radius:4px;padding:0 6px}
     .actions{display:flex;gap:8px;align-items:center;margin-left:auto}
     @media(max-width:480px){
       .crumbs .tld{display:none}
       .crumbs{gap:6px;font-size:1rem}
       .crumbs h1{font-size:1rem}
-      .beta-tag{font-size:.7rem;padding:0 4px}
       .app-header .wrap{gap:8px}
       .actions .btn.solid{padding:8px 10px}
     }
@@ -79,7 +77,7 @@
     main.wrap{padding-top:48px;padding-bottom:160px}
     main>section{margin-top:48px}
     .tagline{font-size:1.1rem;max-width:62ch}
-    .beta-note{margin-top:12px;font-size:.85rem;color:var(--grey)}
+    .intro-note{margin-top:12px;font-size:.85rem;color:var(--grey)}
 
     /* Section headings: a heavy rule, blue numeral, black heading */
     .sec-head{border-top:4px solid var(--ink);padding-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -376,7 +374,6 @@
         <a href="../">Prioritised<span class="tld">.io</span></a>
         <span aria-hidden="true">/</span>
         <h1>Siftr</h1>
-        <span class="beta-tag">Beta</span>
       </div>
       <div class="actions">
         <span id="account"></span>
@@ -402,7 +399,7 @@
 
   <main class="wrap">
     <p class="tagline">A sounding board for priority calls.<br>Say what matters, size your bets against each other, and let Siftr challenge them before you choose.</p>
-    <p class="beta-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your work saves in this browser, or sign in to use it on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
+    <p class="intro-note">Siftr groups your bets by rules you can read out, asks the awkward questions and helps you settle close calls with Even/Over statements. You make the call. Your work saves in this browser, or sign in to use it on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first</a>.</p>
 
     <div id="intro"></div>
 
@@ -564,10 +561,11 @@
       <p class="muted">Bring in a list from a spreadsheet or backlog export. Your file is read in this browser. Link each bet to a need, gap or goal using the wording from step 1, or write Must do.</p>
       <div>
         <button type="button" class="btn" onclick="downloadTemplate()">Download CSV template</button>
+        <span class="hint">The template has every column Siftr reads. Only Name is needed, so keep the columns you use and delete the rest.</span>
       </div>
       <div class="imp-grid">
         <label class="f"><span>Choose a .csv file</span><input type="file" id="impFile" accept=".csv,text/csv" onchange="importFile(event)"></label>
-        <label class="f"><span>Or paste CSV</span><textarea id="impText" rows="3" oninput="importText(this.value)" placeholder="Name,Why do it,Impact,Effort&#10;Pause subscription,Gap 1,Large,S"></textarea></label>
+        <label class="f"><span>Or paste CSV</span><textarea id="impText" rows="3" oninput="importText(this.value)" placeholder="Name,Why do it,Impact,Effort&#10;1-Click Subscription Pause,Gap 1,Large,S"></textarea></label>
       </div>
       <div id="impMapWrap" class="hidden">
         <h3 style="font-size:.85rem;margin-bottom:8px">Match your columns</h3>
@@ -593,7 +591,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // SIFTR BETA: no scores. Bets are placed by readable rules, challenged, and close calls settled with the team's Even/Overs.
+    // SIFTR: no scores. Bets are placed by readable rules, challenged, and close calls settled with the team's Even/Overs.
     // Stored apart from the alpha so the two versions never touch each other's data.
     const KEYS = { items: 'siftr_beta_items_v1', focus: 'siftr_beta_focus_v1', eo: 'siftr_beta_evenovers_v1', mode: 'siftr_beta_mode_v1' };
     const MAX_BETS = 100;
@@ -630,7 +628,7 @@
 
     const FOCUS_SLOTS = { n1: 'Need 1', n2: 'Need 2', n3: 'Need 3', g1: 'Gap 1', g2: 'Gap 2', g3: 'Gap 3', b1: 'Goal 1', b2: 'Goal 2', b3: 'Goal 3' };
 
-    // The six publishing examples, described the beta way
+    // The six publishing examples, described the new way
     const EXAMPLE_FOCUS = {
       users: 'News readers and subscribers, mostly reading on mobile in spare minutes',
       n1: 'Feel on top of the stories that matter to them in the time they actually have',
@@ -1630,8 +1628,8 @@
     function setImportMap(key, idx) { imp.map[key] = Number(idx); buildImport(); }
 
     // Readers for each value. Anything we cannot read gets a default and a note, never a silent guess.
-    const readImpact = t => { const v = plain(t); return { s: 'S', small: 'S', low: 'S', m: 'M', medium: 'M', med: 'M', l: 'L', large: 'L', high: 'L', big: 'L' }[v] || null; };
-    const readEffort = t => { const v = plain(t); return { xs: 'XS', 'extra small': 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', 'extra large': 'XL' }[v] || null; };
+    const readImpact = t => { const v = plain(String(t || '').split(':')[0]); return { s: 'S', small: 'S', low: 'S', m: 'M', medium: 'M', med: 'M', l: 'L', large: 'L', high: 'L', big: 'L' }[v] || null; };
+    const readEffort = t => { const v = plain(String(t || '').split(':')[0]); return { xs: 'XS', 'extra small': 'XS', s: 'S', small: 'S', m: 'M', medium: 'M', l: 'L', large: 'L', xl: 'XL', 'extra large': 'XL' }[v] || null; };
     function readEvidence(t) {
       const v = plain(t);
       if (!v) return null;
@@ -1724,7 +1722,7 @@
       const csv = [TEMPLATE_HEADERS, ...TEMPLATE_ROWS].map(r => r.map(q).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'siftr-beta-template.csv';
+      a.download = 'siftr-template.csv';
       track('siftr_template_downloaded');
       a.click();
       URL.revokeObjectURL(a.href);
