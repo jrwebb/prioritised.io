@@ -20,7 +20,7 @@
   if (!/(^|\.)prioritised\.io$/.test(location.hostname)) { window.prioritisedTrack = function () { }; return; }
 
   var SECTION = /^\/siftr/.test(location.pathname) ? 'siftr' : /^\/spottr/.test(location.pathname) ? 'spottr' : 'site';
-  var KEEP = /^(utm_[a-z]+|ref)$/;
+  var KEEP = /^(utm_[a-z]+|ref|example)$/;
   function clean(url) {
     try {
       var u = new URL(url);
