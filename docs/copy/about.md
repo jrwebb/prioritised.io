@@ -20,7 +20,7 @@ Prioritised is built by James Webb (links to LinkedIn), a product leader who spe
 He saw first-hand how easily paying customers get shortchanged when teams chase shiny “big bets” at the expense of the core experience. He built two tools to fix that:
 
 - Siftr replaces pseudo-scientific frameworks like RICE with a sounding board that aligns teams around commercial reality and real customer needs.
-- Spottr cuts through internal backlog noise to surface the everyday friction teams have stopped noticing, and shows which fixes actually retain subscribers.
+- Spottr cuts through internal backlog noise to surface the everyday friction that rarely gets a second look, and shows which fixes actually retain subscribers.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome, using the form below.
