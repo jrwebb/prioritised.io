@@ -738,12 +738,31 @@
 
     // Two examples to choose from. The choice is remembered in this browser; the examples are never saved.
     const EXAMPLES = {
-      publisher: { label: 'Digital publisher', who: 'a news publisher', whose: 'the publisher’s', focus: EXAMPLE_FOCUS, bets: EXAMPLE_BETS, sample: 'b102' },
-      services: { label: 'Shared services', who: 'a global shared services centre', whose: 'the shared services centre’s', focus: SERVICES_FOCUS, bets: SERVICES_BETS, sample: 's101' }
+      publisher: { slug: 'digital-publisher', label: 'Digital publisher', who: 'a news publisher', whose: 'the publisher’s', focus: EXAMPLE_FOCUS, bets: EXAMPLE_BETS, sample: 'b102' },
+      services: { slug: 'shared-services', label: 'Shared services', who: 'a global shared services centre', whose: 'the shared services centre’s', focus: SERVICES_FOCUS, bets: SERVICES_BETS, sample: 's101' }
     };
     const EXAMPLE_KEY = 'siftr_beta_example_v1';
     let exampleId = (() => { try { const v = localStorage.getItem(EXAMPLE_KEY); return EXAMPLES[v] ? v : 'publisher'; } catch (e) { return 'publisher'; } })();
     const ex = () => EXAMPLES[exampleId];
+    // Each example has its own link, e.g. /siftr/?example=shared-services. A link shows that example without
+    // touching the visitor's own work or their remembered choices: nothing about it is saved until they act.
+    const exampleFromUrl = (() => {
+      try {
+        const v = (new URLSearchParams(location.search).get('example') || '').toLowerCase();
+        return Object.keys(EXAMPLES).find(id => id === v || EXAMPLES[id].slug === v) || null;
+      } catch (e) { return null; }
+    })();
+    let viaLink = false;   // showing an example because of a link; the saved mode is left as it was
+    let showInUrl = false; // keep the address bar on the example being shown, so it can be copied and shared
+    function syncUrl() {
+      try {
+        const u = new URL(location.href);
+        const want = mode === 'example' && showInUrl ? ex().slug : null;
+        if ((u.searchParams.get('example') || null) === want) return;
+        if (want) u.searchParams.set('example', want); else u.searchParams.delete('example');
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      } catch (e) { /* carry on */ }
+    }
 
     let bets = [], focus = {}, eo = { decided: [], skipped: [] }, pending = null, focusOpen = false;
     // 'example': one of the two examples' six bets, kept in memory only. 'own': the visitor's data, saved in this browser.
@@ -784,6 +803,13 @@
           refreshOldExample();
         } else useExamples();
       } catch (e) { mode = 'example'; useExamples(); }
+      if (exampleFromUrl) {
+        viaLink = mode !== 'example'; showInUrl = true;
+        exampleId = exampleFromUrl; mode = 'example'; useExamples();
+        // analytics.js is deferred, so it is ready by DOMContentLoaded
+        const id = exampleId;
+        document.addEventListener('DOMContentLoaded', () => track('siftr_view_example', { example: id, via: 'link' }));
+      }
     }
     // Visitors who saved an earlier, untouched copy of the example "What matters" get the current one
     const OLD_EXAMPLE_USERS = ['Digital news subscribers', 'Paying digital news subscribers, mostly reading on mobile in spare minutes'];
@@ -800,7 +826,7 @@
     }
     function save() {
       try {
-        localStorage.setItem(KEYS.mode, mode);
+        if (!viaLink) localStorage.setItem(KEYS.mode, mode);
         if (mode !== 'own') return;
         localStorage.setItem(KEYS.items, JSON.stringify(bets));
         localStorage.setItem(KEYS.focus, JSON.stringify(focus));
@@ -824,7 +850,7 @@
       } else {
         bets = []; focus = {}; eo = blankEo();
       }
-      mode = 'own'; pending = null; focusOpen = false;
+      mode = 'own'; viaLink = false; pending = null; focusOpen = false;
       render();
       const next = document.querySelector('.ask.current');
       if (next) next.closest('section').querySelector('h2').scrollIntoView({ block: 'start' });
@@ -834,7 +860,7 @@
     }
     function viewExample(id) {
       const switching = mode === 'example' && id && id !== exampleId;
-      if (id && EXAMPLES[id]) { exampleId = id; try { localStorage.setItem(EXAMPLE_KEY, id); } catch (e) { /* carry on */ } }
+      if (id && EXAMPLES[id]) { exampleId = id; showInUrl = true; try { localStorage.setItem(EXAMPLE_KEY, id); } catch (e) { /* carry on */ } }
       mode = 'example'; pending = null; focusOpen = false;
       useExamples();
       render();
@@ -928,6 +954,7 @@
     // RENDER
     function render() {
       save();
+      syncUrl();
       renderMode();
       renderIntro();
       renderFocus();
@@ -1774,9 +1801,24 @@
     // Optional sign-in: saves your own work (never the example) to your account
     PrioritisedAccount.mount(document.getElementById('account'), {
       tool: 'siftr', toolName: 'Siftr', accent: '#1F4FBF', pale: '#EFF6FD', buttonClass: 'btn', toast,
-      getLocal: () => (mode === 'own' && hasOwnData({ bets, focus, eo })) ? { bets, focus, eo } : null,
+      getLocal: () => {
+        if (mode === 'own') return hasOwnData({ bets, focus, eo }) ? { bets, focus, eo } : null;
+        // Viewing an example from a link: the work saved in this browser still counts as theirs
+        if (showInUrl) { const o = ownSaved(); return hasOwnData(o) ? o : null; }
+        return null;
+      },
       applyRemote: data => {
-        mode = 'own';
+        // Opened from an example link: keep showing it, and put the account's work where "Back to your bets" finds it
+        if (mode === 'example' && showInUrl) {
+          try {
+            localStorage.setItem(KEYS.items, JSON.stringify(data.bets || []));
+            localStorage.setItem(KEYS.focus, JSON.stringify(data.focus || {}));
+            localStorage.setItem(KEYS.eo, JSON.stringify(data.eo || blankEo()));
+            localStorage.setItem(KEYS.mode, 'own');
+          } catch (e) { }
+          viaLink = true; renderIntro(); return;
+        }
+        mode = 'own'; viaLink = false;
         bets = data.bets || []; focus = data.focus || {}; eo = data.eo || blankEo(); pending = null;
         save(); render(); toast('Loaded your saved work');
       },
