@@ -8,14 +8,14 @@ Secondary link: Which one do I need?
 Small print: No sign-up needed. Sign in if you want your work on every device.
 
 ## Two tools, two modes
-Siftr (screenshot caption: The trade-off map.)
+Siftr (screenshot, no caption)
 For messy, apples-to-oranges calls. Size your bets side by side, face the awkward questions early and settle close calls with your Even/Overs.
 - Monthly or quarterly bet-filtering, 6 to 20 bets
 - Identify things that are hard to undo
 - Aligning leadership on what you won’t do
 Button: Open Siftr
 
-Spottr (screenshot caption: The friction matrix. Demo usage numbers are made up.)
+Spottr (screenshot, no caption)
 For the small, unglamorous fixes that quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
 - App store reviews, support tickets and surveys
 - A friction matrix you can drop into a deck
