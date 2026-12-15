@@ -17,6 +17,9 @@ Prioritised counts visits with PostHog, an analytics service, on its servers in 
 ## Feedback you send
 If you use the feedback form in Siftr, Spottr or on the About page, your answer, your note and the page you were on are emailed to James through Resend, an email delivery service. Your email address is included only if you add it, so James can reply. Feedback is kept in James’s inbox and nowhere else. To stop spam, a scrambled form of your internet address, which changes every day, is kept for one day.
 
+## Booking a call
+The About page links to Calendly, a booking service. Nothing from Calendly loads on Prioritised. If you book a call, Calendly handles your details under its own privacy policy.
+
 ## What Prioritised doesn’t do
 No ads, no tracking across other sites, and your data is never sold or shared. Your saved work is only looked at if you ask for help with a problem.
 
