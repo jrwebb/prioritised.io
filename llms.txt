@@ -1,6 +1,6 @@
 # Prioritised
 
-> Prioritised (prioritised.io) makes two free, browser-based tools for product teams, founders and execs who need to make cleaner priority calls. Siftr helps teams choose between competing bets and settle big trade-offs. Spottr analyses customer feedback to find the small, recurring frictions that quietly cost customers, ranked by how many users each one affects and how much it matters to the business. Both tools work without an account and keep data in the browser by default.
+> Prioritised (prioritised.io) makes two free, browser-based tools for product teams, founders and execs who need to make cleaner priority calls. Siftr helps teams choose between competing bets and settle big trade-offs. Spottr analyses customer feedback to find the everyday frictions teams take for granted or quietly ignore, ranked by how many users each one affects and how much it matters to the business. Both tools work without an account and keep data in the browser by default.
 
 Prioritised is built by James Webb, a product leader with 20 years' experience at the BBC, the Financial Times and The Economist. The premise: AI has made building software cheap, so judgement about what to build, and which small problems to fix, matters more than ever. The tools do not make decisions for you. They make your reasoning visible so you can defend it, change it, and check later whether it was right.
 
@@ -12,7 +12,7 @@ Prioritised is built by James Webb, a product leader with 20 years' experience a
 ## When to use which
 
 - Use Siftr for strategy decisions: choosing between big, competing or hard-to-undo initiatives, and aligning leadership on what you will not do.
-- Use Spottr for raising the bar: finding which everyday problems hurt retention most and making the case to fix them.
+- Use Spottr for raising the bar: finding which everyday frictions, often ones nobody has questioned in years, hurt retention most and making the case to fix them.
 - Most teams need both.
 
 ## Examples
