@@ -484,6 +484,9 @@
       <p class="sec-intro">The short version. The Markdown copy adds every bet's detail.</p>
       <div id="brief" class="brief"></div>
     </section>
+
+    <!-- Feedback to James (assets/feedback.js) -->
+    <div data-feedback="siftr"></div>
   </main>
 
   <!-- Add or edit a bet -->
@@ -1765,6 +1768,7 @@
     render();
   </script>
   <script src="/assets/account.js"></script>
+  <script src="/assets/feedback.js" defer></script>
   <script>
     // Optional sign-in: saves your own work (never the example) to your account
     PrioritisedAccount.mount(document.getElementById('account'), {

@@ -1,0 +1,2 @@
+[functions.clever-worker]
+verify_jwt = false
