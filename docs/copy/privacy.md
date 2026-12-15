@@ -14,6 +14,9 @@ Accounts and saved work are held by Supabase, the database and sign-in service P
 ## Visit statistics
 Prioritised counts visits with PostHog, an analytics service, on its servers in the EU. It sets no cookies and stores nothing on your device. It records the pages you view, the site that sent you, your browser, device type and country, and a few actions such as starting your own work in Siftr, uploading to Spottr or signing in. Visitors are counted with a code that changes every day, so your visits can’t be linked over time, and they’re never linked to your account. Nothing you type or upload into Siftr or Spottr is sent.
 
+## Feedback you send
+If you use the feedback form in Siftr, Spottr or on the About page, your answer, your note and the page you were on are emailed to James through Resend, an email delivery service. Your email address is included only if you add it, so James can reply. Feedback is kept in James’s inbox and nowhere else. To stop spam, a scrambled form of your internet address, which changes every day, is kept for one day.
+
 ## What Prioritised doesn’t do
 No ads, no tracking across other sites, and your data is never sold or shared. Your saved work is only looked at if you ask for help with a problem.
 
@@ -24,6 +27,6 @@ Spottr removes names, email addresses, phone numbers and handles from uploads be
 Choose “Delete my saved data” from the account menu in Siftr or Spottr. Your account and everything saved to it are deleted straight away. Signing out clears your work from that device.
 
 ## Contact
-Prioritised is run by James Webb (LinkedIn), who is responsible for your data. Get in touch on LinkedIn with any questions.
+Prioritised is run by James Webb (LinkedIn), who is responsible for your data. Send any questions using the form on the About page.
 
-Last updated 14 December 2026.
+Last updated 15 December 2026.

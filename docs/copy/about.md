@@ -23,5 +23,13 @@ He saw first-hand how easily paying customers get shortchanged when teams chase 
 - Spottr cuts through internal backlog noise to surface the everyday fixes that actually retain subscribers.
 
 ## Try the tools
-Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome on LinkedIn.
+Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome, using the form below.
 Buttons: Open Siftr, Open Spottr
+
+## Get in touch (form)
+Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to James.
+Field: What’s on your mind? (placeholder: A line or two is plenty)
+Field: Email (optional, so James can reply)
+Button: Send
+Note: Only your note and email are sent. Privacy
+Sent: Thanks for the note. James reads every one. Expect a reply within a few days. (last sentence only if an email was left)
