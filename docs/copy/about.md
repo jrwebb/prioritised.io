@@ -26,6 +26,10 @@ He saw first-hand how easily paying customers get shortchanged when teams chase 
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome, using the form below.
 Buttons: Open Siftr, Open Spottr
 
+## Work with James
+James works with product teams and their leaders as a fractional product lead: diagnosing why a team or product is stuck, sharpening how it prioritises, and setting a clear direction. He builds with AI agents himself, so he can show teams where they genuinely save time and where they don’t. Book a call, or tell him what you’re working on using the form below.
+Button (outline): Book a 20-minute intro call (links to https://calendly.com/prioritised)
+
 ## Get in touch (form)
 Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to James.
 Field: What’s on your mind? (placeholder: A line or two is plenty)
