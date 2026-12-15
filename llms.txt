@@ -1,0 +1,38 @@
+# Prioritised
+
+> Prioritised (prioritised.io) makes two free, browser-based tools for product teams, founders and execs who need to make cleaner priority calls. Siftr helps teams choose between competing bets and settle big trade-offs. Spottr analyses customer feedback to find the small, recurring frictions that quietly cost customers, ranked by how many users each one affects and how much it matters to the business. Both tools work without an account and keep data in the browser by default.
+
+Prioritised is built by James Webb, a product leader with 20 years' experience at the BBC, the Financial Times and The Economist. The premise: AI has made building software cheap, so judgement about what to build, and which small problems to fix, matters more than ever. The tools do not make decisions for you. They make your reasoning visible so you can defend it, change it, and check later whether it was right.
+
+## Tools
+
+- [Siftr](https://prioritised.io/siftr/): A sounding board for priority calls between 6 and 20 competing bets, typically in a monthly or quarterly session. You record who you serve, their needs, the gaps in what you offer, your goals and three or four Even/Over statements (explicit trade-offs such as "retention even over acquisition"). For each bet you record the expected change in customer behaviour, relative impact and effort, evidence, the assumption that has to be true, a guardrail metric, and whether it is a one-way door (hard to undo). Siftr plots bets on a trade-off map, groups them by rules you can read out rather than numeric scores, asks challenge questions, settles close calls using your Even/Overs, and produces a Decision Brief you can copy as Markdown. Imports a backlog from CSV (up to 100 bets). It is an alternative to RICE scoring and impact/effort 2×2s. Works beyond software too, for any leader choosing between initiatives such as service improvements or transformation work.
+- [Spottr](https://prioritised.io/spottr/): Turns customer feedback (app store reviews, support tickets, survey comments, imported as CSV) into themes, then ranks each theme by complaint rate rather than volume: complaints divided by the number of people who used that feature. This stops heavily used features from always topping the list. Each theme is then weighted by business impact, set by the team. Results appear as a friction matrix (reach against friction), a priority ranking, an estimate of users likely affected (most unhappy users never complain, so complaints are scaled up by an editable ratio), and monthly trends that show whether a fix worked. Suits about 200 or more pieces of feedback a month. Complements AI feedback-clustering tools by adding the usage denominator and business weighting they lack.
+
+## When to use which
+
+- Use Siftr for strategy decisions: choosing between big, competing or hard-to-undo initiatives, and aligning leadership on what you will not do.
+- Use Spottr for raising the bar: finding which everyday problems hurt retention most and making the case to fix them.
+- Most teams need both.
+
+## Examples
+
+- [Siftr with a digital publisher example](https://prioritised.io/siftr/?example=digital-publisher): six example product bets.
+- [Siftr with a shared services example](https://prioritised.io/siftr/?example=shared-services): bets for a business services leader outside product.
+- [Spottr](https://prioritised.io/spottr/): includes demos built from real App Store reviews of Spotify, BBC Sounds, The New York Times and the Financial Times (usage figures in the demos are made up).
+
+## Guides
+
+- [Why Siftr: decide what's worth shipping](https://prioritised.io/guides/why-siftr/): why prioritisation still matters when code is cheap, how Siftr works, and how it compares with Even/Overs, opportunity solution trees and RICE.
+- [Writing strong Even/Over statements](https://prioritised.io/guides/even-over-statements/): how to write trade-off statements that settle close calls, with examples and a team exercise.
+
+## About
+
+- [FAQs](https://prioritised.io/faqs/): which tool to use, who they are for, data and accounts.
+- [About](https://prioritised.io/about/): purpose, principles and who built it.
+- [Privacy](https://prioritised.io/privacy/): no tracking cookies; optional sign-in (Google or email) only to save work across devices.
+
+## Optional
+
+- Cost: both tools are free.
+- Data: works in the browser with no sign-up. Your data stays in the browser unless you sign in to sync it, or use Spottr's optional AI tagging with your own API key.
