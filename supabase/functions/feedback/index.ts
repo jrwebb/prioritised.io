@@ -1,4 +1,5 @@
 // Prioritised.io feedback: emails a short note from Siftr, Spottr or the About page to James.
+// Deployed in Supabase under the slug "clever-worker" (named before it could be changed), so the site calls /functions/v1/clever-worker.
 // Public on purpose (verify_jwt = false): visitors are not signed in. Protected by an origin check,
 // a hidden honeypot field and a rate limit (public.feedback_allow, see supabase/feedback.sql).
 // Nothing is stored except a daily-changing hash of the sender's IP address, kept for one day.

@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  var ENDPOINT = 'https://fkbkztfuixncadzmospz.supabase.co/functions/v1/feedback';
+  var ENDPOINT = 'https://fkbkztfuixncadzmospz.supabase.co/functions/v1/clever-worker';
   var KEY = 'sb_publishable_WT_X9lelgViZwBUOEs1tcA_fGmmLMwb'; // public key, the same one the site uses
   var TOOLS = {
     siftr: { name: 'Siftr', accent: '#1F4FBF', tint: '#EFF6FD' },
