@@ -27,3 +27,7 @@ footer .foot-nav a:hover{text-decoration:underline;text-decoration-color:var(--b
 :root{--bar-blue:#DCE7F9;--bar-violet:#E8E0F7;--bar-gradient:linear-gradient(90deg,var(--bar-blue),var(--bar-violet))}
 footer{background:var(--bar-gradient);border-top:1px solid var(--ink)}
 .closing{border-bottom:0}
+
+/* Short pages: keep the footer at the bottom of the window, not partway up */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto}
