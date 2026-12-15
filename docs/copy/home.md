@@ -23,7 +23,8 @@ For the small, unglamorous fixes that quietly erode retention. Spottr ranks feed
 Button: Open Spottr
 
 ## Comparison
-Headline: Siftr: built for teams who don’t outsource product judgement
+Headline: Siftr: for teams who don’t outsource judgement
+Intro: Most teams pick from three familiar approaches. Here’s where each one breaks, and what Siftr does instead.
 
 RICE product framework tool
 The flaw: Multiplying three guesses doesn’t create objectivity. It hides wishful thinking behind a decimal point.
