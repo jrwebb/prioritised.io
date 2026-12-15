@@ -5,7 +5,7 @@ Headline: FAQs
 Buttons at end: Open Siftr · Open Spottr
 
 Q: Siftr or Spottr: which do I need?
-A: Siftr is for strategy mode: choosing between competing bets, especially big or hard-to-undo ones. Spottr is for the steady work of raising the bar: finding which small, unglamorous problems are costing you most, and making the case to fix them. Most teams need both.
+A: Siftr is for strategy mode: choosing between competing bets, especially big or hard-to-undo ones. Spottr is for the steady work of raising the bar: finding which parts of the everyday experience, often ones nobody has questioned in years, are costing you most, and making the case to fix them. Most teams need both.
 
 Q: When AI lets us ship working code in hours, why bother prioritising at all?
 A: Putting a thing live still consumes user attention, adds UI clutter, creates long-term maintenance drag, and ties up weeks of live traffic while you wait to see if engagement or retention moved. Oh, and then there's the token count. Siftr helps you filter out low-signal noise before it reaches production.

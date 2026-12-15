@@ -2,7 +2,7 @@
 
 ## Hero
 Headline: When AI makes building cheap, judgement becomes everything.
-Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr guards against the bloat by settling the big trade-offs. Spottr tackles the small things, finding the fixes that never quite make the cut.
+Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to stop looking at what’s already there. Siftr guards against the bloat by settling the big trade-offs. Spottr looks again at what you take for granted.
 Buttons: Open Siftr, Open Spottr
 Secondary link: Which one do I need?
 Small print: No sign-up needed. Sign in if you want your work on every device.
@@ -16,7 +16,7 @@ For messy, apples-to-oranges calls. Size your bets side by side, face the awkwar
 Button: Open Siftr
 
 Spottr (screenshot, no caption)
-For the small, unglamorous fixes that quietly erode retention. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
+For the everyday parts of your product nobody questions any more. Spottr ranks feedback by complaints per active user, showing what to fix first and proving it’s worth the sprint.
 - App store reviews, support tickets and surveys
 - A friction matrix you can drop into a deck
 - Monthly trends to prove a fix worked
@@ -49,7 +49,7 @@ Button: Open Siftr
 
 ## Micro-frictions (Spottr)
 Headline: Death by a thousand micro-frictions
-Customers rarely cancel over one big failure. They leave over lots of small ones: a clunky menu, a log-in that keeps timing out. None is a crisis, so none gets prioritised, until the service no longer feels worth the hassle.
+Customers rarely cancel over one big failure. They leave over lots of small ones: a clunky menu, a log-in that keeps timing out. None is a crisis, so nobody looks twice, until the service no longer feels worth the hassle.
 - 96% of customers who have a high-effort service interaction become more disloyal, against 9% after a low-effort one. (Gartner (CEB), The Effortless Experience research)
 - 32% of customers would stop doing business with a brand they love after one bad experience. (PwC, Experience is everything, 2018)
 
