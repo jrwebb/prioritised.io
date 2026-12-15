@@ -1,7 +1,7 @@
 # About page copy (/about/)
 
 Headline: About Prioritised
-Lead: Prioritised makes tools for product teams, founders and execs searching for cleaner priority calls on the work that gets done.
+Lead: Prioritised makes tools for product teams, founders and execs searching for cleaner priority calls on the work ahead.
 
 ## What it’s for
 AI has made building cheap. Deciding what deserves to be built, and which small problems to fix, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.

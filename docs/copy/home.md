@@ -2,7 +2,7 @@
 
 ## Hero
 Headline: When AI makes building cheap, judgement becomes everything.
-Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr is for the big trade-offs. Spottr finds the fixes that never quite make the cut.
+Subhead: Any team can now put a feature live in an afternoon. That makes it easy to bloat your product, and easier still to leave the small things broken. Siftr guards against the bloat by settling the big trade-offs. Spottr tackles the small things, finding the fixes that never quite make the cut.
 Buttons: Open Siftr, Open Spottr
 Secondary link: Which one do I need?
 Small print: No sign-up needed. Sign in if you want your work on every device.
