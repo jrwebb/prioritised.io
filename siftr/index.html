@@ -90,6 +90,9 @@
     main>section{margin-top:48px}
     .tagline{font-size:1.1rem;max-width:62ch}
     .intro-note{margin-top:12px;font-size:.85rem;color:var(--grey)}
+    .intro-art{display:flex;align-items:center;gap:32px}
+    .intro-art img{flex:none;width:150px;height:auto}
+    @media (max-width:640px){.intro-art{flex-direction:column;align-items:flex-start;gap:12px}.intro-art img{width:120px}}
 
     /* Section headings: a heavy rule, blue numeral, black heading */
     .sec-head{border-top:4px solid var(--ink);background:linear-gradient(90deg,#ececec 0%,#fff 70%);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -410,9 +413,14 @@
   </header>
 
   <main class="wrap">
-    <p class="tagline">A sounding board for priority calls.<br>Say what matters, size your bets against each other, and let Siftr challenge your assumptions before you choose.</p>
-    <p class="intro-note">Siftr groups your bets by rules you can actually read, asks the awkward questions, and helps you settle close calls with Even/Over statements. You make the final decision.</p>
-    <p class="intro-note">Your work saves right in this browser, or sign in to use Siftr on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first.</a></p>
+    <div class="intro-art">
+      <img src="/assets/siftr-art.svg" width="427" height="371" alt="" decoding="async">
+      <div>
+      <p class="tagline">A sounding board for priority calls.<br>Say what matters, size your bets against each other, and let Siftr challenge your assumptions before you choose.</p>
+      <p class="intro-note">Siftr groups your bets by rules you can actually read, asks the awkward questions, and helps you settle close calls with Even/Over statements. You make the final decision.</p>
+      <p class="intro-note">Your work saves right in this browser, or sign in to use Siftr on any device.<br>Never tried Even/Overs? <a class="link" href="/guides/even-over-statements/">Read the guidance first.</a></p>
+      </div>
+    </div>
 
     <div id="intro"></div>
 
