@@ -1,7 +1,7 @@
 # About page copy (/about/)
 
 Headline: About Prioritised
-Lead: Prioritised makes tools for product teams, founders and execs searching for cleaner priority calls on the work that gets done.
+Lead: Prioritised makes tools for product teams, founders and execs searching for cleaner priority calls on the work ahead.
 
 ## What it’s for
 AI has made building cheap. Deciding what deserves to be built, and which small problems to fix, hasn’t got any easier. If anything, the pace adds to the chaos: when anything can be built, everything comes back onto the table.
@@ -28,7 +28,7 @@ Buttons: Open Siftr, Open Spottr
 
 ## Work with James
 James works with product teams and their leaders as a fractional product lead: diagnosing why a team or product is stuck, sharpening how it prioritises, and setting a clear direction. He builds with AI agents himself, so he can show teams where they genuinely save time and where they don’t. Book a call, or tell him what you’re working on using the form below.
-Button (outline): Book a 20-minute intro call (links to https://calendly.com/prioritised)
+Button (outline): Book a 30-minute intro call (links to https://calendly.com/prioritised)
 
 ## Get in touch (form)
 Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to James.
