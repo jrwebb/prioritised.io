@@ -40,6 +40,6 @@ Reference: https://aesthetic.fyi/swiss-design/
 
 ## Navigation
 - Site header (homepage, Guides, FAQs, About): wordmark, then Siftr, Spottr, Guides, FAQs, About. Current page underlined in blue. On phones under 720px the links fold into a burger menu (`assets/site-nav.css`, `assets/site-nav.js`); without scripting they show inline.
-- Footer repeats the links, then the "Built by" credit.
+- Footer repeats the links. No personal credit line (removed Dec 2026).
 - Tool burger menus start with the site links (Prioritised home, the other tool, Guides, FAQs), then the tool's own actions.
 - Guides live at `/guides/<slug>/`. `/why/` and the old `/articles/` paths forward to `/guides/`.
