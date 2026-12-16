@@ -12,7 +12,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - On phones everything becomes one column.
 
 ## Type
-- Inter only, self-hosted in `assets/fonts/`. No monospace or second face. Numbers use tabular figures.
+- Two faces, both free (SIL Open Font License) and self-hosted in `assets/fonts/`: Albert Sans for headings (h1 to h4) and the Prioritised.io wordmark, Inter for everything else (body, buttons, labels, tables, charts). Chosen Dec 2026 because Inter alone read as generic. No monospace. Numbers use tabular figures.
 - Two weights: 400 and 700. Hierarchy comes from weight and size.
 - Headings (h1, h2, most h3): sentence case, tight letter-spacing (0 to -0.02em).
 - Page titles (h1, every site page, Dec 2026, James): `clamp(1.7rem, 3.3vw, 2.5rem)`, so 2.5rem (40px) on desktop and 1.7rem (27px) on phones, growing between about 820px and 1210px wide. Phones stay a step above h2 (`clamp(1.35rem, 2.6vw, 2rem)`), at the same ratio as desktop. The tools' header titles are h1s too but stay small (1.1rem).
