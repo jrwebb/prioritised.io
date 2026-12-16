@@ -170,6 +170,8 @@
     /* What matters */
     .focus-grid{display:grid;grid-template-columns:1fr;gap:24px}
     @media(min-width:900px){.focus-grid{grid-template-columns:repeat(3,1fr)}}
+    /* Keeps the three columns of boxes level while a label wraps (about 900px to 1150px wide) */
+    @media(min-width:900px) and (max-width:1179px){.focus-grid .legend{min-height:3em}}
     .focus-list{list-style:none;margin:0;padding:0}
     .focus-list li{padding:8px 0;border-top:1px solid var(--hair);font-size:.9rem}
     .focus-list b{font-weight:700}
@@ -465,7 +467,7 @@
             <input type="text" data-focus="n2" aria-label="Need 2">
             <input type="text" data-focus="n3" aria-label="Need 3">
           </fieldset>
-          <fieldset class="stack"><legend class="legend">Biggest gaps in what you offer today (up to 3)</legend>
+          <fieldset class="stack"><legend class="legend">Key gaps in what you offer today (up to 3)</legend>
             <input type="text" data-focus="g1" aria-label="Gap 1" placeholder="e.g. Cancelling is the only option when life gets busy">
             <input type="text" data-focus="g2" aria-label="Gap 2">
             <input type="text" data-focus="g3" aria-label="Gap 3">
