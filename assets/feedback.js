@@ -109,12 +109,12 @@
       form.appendChild($('label', { 'for': id + 'e' }, ['Email ', $('span', { text: '(optional, if you’d like a reply)' })]));
     } else {
       inner.appendChild($('h2', { id: id + 'h', text: 'Get in touch' }));
-      inner.appendChild($('p', { text: 'Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to James.' }));
+      inner.appendChild($('p', { text: 'Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to me.' }));
       note.setAttribute('placeholder', 'A line or two is plenty');
       send.textContent = 'Send';
       form.appendChild($('label', { 'for': id + 'q', text: 'What’s on your mind?' }));
       form.appendChild(note);
-      form.appendChild($('label', { 'for': id + 'e' }, ['Email ', $('span', { text: '(optional, so James can reply)' })]));
+      form.appendChild($('label', { 'for': id + 'e' }, ['Email ', $('span', { text: '(optional, so I can reply)' })]));
     }
     form.appendChild(email);
     form.appendChild($('div', { 'class': 'pf-hp', 'aria-hidden': 'true' }, [$('label', {}, ['Leave this empty ', hp])]));
@@ -145,7 +145,7 @@
           inner.innerHTML = '';
           var h = $('h2', { id: id + 'h', text: 'Thanks for the note', tabindex: '-1' });
           inner.appendChild(h);
-          inner.appendChild($('p', { text: (tool.name ? 'James, who built ' + tool.name + ', reads' : 'James reads') + ' every one.' + (mail ? ' Expect a reply within a few days.' : '') }));
+          inner.appendChild($('p', { text: (tool.name ? 'James, who built ' + tool.name + ', reads' : 'I read') + ' every one.' + (mail ? ' Expect a reply within a few days.' : '') }));
           h.focus({ preventScroll: true });
           return;
         }
