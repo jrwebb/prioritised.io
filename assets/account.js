@@ -426,6 +426,16 @@
       clearTimeout(timer);
       timer = setTimeout(function () { timer = null; var d = queued; queued = null; upload(d); }, 1500);
     },
-    isSignedIn: function () { return !!user; }
+    isSignedIn: function () { return !!user; },
+    /** The signed-in person's id, or null. */
+    userId: function () { return user ? user.id : null; },
+    /** A fresh sign-in token for calling Prioritised's own server functions, or null when signed out. */
+    accessToken: function () {
+      if (!user) return Promise.resolve(null);
+      return ready().then(function (c) { return c.auth.getSession(); })
+        .then(function (r) { return r.data && r.data.session ? r.data.session.access_token : null; });
+    },
+    /** Opens the sign-in dialog, e.g. from a feature that needs an account. */
+    signIn: function (via) { track('sign_in_opened', via ? { via: via } : null); openSignIn(); }
   };
 })();

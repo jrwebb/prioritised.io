@@ -11,6 +11,9 @@ Prioritised keeps your email address, how you signed in, and the Siftr and Spott
 
 Accounts and saved work are held by Supabase, the database and sign-in service Prioritised uses, in London. If you sign in with Google, Google confirms who you are and shares your name and email address. Prioritised uses them only to sign you in and show which account you’re using. Sign-in links are sent by an email delivery service.
 
+## Suggestions from Claude
+If you’re signed in and choose “Suggest some with Claude” in Siftr, what you’ve written in step 1 (who you serve, needs, gaps, goals, your Even/Overs and any decision you add that your team got stuck on) goes through Prioritised’s server to Anthropic, which makes Claude, so Claude can suggest Even/Overs. Nothing is sent unless you press the button. Prioritised doesn’t keep that text. It only counts how often each account uses suggestions, to apply the daily and monthly limits. Anthropic doesn’t use it to train its models and deletes it within 30 days, unless it’s flagged as breaking Anthropic’s usage policy.
+
 ## Visit statistics
 Prioritised counts visits with PostHog, an analytics service, on its servers in the EU. It sets no cookies and stores nothing on your device. It records the pages you view, the site that sent you, your browser, device type and country, and a few actions such as starting your own work in Siftr, uploading to Spottr or signing in. Visitors are counted with a code that changes every day, so your visits can’t be linked over time, and they’re never linked to your account. Nothing you type or upload into Siftr or Spottr is sent.
 
@@ -32,4 +35,4 @@ Choose “Delete my saved data” from the account menu in Siftr or Spottr. Your
 ## Contact
 Prioritised is run by James Webb (LinkedIn), who is responsible for your data. Send any questions using the form on the About page.
 
-Last updated 15 December 2026.
+Last updated 16 December 2026.

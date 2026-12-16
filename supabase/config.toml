@@ -1,2 +1,5 @@
 [functions.clever-worker]
 verify_jwt = false
+
+[functions.even-overs]
+verify_jwt = false
