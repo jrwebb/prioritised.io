@@ -15,25 +15,25 @@ Prioritised invites you to step back and think harder about what you take forwar
 - Your data stays yours. No tracking cookies, and no account needed. Sign in only if you want to save across devices, and delete it all whenever you like.
 
 ## Who’s behind it
-Prioritised is built by James Webb (links to LinkedIn), a product leader who spent 20 years scaling subscription, edtech and consumer products to millions of users at the BBC, the Financial Times and The Economist.
+I’m James Webb (links to LinkedIn). I’ve spent the past 20 years working on digital products at the BBC, the Financial Times, and The Economist, and I’ve made plenty of messy priority calls along the way.
 
-He saw first-hand how easily paying customers get shortchanged when teams chase shiny “big bets” at the expense of the core experience. He built two tools to fix that:
+Again and again, I saw how hard it is to balance exciting new initiatives against fixing the everyday, unglamorous things that quietly erode customer trust. Prioritised is my attempt to make those trade-offs a little clearer, through two small tools:
 
-- Siftr replaces pseudo-scientific frameworks like RICE with a sounding board that aligns teams around commercial reality and real customer needs.
-- Spottr cuts through internal backlog noise to surface the everyday friction that rarely gets a second look, and shows which fixes actually retain subscribers.
+- Siftr gives teams a structured sounding board to test big ideas against commercial reality, rather than relying on arbitrary RICE scores.
+- Spottr helps surface the recurring user friction buried in support tickets and backlogs, so you can see which fixes actually keep customers paying.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome, using the form below.
 Buttons: Open Siftr, Open Spottr
 
-## Work with James
-James works with product teams and their leaders as a fractional product lead: diagnosing why a team or product is stuck, sharpening how it prioritises, and setting a clear direction. He builds with AI agents himself, so he can show teams where they genuinely save time and where they don’t. Book a call, or tell him what you’re working on using the form below.
+## Work with me
+I work with product teams and their leaders as a fractional product lead: diagnosing why a team or product is stuck, sharpening how it prioritises, and setting a clear direction. I build with AI agents myself, so I can show teams where they genuinely save time and where they don’t. Book a call, or tell me what you’re working on using the form below.
 Button (outline): Book a 30-minute intro call (links to https://calendly.com/prioritised)
 
 ## Get in touch (form)
-Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to James.
+Ideas, bugs, or a priority call you’d like a second opinion on. Your note goes straight to me.
 Field: What’s on your mind? (placeholder: A line or two is plenty)
-Field: Email (optional, so James can reply)
+Field: Email (optional, so I can reply)
 Button: Send
 Note: Only your note and email are sent. Privacy
-Sent: Thanks for the note. James reads every one. Expect a reply within a few days. (last sentence only if an email was left)
+Sent: Thanks for the note. I read every one. Expect a reply within a few days. (last sentence only if an email was left)
