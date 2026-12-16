@@ -211,10 +211,17 @@
     .caution strong{color:var(--red-text)}
 
     /* Bets */
-    .group{margin-top:32px}
-    .group-head{border-top:1px solid var(--ink);padding-top:10px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
-    .group-head h3{font-size:.85rem}
-    .group-advice{font-size:.9rem;max-width:70ch}
+    .group{margin-top:48px;scroll-margin-top:110px}
+    @media(max-width:719px){.group{scroll-margin-top:130px}}
+    .group-head{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:4px}
+    .group-head h3{font-size:1.35rem;text-transform:none;letter-spacing:-.015em;line-height:1.25}
+    .group-head .cnt{color:var(--blue);margin-left:8px}
+    .group-advice{font-size:.9rem;max-width:70ch;color:var(--grey)}
+    .group-advice b{color:var(--ink)}
+    .group-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+    .group-jump a{border:1px solid var(--hair);border-radius:999px;padding:4px 12px;font-size:.85rem;color:var(--ink);text-decoration:none}
+    .group-jump a:hover{border-color:var(--ink)}
+    .group-jump a b{color:var(--blue);margin-left:6px}
     .bets{list-style:none;margin:0;padding:0}
     .bet{border-top:1px solid var(--hair);padding:16px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
     .bet-main{min-width:0}
@@ -1401,19 +1408,24 @@
     function renderBets() {
       const list = compareBets();
       let html = '';
+      const jumps = [];
+      const head = (id, title, n) => {
+        jumps.push(`<a href="#grp-${id}">${title}<b>${n}</b></a>`);
+        return `<div class="group-head"><h3>${title}<span class="cnt">${n}</span></h3></div>`;
+      };
       GROUPS.forEach(g => {
         const items = list.filter(b => groupOf(b) === g.id);
         if (!items.length) return;
-        html += `<div class="group">
-          <div class="group-head"><h3>${g.name} (${items.length})</h3><span class="muted small">${g.rule}</span></div>
-          <p class="group-advice">${g.advice}</p>
+        html += `<div class="group" id="grp-${g.id}">
+          ${head(g.id, g.name, items.length)}
+          <p class="group-advice"><b>${g.rule}.</b> ${g.advice}</p>
           <div class="bet-cols bet-colhead" aria-hidden="true"><span></span><span>Bet</span><span>If it works</span><span>Impact</span><span>Effort</span><span>Evidence</span><span></span></div>
           <ul class="bets list">${items.map(betRow).join('')}</ul>
         </div>`;
       });
 
-      const pile = (title, intro, items, detail) => items.length ? `<div class="group pile">
-          <div class="group-head"><h3>${title} (${items.length})</h3></div>
+      const pile = (title, intro, items, detail) => items.length ? `<div class="group pile" id="grp-${title.toLowerCase().replace(/ /g, '-')}">
+          ${head(title.toLowerCase().replace(/ /g, '-'), title, items.length)}
           <p class="group-advice">${intro}</p>
           <ul class="bets">${items.map(b => `<li class="bet"><div class="bet-main">
             <button type="button" class="bet-name" onclick="openBet('${b.id}')">${esc(b.name)}</button>${detail(b)}</div></li>`).join('')}</ul>
@@ -1427,6 +1439,7 @@
         b => `<p class="placement" style="color:var(--red-text)">Missing: ${unknowns(b).join(', ')}.</p>${betFacts(b)}${betFlags(b)}`);
       html += pile('Parked', 'These serve none of your needs, gaps or goals. Bring one back by linking it.',
         p('park'), b => betFacts(b));
+      if (jumps.length > 1) html = `<nav class="group-jump" aria-label="Bet groups">${jumps.join('')}</nav>` + html;
 
       if (mode === 'own' && bets.length < MIN_BETS) {
         const more = MIN_BETS - bets.length;
