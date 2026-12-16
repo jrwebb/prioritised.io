@@ -25,7 +25,7 @@ Again and again, I saw how hard it is to balance exciting new initiatives agains
 - Spottr helps surface the recurring user friction buried in support tickets and backlogs, so you can see which fixes actually keep customers paying.
 
 ## Where it fits
-Neither tool replaces the product practices that already work well. Continuous discovery, user research and opportunity solution trees help teams find the problems worth solving and the ways to solve them. OKRs set the outcomes to aim for, and roadmaps share the direction. Siftr picks up where those leave off, when there are more good options than capacity and the big trade-offs need settling. Spottr sits alongside research, adding the steady signal in complaint data that shows where the everyday basics are letting people down.
+Neither tool replaces the product practices that already work well. Product strategy sets the direction, and continuous discovery, often mapped as an opportunity solution tree, finds the problems worth solving and the ways to solve them. Siftr picks up when that leaves more good options than capacity, and the big trade-offs need settling. Spottr sits alongside user research, usability testing and product analytics. Run every quarter or six months, it’s a quick sanity check on what complaint data says about the everyday basics.
 
 ## Try the tools
 Both are free, need no sign-up and take about 30 seconds to try with the built-in examples. Feedback is welcome, using the form below.
