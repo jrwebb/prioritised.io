@@ -10,6 +10,10 @@
  *   so sign-in tokens in the address bar never leave the browser.
  *
  * Use: window.prioritisedTrack('event_name', { count: 3 }). Safe to call if PostHog is blocked.
+ *
+ * Opt-out for the site owner's own devices: open any page with ?internal=1 and this browser stops
+ * sending analytics (PostHog isn't even loaded). ?internal=0 turns it back on. The switch is a single
+ * localStorage entry, 'prioritised_internal', that only exists on browsers that asked for it.
  */
 (function () {
   'use strict';
@@ -18,6 +22,21 @@
 
   // Only count the real site. Local previews and forks send nothing.
   if (!/(^|\.)prioritised\.io$/.test(location.hostname)) { window.prioritisedTrack = function () { }; return; }
+
+  // Owner opt-out: ?internal=1 switches this browser off, ?internal=0 switches it back on.
+  var INTERNAL = 'prioritised_internal';
+  var internal = false;
+  try {
+    var flag = new URLSearchParams(location.search).get('internal');
+    if (flag === '1') localStorage.setItem(INTERNAL, '1');
+    else if (flag === '0') localStorage.removeItem(INTERNAL);
+    internal = localStorage.getItem(INTERNAL) === '1';
+  } catch (e) { /* storage blocked: carry on counting */ }
+  if (internal) {
+    window.prioritisedTrack = function () { };
+    if (window.console) console.info('Prioritised analytics is off in this browser. Visit with ?internal=0 to turn it back on.');
+    return;
+  }
 
   var SECTION = /^\/siftr/.test(location.pathname) ? 'siftr' : /^\/spottr/.test(location.pathname) ? 'spottr' : 'site';
   var KEEP = /^(utm_[a-z]+|ref|example)$/;
