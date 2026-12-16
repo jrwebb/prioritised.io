@@ -265,25 +265,26 @@
       .details dd{margin-bottom:6px}
     }
 
-    /* Suggestions from Claude, inside the Even/Overs form */
+    /* Suggestions from Claude, inside the Even/Overs form. Warm clay and off-white, so Claude's suggestions stand apart from your own cobalt rows (a nod to Claude, not its exact palette) */
     .ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 4px}
     .ai-note{font-size:.78rem;color:var(--grey)}
-    .ai-panel{border-left:4px solid var(--blue);background:var(--blue-pale);padding:12px 16px;margin:4px 0 12px}
+    .ai-panel{border-left:4px solid #C2613F;background:#FAF6F0;padding:12px 16px;margin:4px 0 12px}
     .ai-panel p{margin:0 0 8px;font-size:.85rem}
     .ai-head{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
     .ai-panel .f{margin:4px 0 12px}
     .ai-panel textarea{min-height:0;background:var(--paper)}
-    .ai-nudge{border-left:2px solid var(--ink);padding-left:8px}
-    .ai-item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start;padding:10px 0;border-top:1px solid var(--blue-tint)}
+    .ai-panel .even-over{background:var(--ink)}
+    .ai-nudge{border-left:2px solid #C2613F;padding-left:8px}
+    .ai-item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start;padding:10px 0;border-top:1px solid #EADCCB}
     .ai-item:first-of-type{border-top:0}
     .ai-eo{font-size:.92rem}.ai-eo strong{font-weight:700}
     .ai-why{grid-column:1;font-size:.8rem;color:var(--grey)}
     .ai-item .btn{grid-row:1/span 2;grid-column:2;align-self:center}
     .ai-item.used .ai-eo,.ai-item.used .ai-why,.ai-item.used .btn{opacity:.5}
-    .ai-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;border-top:1px solid var(--blue-tint);padding-top:10px;font-size:.78rem;color:var(--grey)}
+    .ai-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;border-top:1px solid #EADCCB;padding-top:10px;font-size:.78rem;color:var(--grey)}
     .ai-acts{display:flex;gap:8px;flex-wrap:wrap}
     .ai-wait{display:flex;align-items:center;gap:10px;font-size:.85rem}
-    .ai-wait::before{content:"";width:14px;height:14px;border:2px solid var(--blue-tint);border-top-color:var(--blue);border-radius:50%;animation:aispin 1s linear infinite}
+    .ai-wait::before{content:"";width:14px;height:14px;border:2px solid #EADCCB;border-top-color:#C2613F;border-radius:50%;animation:aispin 1s linear infinite}
     @keyframes aispin{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){.ai-wait::before{animation:none}}
     @media(max-width:639px){.ai-item{grid-template-columns:1fr}.ai-item .btn{grid-row:auto;grid-column:1;justify-self:start;margin-top:4px}}
