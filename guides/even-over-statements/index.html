@@ -94,12 +94,11 @@ footer .mark{font-weight:700;margin-bottom:8px}
 .shot img{display:block;width:100%;height:auto;border:1px solid var(--hair)}
 .shot figcaption{color:var(--grey);font-size:.85rem;margin-top:8px}
 .shot.wide{margin:48px 0 0;max-width:880px}
-/* Headings and copy blocks fade and rise into place on scroll */
+/* Headings, copy and illustrations fade and rise into place on scroll, in reading order (assets/reveal.js) */
 :root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
 .js .reveal{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
 .js .reveal.in{opacity:1;transform:none}
 .js .reveal:not(h1):not(h2){--rise:24px}
-.js .hero .reveal{transition-delay:.25s}
 @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.btn{transition:none}.btn:active{transform:none}}
 @media(max-width:800px){
 header .wrap>nav{gap:16px}
@@ -233,32 +232,7 @@ html{scroll-padding-top:96px}
 </div></section>
 </main>
 <footer><div class="wrap"><p class="mark">Prioritised.io</p><nav class="foot-nav" aria-label="Footer"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/guides/">Guides</a><a href="/faqs/">FAQs</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div></footer>
-<script>
-(function(){
-  if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        e.target.classList.add('in');
-        var wrap=e.target.closest('section .wrap');
-        if(wrap){wrap.classList.add('in');}
-        io.unobserve(e.target);
-      }
-    });
-  },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
-  document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
-  var io2=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
-  },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
-  var sel='main .wrap>p,main .wrap>.actions,main .wrap>.section-cta,.prose>p,.grid>article,.stats>p,details';
-  document.querySelectorAll(sel).forEach(function(el){
-    var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
-    var i=sibs.indexOf(el);
-    el.style.transitionDelay=(el.closest('.hero')?0.4:0)+Math.min(i,5)*0.08+'s';
-    el.classList.add('reveal');io2.observe(el);
-  });
-})();
-</script>
+<script src="../../assets/reveal.js"></script>
 <script src="../../assets/site-nav.js" defer></script>
 </body>
 </html>

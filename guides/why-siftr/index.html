@@ -52,10 +52,9 @@ code{font:inherit;font-weight:700}
 .hero .wrap>*{grid-column:1/-1}
 .hero h1{max-width:14ch}
 
-/* Headings and copy blocks fade and rise into place on scroll */
+/* Headings, copy and illustrations fade and rise into place on scroll, in reading order (assets/reveal.js) */
 :root{--rise:40px;--rise-time:1.2s;--rise-curve:cubic-bezier(.19,1,.22,1)}
 .js .reveal{opacity:0;transform:translateY(var(--rise));transition:opacity var(--rise-time) var(--rise-curve),transform var(--rise-time) var(--rise-curve)}
-.js .hero .reveal{transition-delay:.25s}
 .js .reveal.in{opacity:1;transform:none}
 .js .reveal:not(h1):not(h2){--rise:24px}
 .prose p,.sub,.steps p{text-wrap:pretty}
@@ -213,32 +212,7 @@ html{scroll-padding-top:96px}
 
 </main>
 <footer><div class="wrap"><p class="mark">Prioritised.io</p><nav class="foot-nav" aria-label="Footer"><a href="/siftr/">Siftr</a><a href="/spottr/">Spottr</a><a href="/guides/">Guides</a><a href="/faqs/">FAQs</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav></div></footer>
-<script>
-(function(){
-  if(!('IntersectionObserver' in window)){document.documentElement.classList.remove('js');return;}
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        e.target.classList.add('in');
-        var wrap=e.target.closest('section .wrap');
-        if(wrap){wrap.classList.add('in');}
-        io.unobserve(e.target);
-      }
-    });
-  },{threshold:0.5,rootMargin:'0px 0px -20% 0px'});
-  document.querySelectorAll('h1,h2').forEach(function(h){h.classList.add('reveal');io.observe(h);});
-  var io2=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}});
-  },{threshold:0.15,rootMargin:'0px 0px -10% 0px'});
-  var sel='section .wrap>p,.prose>p,.steps>li,.cmp-wrap,.when>div';
-  document.querySelectorAll(sel).forEach(function(el){
-    var sibs=Array.prototype.filter.call(el.parentNode.children,function(c){return c.matches(sel);});
-    var i=sibs.indexOf(el);
-    el.style.transitionDelay=(el.closest('.hero')?0.4:0)+Math.min(i,5)*0.08+'s';
-    el.classList.add('reveal');io2.observe(el);
-  });
-})();
-</script>
+<script src="../../assets/reveal.js"></script>
 <script src="../../assets/site-nav.js" defer></script>
 </body>
 </html>
