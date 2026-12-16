@@ -38,6 +38,7 @@ Reference: https://aesthetic.fyi/swiss-design/
 - Scroll reveal (site pages only, not the tools; `assets/reveal.js`): headings, copy and illustrations fade and rise into place in reading order. Each section starts with its heading, then the text under it one step apart (0.12s); illustrations arrive with their heading, or on their own when stacked further down on phones. Text never appears before its heading. With reduced motion turned on, everything shows at once.
 - Feedback form (Dec 2026): the last thing in Siftr and Spottr, and on About (#contact). Black rule above, 4px still accent edge on the left in the tool’s colour (cobalt on About), sentence-case buttons. Built once in `assets/feedback.js`; copy in `docs/copy/feedback.md`.
 - Buttons: solid black (primary) or black outline. Pressed state: nudged down 1px, scaled to 98%, pale grey fill.
+- Siftr's bet groups (step 3, Dec 2026, James): each group (Quick wins, Big bets, Must do, Find out first...) has a sentence-case heading at 1.35rem under a 3px black rule, with its count in cobalt beside it. The group's rule (bold) and advice share one line underneath. Under the section intro, a row of rounded pills (name and cobalt count) jumps to each group.
 - Verdicts are square markers: blue Build Now, pale blue with blue outline Prototype / Test First, grey Defer, red outline and red text Do Not Do. Always paired with the word.
 
 ## Navigation
