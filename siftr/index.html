@@ -265,6 +265,29 @@
       .details dd{margin-bottom:6px}
     }
 
+    /* Suggestions from Claude, inside the Even/Overs form */
+    .ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 4px}
+    .ai-note{font-size:.78rem;color:var(--grey)}
+    .ai-panel{border-left:4px solid var(--blue);background:var(--blue-pale);padding:12px 16px;margin:4px 0 12px}
+    .ai-panel p{margin:0 0 8px;font-size:.85rem}
+    .ai-head{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+    .ai-panel .f{margin:4px 0 12px}
+    .ai-panel textarea{min-height:0;background:var(--paper)}
+    .ai-nudge{border-left:2px solid var(--ink);padding-left:8px}
+    .ai-item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start;padding:10px 0;border-top:1px solid var(--blue-tint)}
+    .ai-item:first-of-type{border-top:0}
+    .ai-eo{font-size:.92rem}.ai-eo strong{font-weight:700}
+    .ai-why{grid-column:1;font-size:.8rem;color:var(--grey)}
+    .ai-item .btn{grid-row:1/span 2;grid-column:2;align-self:center}
+    .ai-item.used .ai-eo,.ai-item.used .ai-why,.ai-item.used .btn{opacity:.5}
+    .ai-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;border-top:1px solid var(--blue-tint);padding-top:10px;font-size:.78rem;color:var(--grey)}
+    .ai-acts{display:flex;gap:8px;flex-wrap:wrap}
+    .ai-wait{display:flex;align-items:center;gap:10px;font-size:.85rem}
+    .ai-wait::before{content:"";width:14px;height:14px;border:2px solid var(--blue-tint);border-top-color:var(--blue);border-radius:50%;animation:aispin 1s linear infinite}
+    @keyframes aispin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.ai-wait::before{animation:none}}
+    @media(max-width:639px){.ai-item{grid-template-columns:1fr}.ai-item .btn{grid-row:auto;grid-column:1;justify-self:start;margin-top:4px}}
+
     /* Even/Overs and close calls */
     .eo-row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
     .eo-row .even-over{margin:0}
@@ -456,7 +479,8 @@
           </fieldset>
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
-          <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">Help me with some Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></span>
+          <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">How to write good Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></span>
+          <div id="aiBox" aria-live="polite"></div>
           <div id="eoFormExample" class="form-example"></div>
           <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
@@ -1121,6 +1145,7 @@
         document.querySelectorAll('[data-eo]').forEach(el => { el.value = (list[el.dataset.eo] || {})[el.dataset.side] || ''; });
       }
       renderFocus();
+      if (focusOpen) { ai.state = 'idle'; ai.msg = ''; renderAi(); }
       if (focusOpen && part) {
         const first = part === 'eo' ? document.querySelector('[data-eo="0"][data-side=left]') : document.querySelector('[data-focus=users]');
         first.closest('fieldset, label').scrollIntoView({ block: 'start' });
@@ -1128,8 +1153,8 @@
       }
     }
 
-    function saveFocus(e) {
-      if (e) e.preventDefault();
+    // Copies the open "What matters" form into focus (without closing it)
+    function readFocusForm() {
       document.querySelectorAll('[data-focus]').forEach(el => { focus[el.dataset.focus] = el.value.trim(); });
       focus.noBehaviour = [...document.querySelectorAll('[data-relies]')].filter(el => !el.checked).map(el => el.dataset.relies);
       const rows = [0, 1, 2, 3].map(i => ({
@@ -1138,13 +1163,144 @@
       }));
       // A trade-off without the thing you favour is not an Even/Over yet
       focus.evenOvers = rows.filter(r => r.left);
-      focusOpen = false;
+    }
+
+    function saveFocus(e) {
+      if (e) e.preventDefault();
+      readFocusForm();
+      focusOpen = false; ai.state = 'idle';
       render();
       if (mode === 'own') track('siftr_what_matters_saved', { even_overs: evenOvers().length });
       if (mode === 'own' && !bets.length && evenOvers().length) {
         toast('Saved. Now add your bets.');
         $('betsHeading').scrollIntoView({ block: 'start' });
       } else toast('Saved');
+    }
+
+
+    // SUGGESTIONS FROM CLAUDE: signed-in people can ask Claude to suggest Even/Overs from step 1.
+    // What they wrote goes to Prioritised's even-overs function (supabase/functions/even-overs), then Anthropic. Nothing is kept.
+    const AI_URL = 'https://fkbkztfuixncadzmospz.supabase.co/functions/v1/even-overs';
+    const AI_OK_KEY = 'prioritised_ai_ok_v1';
+    const ai = { blocked: false, state: 'idle', stuck: '', results: [], used: [], nudge: '', dayLeft: null, msg: '' };
+    const aiAgreed = () => { try { return (JSON.parse(localStorage.getItem(AI_OK_KEY)) || []).includes(PrioritisedAccount.userId()); } catch (e) { return false; } };
+    function aiAgree() {
+      try { const l = JSON.parse(localStorage.getItem(AI_OK_KEY)) || []; l.push(PrioritisedAccount.userId()); localStorage.setItem(AI_OK_KEY, JSON.stringify(l.slice(-5))); } catch (e) { }
+    }
+    const signedIn = () => !!(window.PrioritisedAccount && PrioritisedAccount.isSignedIn());
+
+    function renderAi() {
+      const box = $('aiBox');
+      if (!box) return;
+      const btn = (label, fn, solid, extra) => `<button type="button" class="btn${solid ? ' solid' : ''}" onclick="${fn}"${extra || ''}>${label}</button>`;
+      if (!signedIn()) {
+        box.innerHTML = `<div class="ai-row">${btn('Suggest some with Claude', 'aiSignIn()')}<span class="ai-note">Free when you sign in. Claude reads what you’ve written above.</span></div>`;
+        return;
+      }
+      const msg = ai.msg ? `<p class="ai-nudge" role="alert">${esc(ai.msg)}</p>` : '';
+      if (ai.state === 'idle') {
+        // Out of rounds: say so instead of offering the button
+        if (ai.blocked) { box.innerHTML = `<div class="ai-panel"><p role="alert" style="margin:0">${esc(ai.msg)}</p></div>`; return; }
+        box.innerHTML = `${ai.msg ? `<div class="ai-panel"><p role="alert" style="margin:0">${esc(ai.msg)}</p></div>` : ''}<div class="ai-row">${btn('Suggest some with Claude', 'aiOpen()')}<span class="ai-note">Claude reads what you’ve written above and suggests some for you to edit.</span></div>`;
+        return;
+      }
+      const stuckField = `<label class="f"><span>A decision your team got stuck on recently (optional)</span>
+          <textarea id="aiStuck" rows="2" maxlength="400" placeholder="e.g. Whether to build a family plan or fix the cancel flow first" oninput="ai.stuck=this.value">${esc(ai.stuck)}</textarea>
+          <span class="hint">The best Even/Overs come from real deadlocks.</span></label>`;
+      if (ai.state === 'ask') {
+        const first = !aiAgreed();
+        box.innerHTML = `<div class="ai-panel"><p class="ai-head">Suggest Even/Overs with Claude</p>${msg}
+          ${first ? `<p>Claude will read what you’ve written in step 1 (who you serve, needs, gaps, goals and any Even/Overs so far) and suggest some trade-offs for you to edit.</p>
+          <p>This text goes to Anthropic, which makes Claude, and isn’t used to train its models. Prioritised doesn’t keep it. <a class="link" href="/privacy/#claude" target="_blank" rel="noopener">Privacy<span class="sr-only"> (opens in a new tab)</span></a></p>` : ''}
+          ${stuckField}
+          <div class="ai-acts">${btn('Suggest Even/Overs', 'aiRun()', true)}${btn(first ? 'Not now' : 'Cancel', 'aiClose()')}</div></div>`;
+        return;
+      }
+      if (ai.state === 'loading') {
+        box.innerHTML = `<div class="ai-panel"><p class="ai-head">Suggest Even/Overs with Claude</p><p class="ai-wait">Claude is reading what you’ve written. This takes about 20 seconds.</p></div>`;
+        return;
+      }
+      // results
+      const left = ai.dayLeft == null ? '' : ` ${ai.dayLeft} of 5 rounds left today.`;
+      box.innerHTML = `<div class="ai-panel"><p class="ai-head">Suggestions from Claude</p>
+        ${ai.nudge ? `<p class="ai-nudge">${esc(ai.nudge)}</p>` : ''}
+        ${ai.results.map((r, i) => `<div class="ai-item${ai.used[i] ? ' used' : ''}"><span class="ai-eo"><strong>${esc(r.favour)}</strong><span class="even-over">Even over</span>${esc(lcFirst(r.over))}</span><span class="ai-why">${esc(r.why)}</span>${ai.used[i] ? btn('Added', '', false, ' disabled') : btn('Use<span class="sr-only">: ' + esc(r.favour) + '</span>', `aiUse(${i})`)}</div>`).join('')}
+        <div class="ai-foot"><span>Check each one with the flip test before you keep it.${left}</span><div class="ai-acts">${ai.dayLeft === 0 ? '' : btn('Suggest others', 'aiOpen()')}${btn('Close', 'aiClose()')}</div></div></div>`;
+    }
+
+    function aiSignIn() {
+      // Signing in can leave the page, so keep what's been typed first
+      readFocusForm(); save();
+      try { sessionStorage.setItem('siftr_ai_resume', '1'); } catch (e) { }
+      track('siftr_eo_suggest_sign_in');
+      PrioritisedAccount.signIn('claude');
+    }
+    function aiOpen() {
+      readFocusForm();
+      ai.msg = '';
+      if (!focus.users || !['b1', 'b2', 'b3'].some(k => focus[k])) {
+        ai.state = 'idle';
+        ai.msg = 'Add who you serve and at least one business goal first, so Claude has something to work with.';
+      } else ai.state = 'ask';
+      renderAi();
+      const t = $('aiStuck'); if (t) t.focus({ preventScroll: true });
+    }
+    function aiClose() { ai.state = 'idle'; ai.msg = ''; renderAi(); }
+
+    const AI_ERRORS = {
+      auth: 'Your sign-in has expired. Sign out and back in, then try again.',
+      day: 'You’ve had today’s 5 rounds of suggestions. More tomorrow.',
+      month: 'You’ve had this month’s 20 rounds of suggestions. More next month.',
+      site: 'Suggestions are resting until next month. Sorry about that.',
+      thin: 'Add who you serve and at least one business goal first, so Claude has something to work with.',
+    };
+    async function aiRun() {
+      readFocusForm();
+      if (!aiAgreed()) aiAgree();
+      ai.state = 'loading'; ai.msg = ''; renderAi();
+      const reliesOff = focus.noBehaviour || [];
+      const body = {
+        users: focus.users,
+        needs: ['n1', 'n2', 'n3'].map(k => focus[k]).filter(Boolean),
+        gaps: ['g1', 'g2', 'g3'].map(k => focus[k]).filter(Boolean),
+        goals: ['b1', 'b2', 'b3'].filter(k => focus[k]).map(k => ({ text: focus[k], behaviour: !reliesOff.includes(k) })),
+        evenOvers: focus.evenOvers || [],
+        stuck: ai.stuck.trim(),
+      };
+      let err = 'claude';
+      try {
+        const token = await PrioritisedAccount.accessToken();
+        if (!token) throw new Error('auth');
+        const res = await fetch(AI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: 'sb_publishable_WT_X9lelgViZwBUOEs1tcA_fGmmLMwb' },
+          body: JSON.stringify(body),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) { err = out.error || 'claude'; throw new Error(err); }
+        ai.results = out.suggestions || []; ai.used = ai.results.map(() => false);
+        ai.nudge = out.nudge || ''; ai.dayLeft = typeof out.dayLeft === 'number' ? out.dayLeft : null;
+        ai.state = 'results';
+        track('siftr_eo_suggest', { suggestions: ai.results.length, thin_input: !!ai.nudge, with_stuck: !!body.stuck });
+      } catch (e) {
+        if (e && e.message === 'auth') err = 'auth';
+        ai.state = ['day', 'month', 'site', 'thin'].includes(err) ? 'idle' : 'ask';
+        ai.blocked = ['day', 'month', 'site'].includes(err);
+        ai.msg = AI_ERRORS[err] || 'Claude couldn’t answer just now. Try again in a minute. It didn’t count towards your limit.';
+        track('siftr_eo_suggest_failed', { reason: AI_ERRORS[err] ? err : 'claude' });
+      }
+      renderAi();
+    }
+    function aiUse(i) {
+      const r = ai.results[i];
+      const row = [0, 1, 2, 3].find(n => !document.querySelector(`[data-eo="${n}"][data-side=left]`).value.trim() && !document.querySelector(`[data-eo="${n}"][data-side=right]`).value.trim());
+      if (row === undefined) { toast('All four rows are full. Clear one to add this.'); return; }
+      document.querySelector(`[data-eo="${row}"][data-side=left]`).value = r.favour;
+      document.querySelector(`[data-eo="${row}"][data-side=right]`).value = r.over;
+      ai.used[i] = true;
+      track('siftr_eo_suggest_used');
+      renderAi();
+      toast(`Added to row ${row + 1}. Edit it to fit, then save.`);
     }
 
     function renderMap() {
@@ -1844,7 +2000,11 @@
         bets = data.bets || []; focus = data.focus || {}; eo = data.eo || blankEo(); pending = null;
         save(); render(); toast('Loaded your saved work');
       },
-      onAuthChange: () => { if (mode === 'example') renderIntro(); },
+      onAuthChange: () => { if (mode === 'example') renderIntro(); if (focusOpen) { if (ai.state !== 'results') ai.state = 'idle'; renderAi(); }
+        // Signed in from "Suggest some with Claude": take them back to it
+        let resume = false; try { resume = sessionStorage.getItem('siftr_ai_resume') === '1'; sessionStorage.removeItem('siftr_ai_resume'); } catch (e) { }
+        if (resume && signedIn() && mode === 'own') { if (!focusOpen) toggleFocus('eo'); aiOpen(); }
+      },
       onSignedOut: () => {
         try { [KEYS.items, KEYS.focus, KEYS.eo, KEYS.mode].forEach(k => localStorage.removeItem(k)); } catch (e) { }
         mode = 'example'; useExamples(); pending = null; render();
