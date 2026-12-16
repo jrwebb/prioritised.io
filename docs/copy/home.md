@@ -9,7 +9,7 @@ Small print: No sign-up needed. Sign in if you want your work on every device.
 
 ## Two tools, two modes
 Siftr (screenshot, no caption)
-For messy, apples-to-oranges calls. Size your bets side by side, face the awkward questions early and settle close calls with your Even/Overs.
+For messy, apples-to-oranges calls. Size your bets side by side, face the awkward questions early and settle close calls with [Even/Over statements](/guides/even-over-statements/).
 - Monthly or quarterly bet-filtering, 6 to 20 bets
 - Identify things that are hard to undo
 - Aligning leadership on what you won’t do
@@ -42,7 +42,7 @@ The flaw: A “high impact, low effort” sticky note looks like a no-brainer, e
 - Breaks down past 10 sticky notes
 
 Siftr
-A sounding board, not a calculator: Siftr groups bets by rules you can read out and settles close calls with your Even/Overs. You make the call.
+A sounding board, not a calculator: Siftr groups bets by rules you can read out and settles close calls with [Even/Over statements](/guides/even-over-statements/). You make the call.
 - Groups you can explain, not scores to defend
 - A short Decision Brief to align leadership
 Button: Open Siftr
