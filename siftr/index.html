@@ -136,6 +136,14 @@
     .example li+li{margin-top:4px}
     .example p+p{margin-top:6px}
     .form-example{margin:4px 0 8px}
+    /* Your Even/Overs: rows on the left, the example beside them (as in "Start with what matters") */
+    .eo-main{display:flex;flex-direction:column;gap:12px}
+    .eo-hint{margin:0 0 4px;font-size:.85rem;line-height:1.6}
+    .eo-hint .link{font-size:inherit}
+    .ai-link{background:none;border:0;padding:0;color:#A84F30;font-weight:600;cursor:pointer;text-decoration-color:#C2613F}
+    .ai-link:hover,.ai-link:focus-visible{text-decoration-color:#A84F30}
+    @media(min-width:900px){.eo-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}.eo-wrap .form-example{margin:0}}
+    @media(max-width:899px){.eo-wrap .form-example{margin-top:12px}}
     .done-line{font-size:.9rem;color:var(--grey);margin-bottom:16px}
     .done-line b{color:var(--blue)}
 
@@ -277,7 +285,7 @@
     /* Suggestions from Claude, inside the Even/Overs form. Warm clay and off-white, so Claude's suggestions stand apart from your own cobalt rows (a nod to Claude, not its exact palette) */
     .ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 4px}
     .ai-note{font-size:.78rem;color:var(--grey)}
-    .ai-panel{border-left:4px solid #C2613F;background:#FAF6F0;padding:12px 16px;margin:4px 0 12px}
+    .ai-panel{border-left:4px solid #C2613F;background:#FAF6F0;padding:16px 20px;margin:0 0 4px}
     .ai-panel p{margin:0 0 8px;font-size:.85rem}
     .ai-head{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
     .ai-panel .f{margin:4px 0 12px}
@@ -489,13 +497,14 @@
           </fieldset>
         </div>
         <fieldset class="stack" style="margin-top:24px"><legend class="legend">Your Even/Overs (3 or 4)</legend>
-          <span class="hint" style="margin:0 0 4px">What you will favour, even over another good thing. <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">How to write good Even/Overs<span class="sr-only"> (opens in a new tab)</span></a></span>
+          <div class="eo-wrap"><div class="eo-main">
+          <span class="hint eo-hint" id="eoHint">What you will favour, even over another good thing. Read <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">how to write good Even/Overs<span class="sr-only"> (opens in a new tab)</span></a>.</span>
           <div id="aiBox" aria-live="polite"></div>
-          <div id="eoFormExample" class="form-example"></div>
           <div class="eo-row"><input type="text" data-eo="0" data-side="left" aria-label="Even/Over 1: what you favour" placeholder="e.g. Revenue we keep from loyal subscribers"><span class="even-over">Even over</span><input type="text" data-eo="0" data-side="right" aria-label="Even/Over 1: the good thing it beats" placeholder="e.g. Volume of new trial starts"></div>
           <div class="eo-row"><input type="text" data-eo="1" data-side="left" aria-label="Even/Over 2: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="1" data-side="right" aria-label="Even/Over 2: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="2" data-side="left" aria-label="Even/Over 3: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="2" data-side="right" aria-label="Even/Over 3: the good thing it beats"></div>
           <div class="eo-row"><input type="text" data-eo="3" data-side="left" aria-label="Even/Over 4: what you favour"><span class="even-over">Even over</span><input type="text" data-eo="3" data-side="right" aria-label="Even/Over 4: the good thing it beats"></div>
+          </div><div id="eoFormExample" class="form-example"></div></div>
         </fieldset>
         <div><button type="submit" class="btn solid">Save</button></div>
       </form>
@@ -1203,15 +1212,14 @@
       const box = $('aiBox');
       if (!box) return;
       const btn = (label, fn, solid, extra) => `<button type="button" class="btn${solid ? ' solid' : ''}" onclick="${fn}"${extra || ''}>${label}</button>`;
-      if (!signedIn()) {
-        box.innerHTML = `<div class="ai-row">${btn('Suggest some with Claude', 'aiSignIn()')}<span class="ai-note">Free when you sign in. Claude reads what you’ve written above.</span></div>`;
-        return;
-      }
+      const hint = $('eoHint');
+      if (hint) hint.innerHTML = `What you will favour, even over another good thing. Read <a class="link" href="/guides/even-over-statements/" target="_blank" rel="noopener">how to write good Even/Overs<span class="sr-only"> (opens in a new tab)</span></a>, or if you’re short on time, <button type="button" class="link ai-link" onclick="${signedIn() ? 'aiOpen()' : 'aiSignIn()'}">let Claude help you</button> without leaving this page.${signedIn() ? '' : ' Free when you sign in.'}`;
+      if (!signedIn()) { box.innerHTML = ''; return; }
       const msg = ai.msg ? `<p class="ai-nudge" role="alert">${esc(ai.msg)}</p>` : '';
       if (ai.state === 'idle') {
         // Out of rounds: say so instead of offering the button
         if (ai.blocked) { box.innerHTML = `<div class="ai-panel"><p role="alert" style="margin:0">${esc(ai.msg)}</p></div>`; return; }
-        box.innerHTML = `${ai.msg ? `<div class="ai-panel"><p role="alert" style="margin:0">${esc(ai.msg)}</p></div>` : ''}<div class="ai-row">${btn('Suggest some with Claude', 'aiOpen()')}<span class="ai-note">Claude reads what you’ve written above and suggests some for you to edit.</span></div>`;
+        box.innerHTML = ai.msg ? `<div class="ai-panel"><p role="alert" style="margin:0">${esc(ai.msg)}</p></div>` : '';
         return;
       }
       const stuckField = `<label class="f"><span>A decision your team got stuck on recently (optional)</span>
@@ -1220,7 +1228,7 @@
       if (ai.state === 'ask') {
         const first = !aiAgreed();
         box.innerHTML = `<div class="ai-panel"><p class="ai-head">Suggest Even/Overs with Claude</p>${msg}
-          ${first ? `<p>Claude will read what you’ve written in step 1 (who you serve, needs, gaps, goals and any Even/Overs so far) and suggest some trade-offs for you to edit.</p>
+          ${first ? `<p>Claude will analyse what you wrote in step 1 and suggest some trade-offs for you to edit.</p>
           <p>This text goes to Anthropic, which makes Claude, and isn’t used to train its models. Prioritised doesn’t keep it. <a class="link" href="/privacy/#claude" target="_blank" rel="noopener">Privacy<span class="sr-only"> (opens in a new tab)</span></a></p>` : ''}
           ${stuckField}
           <div class="ai-acts">${btn('Suggest Even/Overs', 'aiRun()', true)}${btn(first ? 'Not now' : 'Cancel', 'aiClose()')}</div></div>`;
